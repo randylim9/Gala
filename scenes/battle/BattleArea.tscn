@@ -39,6 +39,7 @@ anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 1344.0
 grow_horizontal = 2
+mouse_filter = 1
 script = ExtResource("1_battle")
 
 [node name="Background" type="Panel" parent="."]
@@ -48,6 +49,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
 
 [node name="EntitiesContainer" type="Node2D" parent="."]
@@ -60,7 +62,7 @@ anchor_right = 1.0
 offset_left = 30.0
 offset_top = 40.0
 offset_right = -30.0
-offset_bottom = 140.0
+offset_bottom = 175.0
 grow_horizontal = 2
 theme_override_constants/separation = 20
 
@@ -99,14 +101,26 @@ text = "Enemies: 3 / 10"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="AutoButton" type="Button" parent="TopBar"]
-custom_minimum_size = Vector2(180, 70)
+[node name="ButtonsColumn" type="VBoxContainer" parent="TopBar"]
 layout_mode = 2
-size_flags_vertical = 4
-theme_override_font_sizes/font_size = 24
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="AutoButton" type="Button" parent="TopBar/ButtonsColumn"]
+custom_minimum_size = Vector2(180, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 toggle_mode = true
 text = "AUTO: OFF"
+
+[node name="FocusBattleButton" type="Button" parent="TopBar/ButtonsColumn"]
+custom_minimum_size = Vector2(180, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+toggle_mode = true
+text = "FOCUS: OFF"
 
 [node name="FailureOverlay" type="ColorRect" parent="."]
 visible = false

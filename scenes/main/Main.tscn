@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://c16main"]
+[gd_scene load_steps=10 format=3 uid="uid://c16main"]
 
 [ext_resource type="Script" path="res://scripts/main/Main.gd" id="1_main"]
 [ext_resource type="PackedScene" uid="uid://c10battlearea" path="res://scenes/battle/BattleArea.tscn" id="2_battle"]
@@ -7,6 +7,20 @@
 [ext_resource type="PackedScene" uid="uid://c14rebirthmenu" path="res://scenes/ui/RebirthMenu.tscn" id="5_rmenu"]
 [ext_resource type="PackedScene" uid="uid://c15settingsmenu" path="res://scenes/ui/SettingsMenu.tscn" id="6_smenu"]
 [ext_resource type="PackedScene" uid="uid://c11bottomnav" path="res://scenes/ui/BottomNavigation.tscn" id="7_bnav"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sheet"]
+bg_color = Color(0.06, 0.07, 0.12, 0.98)
+border_width_top = 3
+border_color = Color(0.22, 0.35, 0.6, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill"]
+bg_color = Color(0.4, 0.7, 1, 0.8)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -17,48 +31,98 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_main")
 
-[node name="Layout" type="VBoxContainer" parent="."]
+[node name="BattleArea" parent="." instance=ExtResource("2_battle")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 0
 
-[node name="BattleContainer" type="Control" parent="Layout"]
-custom_minimum_size = Vector2(1080, 1344)
-layout_mode = 2
-size_flags_vertical = 3
-size_flags_stretch_ratio = 7.0
-
-[node name="BattleArea" parent="Layout/BattleContainer" instance=ExtResource("2_battle")]
+[node name="MenuSheet" type="Panel" parent="."]
+z_index = 20
 layout_mode = 1
 anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_bottom = 0.0
+offset_top = 1344.0
+offset_bottom = -110.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sheet")
+
+[node name="DragHandle" type="Control" parent="MenuSheet"]
+custom_minimum_size = Vector2(1080, 44)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 44.0
+grow_horizontal = 2
+mouse_filter = 0
+
+[node name="DragPill" type="Panel" parent="MenuSheet/DragHandle"]
+custom_minimum_size = Vector2(90, 6)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -45.0
+offset_top = 8.0
+offset_right = 45.0
+offset_bottom = 14.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+
+[node name="DragLabel" type="Label" parent="MenuSheet/DragHandle"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "▲ DRAG UP TO EXTEND MENU ▲"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ContentArea" type="Control" parent="MenuSheet"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 44.0
+grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MenuContainer" type="Control" parent="Layout"]
-custom_minimum_size = Vector2(1080, 466)
-layout_mode = 2
-size_flags_vertical = 3
-size_flags_stretch_ratio = 3.0
-
-[node name="BattleMenu" parent="Layout/MenuContainer" instance=ExtResource("3_bmenu")]
+[node name="BattleMenu" parent="MenuSheet/ContentArea" instance=ExtResource("3_bmenu")]
 layout_mode = 1
 
-[node name="UpgradeMenu" parent="Layout/MenuContainer" instance=ExtResource("4_umenu")]
+[node name="UpgradeMenu" parent="MenuSheet/ContentArea" instance=ExtResource("4_umenu")]
 visible = false
 layout_mode = 1
 
-[node name="RebirthMenu" parent="Layout/MenuContainer" instance=ExtResource("5_rmenu")]
+[node name="RebirthMenu" parent="MenuSheet/ContentArea" instance=ExtResource("5_rmenu")]
 visible = false
 layout_mode = 1
 
-[node name="SettingsMenu" parent="Layout/MenuContainer" instance=ExtResource("6_smenu")]
+[node name="SettingsMenu" parent="MenuSheet/ContentArea" instance=ExtResource("6_smenu")]
 visible = false
 layout_mode = 1
 
-[node name="BottomNavigation" parent="Layout" instance=ExtResource("7_bnav")]
-layout_mode = 2
+[node name="BottomNavigation" parent="." instance=ExtResource("7_bnav")]
+z_index = 25
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -110.0
+grow_horizontal = 2
+grow_vertical = 0

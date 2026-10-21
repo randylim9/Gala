@@ -14,12 +14,109 @@ func _ready() -> void:
 	test_breach_and_currency_retention()
 	test_stage_navigation_rules()
 	test_player_bounds_and_shooting()
+	test_cursor_drag_movement()
 	test_auto_targeting_selection()
+	test_expandable_menu_and_focus_battle()
 
 	print("========================================")
 	print("--- ALL MILESTONE 1 TESTS PASSED! ---")
 	print("========================================")
 	get_tree().quit(0)
+
+func test_expandable_menu_and_focus_battle() -> void:
+	print("7. Testing Expandable Menu & Focus Battle...")
+	var main: Main = preload("res://scenes/main/Main.tscn").instantiate()
+	add_child(main)
+
+	# Initial state: Collapsed (offset_top = MAX_TOP_Y = 1344)
+	assert_true(main.menu_sheet.offset_top == 1344.0, "Menu sheet should initially be collapsed at 1344")
+	assert_true(not main.is_expanded, "is_expanded should be false")
+
+	# Test tapping handle to expand
+	main.toggle_expanded()
+	assert_true(main.is_expanded, "Menu sheet should be expanded")
+	main.set_expanded(true, false) # instant without tween for testing
+	assert_true(main.menu_sheet.offset_top == 360.0, "Menu sheet offset_top should be 360 when expanded")
+
+	# Test tapping handle to collapse
+	main.toggle_expanded()
+	assert_true(not main.is_expanded, "Menu sheet should be collapsed")
+	main.set_expanded(false, false)
+	assert_true(main.menu_sheet.offset_top == 1344.0, "Menu sheet offset_top should be 1344 when collapsed")
+
+	# Expand again
+	main.set_expanded(true, false)
+	assert_true(main.is_expanded, "Expanded before focus battle test")
+
+	# Turn ON Focus Battle -> should auto-collapse and lock!
+	GameManager.set_focus_battle(true)
+	assert_true(GameManager.focus_battle_enabled, "Focus battle should be enabled")
+	main.set_expanded(false, false)
+	assert_true(not main.is_expanded, "Menu should auto-collapse when Focus Battle is ON")
+
+	# Try to expand while Focus Battle is ON -> must be prevented!
+	main.toggle_expanded()
+	assert_true(not main.is_expanded, "Menu should NOT expand while Focus Battle is ON")
+
+	# Simulate dragging handle while Focus Battle is ON -> must be ignored!
+	var drag_event := InputEventMouseButton.new()
+	drag_event.button_index = MOUSE_BUTTON_LEFT
+	drag_event.pressed = true
+	drag_event.global_position = Vector2(540, 1344)
+	main._on_drag_handle_gui_input(drag_event)
+	assert_true(not main.is_dragging_sheet, "Dragging handle must be ignored when Focus Battle is ON")
+
+	# Turn OFF Focus Battle -> should unlock
+	GameManager.set_focus_battle(false)
+	assert_true(not GameManager.focus_battle_enabled, "Focus battle should be disabled")
+	main.toggle_expanded()
+	assert_true(main.is_expanded, "Menu should be expandable again after turning OFF Focus Battle")
+
+	main.queue_free()
+	print("   ✓ Expandable menu sheet & Focus Battle lock passed.")
+
+func test_cursor_drag_movement() -> void:
+	print("6. Testing Cursor Drag Movement & Responsiveness...")
+	var player: PlayerController = preload("res://scenes/battle/Player.tscn").instantiate()
+	add_child(player)
+	player.global_position = Vector2(540.0, 1240.0)
+	player.target_x = 540.0
+
+	# Mouse down at 300
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.position = Vector2(300.0, 600.0)
+	player.handle_input_event(click)
+
+	assert_true(player.is_dragging, "Player must be dragging after left click")
+	assert_true(player.target_x == 300.0, "Target X must be 300")
+
+	# Physics process updates position towards target_x
+	for i in range(10):
+		player._physics_process(0.05)
+	assert_true(player.global_position.x < 350.0, "Player must have moved close to 300")
+
+	# Mouse drag motion to 850
+	var motion := InputEventMouseMotion.new()
+	motion.position = Vector2(850.0, 600.0)
+	player.handle_input_event(motion)
+	assert_true(player.target_x == 850.0, "Target X must update to 850 on mouse drag")
+
+	for i in range(10):
+		player._physics_process(0.05)
+	assert_true(player.global_position.x > 800.0, "Player must track cursor to 850")
+
+	# Mouse release
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	release.position = Vector2(850.0, 600.0)
+	player.handle_input_event(release)
+	assert_true(not player.is_dragging, "Player dragging must end on release")
+
+	player.queue_free()
+	print("   ✓ Cursor drag input & tracking passed.")
 
 func assert_true(cond: bool, msg: String) -> void:
 	if not cond:

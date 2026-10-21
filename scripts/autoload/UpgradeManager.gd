@@ -1,26 +1,39 @@
 extends Node
 
-## Manages standard combat & utility upgrades and their active stat bonuses.
+## Manages standard combat, utility, and special diamond upgrades.
 
 signal upgrade_purchased(upgrade_id: String, new_level: int)
 signal stats_updated()
+signal buy_multiplier_changed(multiplier_mode: String)
+
+var current_buy_mode: String = "1x" # "1x", "10x", "100x", "MAX"
 
 # Upgrade definitions and current levels
 var upgrade_levels: Dictionary = {
+	# Combat (Gold)
 	"damage": 0,
 	"attack_speed": 0,
 	"projectile_count": 0,
 	"crit_chance": 0,
 	"crit_damage": 0,
+	# Utility (Gold)
 	"player_speed": 0,
 	"gold_gain": 0,
-	"diamond_chance": 0
+	"diamond_chance": 0,
+	# Special (Diamonds)
+	"boss_slayer": 0,
+	"piercing_shot": 0,
+	"explosive_rounds": 0
 }
 
-# Config dictionary for base cost, multipliers, and stat formulas
+# Config dictionary for base cost, multipliers, currencies, and caps
 var upgrade_configs: Dictionary = {
+	# --- Combat Upgrades ---
 	"damage": {
 		"name": "Bullet Damage",
+		"category": "combat",
+		"icon": "⚔",
+		"desc": "+15% Damage per level",
 		"base_cost": 10.0,
 		"cost_mult": 1.15,
 		"currency": "gold",
@@ -28,6 +41,9 @@ var upgrade_configs: Dictionary = {
 	},
 	"attack_speed": {
 		"name": "Attack Speed",
+		"category": "combat",
+		"icon": "⚡",
+		"desc": "+5% Firing frequency per level",
 		"base_cost": 25.0,
 		"cost_mult": 1.25,
 		"currency": "gold",
@@ -35,6 +51,9 @@ var upgrade_configs: Dictionary = {
 	},
 	"projectile_count": {
 		"name": "Extra Bullets",
+		"category": "combat",
+		"icon": "🚀",
+		"desc": "+1 Extra bullet per level",
 		"base_cost": 250.0,
 		"cost_mult": 2.50,
 		"currency": "gold",
@@ -42,6 +61,9 @@ var upgrade_configs: Dictionary = {
 	},
 	"crit_chance": {
 		"name": "Critical Chance",
+		"category": "combat",
+		"icon": "🎯",
+		"desc": "+1.5% Crit chance per level",
 		"base_cost": 100.0,
 		"cost_mult": 1.30,
 		"currency": "gold",
@@ -49,13 +71,21 @@ var upgrade_configs: Dictionary = {
 	},
 	"crit_damage": {
 		"name": "Critical Multiplier",
+		"category": "combat",
+		"icon": "💥",
+		"desc": "+10% Critical damage per level",
 		"base_cost": 150.0,
 		"cost_mult": 1.25,
 		"currency": "gold",
 		"max_level": -1
 	},
+
+	# --- Utility Upgrades ---
 	"player_speed": {
 		"name": "Ship Agility",
+		"category": "utility",
+		"icon": "🏃",
+		"desc": "+5% Movement speed per level",
 		"base_cost": 50.0,
 		"cost_mult": 1.20,
 		"currency": "gold",
@@ -63,6 +93,9 @@ var upgrade_configs: Dictionary = {
 	},
 	"gold_gain": {
 		"name": "Gold Multiplier",
+		"category": "utility",
+		"icon": "🟡",
+		"desc": "+10% Enemy gold drops per level",
 		"base_cost": 75.0,
 		"cost_mult": 1.22,
 		"currency": "gold",
@@ -70,19 +103,65 @@ var upgrade_configs: Dictionary = {
 	},
 	"diamond_chance": {
 		"name": "Diamond Seeker",
+		"category": "utility",
+		"icon": "💎",
+		"desc": "+0.5% Diamond drop rate per level",
 		"base_cost": 500.0,
 		"cost_mult": 1.50,
 		"currency": "gold",
 		"max_level": 20
+	},
+
+	# --- Special Upgrades (Diamonds) ---
+	"boss_slayer": {
+		"name": "Boss Slayer",
+		"category": "special",
+		"icon": "👑",
+		"desc": "+25% Extra damage vs Bosses",
+		"base_cost": 10.0,
+		"cost_mult": 1.50,
+		"currency": "diamond",
+		"max_level": 20
+	},
+	"piercing_shot": {
+		"name": "Plasma Piercing",
+		"category": "special",
+		"icon": "🔮",
+		"desc": "Bullets pierce +1 additional enemy",
+		"base_cost": 25.0,
+		"cost_mult": 2.00,
+		"currency": "diamond",
+		"max_level": 5
+	},
+	"explosive_rounds": {
+		"name": "Explosive Ammo",
+		"category": "special",
+		"icon": "💣",
+		"desc": "Bullets detonate on hit for 35% splash damage",
+		"base_cost": 50.0,
+		"cost_mult": 2.50,
+		"currency": "diamond",
+		"max_level": 5
 	}
 }
 
 func get_level(id: String) -> int:
 	return upgrade_levels.get(id, 0)
 
+func set_buy_mode(mode: String) -> void:
+	if current_buy_mode == mode:
+		return
+	current_buy_mode = mode
+	buy_multiplier_changed.emit(current_buy_mode)
+
+func get_currency_for_upgrade(id: String) -> BigNumber:
+	var cfg: Dictionary = upgrade_configs.get(id, {})
+	var curr_type: String = cfg.get("currency", "gold")
+	return CurrencyManager.diamonds if curr_type == "diamond" else CurrencyManager.gold
+
 # Cost formula: base_cost * (cost_mult ^ level)
 func get_single_cost(id: String, level: int) -> BigNumber:
-	var cfg = upgrade_configs.get(id, {})
+	var cfg: Dictionary = upgrade_configs.get(id, {})
 	if cfg.is_empty():
 		return BigNumber.zero()
 	var base := BigNumber.from_float(cfg["base_cost"])
@@ -93,7 +172,7 @@ func get_single_cost(id: String, level: int) -> BigNumber:
 func get_total_cost(id: String, start_level: int, count: int) -> BigNumber:
 	if count <= 0:
 		return BigNumber.zero()
-	var cfg = upgrade_configs.get(id, {})
+	var cfg: Dictionary = upgrade_configs.get(id, {})
 	var r: float = cfg["cost_mult"]
 	if abs(r - 1.0) < 0.0001:
 		return get_single_cost(id, start_level).mul_float(float(count))
@@ -105,10 +184,14 @@ func get_total_cost(id: String, start_level: int, count: int) -> BigNumber:
 	return base_cost_at_level.mul(factor)
 
 # Calculates the maximum affordable levels using logarithmic calculation
-func calculate_max_affordable(id: String, current_currency: BigNumber) -> int:
-	var cfg = upgrade_configs.get(id, {})
+func calculate_max_affordable(id: String, current_currency: BigNumber = null) -> int:
+	var cfg: Dictionary = upgrade_configs.get(id, {})
 	if cfg.is_empty():
 		return 0
+
+	if current_currency == null:
+		current_currency = get_currency_for_upgrade(id)
+
 	var cur_lvl: int = get_level(id)
 	var max_lvl: int = cfg["max_level"]
 	if max_lvl > 0 and cur_lvl >= max_lvl:
@@ -123,7 +206,7 @@ func calculate_max_affordable(id: String, current_currency: BigNumber) -> int:
 	# r^n <= (currency * (r - 1) / cost_first) + 1
 	var ratio := current_currency.mul_float(r - 1.0).div(cost_first)
 	var term := ratio.add(BigNumber.one())
-	
+
 	# n <= log(term) / log(r)
 	var log_term: float = (log(term.mantissa) / log(10.0)) + float(term.exponent)
 	var log_r: float = log(r) / log(10.0)
@@ -134,29 +217,68 @@ func calculate_max_affordable(id: String, current_currency: BigNumber) -> int:
 	if max_lvl > 0:
 		n_approx = mini(n_approx, max_lvl - cur_lvl)
 
-	# Safety check against floating inaccuracies: verify and step down/up if needed
+	# Verify boundary condition and step down if needed
 	while n_approx > 0 and get_total_cost(id, cur_lvl, n_approx).is_greater_than(current_currency):
 		n_approx -= 1
 
 	return n_approx
 
-func buy_upgrade(id: String, count: int) -> bool:
+# Resolves desired purchase count based on current buy mode (1x, 10x, 100x, MAX)
+func resolve_purchase_count(id: String) -> int:
+	var cfg: Dictionary = upgrade_configs.get(id, {})
+	if cfg.is_empty():
+		return 0
+
+	var cur_lvl: int = get_level(id)
+	var max_lvl: int = cfg["max_level"]
+	var remaining: int = 999999 if max_lvl <= 0 else (max_lvl - cur_lvl)
+	if remaining <= 0:
+		return 0
+
+	match current_buy_mode:
+		"1x":
+			return mini(1, remaining)
+		"10x":
+			return mini(10, remaining)
+		"100x":
+			return mini(100, remaining)
+		"MAX":
+			return calculate_max_affordable(id)
+		_:
+			return 1
+
+func buy_upgrade(id: String, count: int = -1) -> bool:
+	if count < 0:
+		count = resolve_purchase_count(id)
+
 	if count <= 0:
 		return false
-	var cur_lvl := get_level(id)
-	var max_lvl: int = upgrade_configs[id]["max_level"]
+
+	var cfg: Dictionary = upgrade_configs.get(id, {})
+	if cfg.is_empty():
+		return false
+
+	var cur_lvl: int = get_level(id)
+	var max_lvl: int = cfg["max_level"]
 	if max_lvl > 0 and cur_lvl >= max_lvl:
 		return false
 	if max_lvl > 0 and cur_lvl + count > max_lvl:
 		count = max_lvl - cur_lvl
 
 	var total_cost := get_total_cost(id, cur_lvl, count)
-	if not CurrencyManager.spend_gold(total_cost):
-		return false
+	var is_diamond: bool = (cfg.get("currency", "gold") == "diamond")
+
+	if is_diamond:
+		if not CurrencyManager.spend_diamonds(total_cost):
+			return false
+	else:
+		if not CurrencyManager.spend_gold(total_cost):
+			return false
 
 	upgrade_levels[id] = cur_lvl + count
 	upgrade_purchased.emit(id, upgrade_levels[id])
 	stats_updated.emit()
+	AudioManager.play_sfx("upgrade")
 	return true
 
 # --- Stat Multiplier Getters ---
@@ -164,14 +286,12 @@ func buy_upgrade(id: String, count: int) -> bool:
 func get_player_damage() -> BigNumber:
 	var base := BigNumber.from_float(BalanceConfig.BASE_PLAYER_DAMAGE)
 	var lvl := get_level("damage")
-	# +15% damage per level
 	var bonus_mult := 1.0 + (lvl * 0.15)
 	return base.mul_float(bonus_mult)
 
 func get_attack_speed() -> float:
 	var base := BalanceConfig.BASE_ATTACK_SPEED
 	var lvl := get_level("attack_speed")
-	# +5% attack speed per level, capped at reasonable rate (e.g. 15 shots/sec)
 	return minf(15.0, base * (1.0 + lvl * 0.05))
 
 func get_projectile_count() -> int:
@@ -196,6 +316,15 @@ func get_gold_multiplier() -> float:
 func get_diamond_chance() -> float:
 	var base := BalanceConfig.BASE_DIAMOND_DROP_CHANCE
 	return minf(0.25, base + get_level("diamond_chance") * 0.005)
+
+func get_boss_damage_multiplier() -> float:
+	return 1.0 + get_level("boss_slayer") * 0.25
+
+func get_pierce_count() -> int:
+	return get_level("piercing_shot")
+
+func get_explosive_level() -> int:
+	return get_level("explosive_rounds")
 
 func reset_for_rebirth() -> void:
 	for key in upgrade_levels.keys():

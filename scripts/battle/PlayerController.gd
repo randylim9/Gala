@@ -20,7 +20,19 @@ func _ready() -> void:
 	global_position = Vector2(target_x, fixed_y)
 	queue_redraw()
 
+func _input(event: InputEvent) -> void:
+	# Global release listener to prevent getting stuck if released outside battle area
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		is_dragging = false
+	elif event is InputEventScreenTouch and not event.pressed:
+		if event.index == drag_touch_index or drag_touch_index == -1:
+			is_dragging = false
+			drag_touch_index = -1
+
 func _unhandled_input(event: InputEvent) -> void:
+	handle_input_event(event)
+
+func handle_input_event(event: InputEvent) -> void:
 	# Touch input handling
 	if event is InputEventScreenTouch:
 		if event.pressed:
@@ -29,12 +41,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				is_dragging = true
 				drag_touch_index = event.index
 				target_x = clampf(event.position.x, min_x, max_x)
-		elif event.index == drag_touch_index:
+		elif event.index == drag_touch_index or drag_touch_index == -1:
 			is_dragging = false
 			drag_touch_index = -1
 
 	elif event is InputEventScreenDrag:
-		if is_dragging and event.index == drag_touch_index:
+		if is_dragging and (drag_touch_index == -1 or event.index == drag_touch_index):
 			target_x = clampf(event.position.x, min_x, max_x)
 
 	# Mouse input fallback for testing in editor / desktop
@@ -52,16 +64,24 @@ func _unhandled_input(event: InputEvent) -> void:
 			target_x = clampf(event.position.x, min_x, max_x)
 
 func _physics_process(delta: float) -> void:
-	# If not dragging, handle auto-targeting AI if enabled
-	if not is_dragging and GameManager.auto_targeting_enabled:
-		update_auto_targeting()
+	if is_dragging:
+		# Ultra-responsive, smooth direct tracking while dragging with finger/cursor
+		var diff := target_x - global_position.x
+		if abs(diff) < 2.0:
+			global_position.x = target_x
+		else:
+			global_position.x = clampf(lerpf(global_position.x, target_x, clampf(delta * 32.0, 0.0, 1.0)), min_x, max_x)
+	else:
+		# Auto-targeting AI when enabled
+		if GameManager.auto_targeting_enabled:
+			update_auto_targeting()
 
-	# Smooth horizontal movement toward target_x
-	var speed: float = UpgradeManager.get_player_speed()
-	var diff: float = target_x - global_position.x
-	if abs(diff) > 2.0:
-		var move_dist: float = sign(diff) * minf(abs(diff), speed * delta)
-		global_position.x = clampf(global_position.x + move_dist, min_x, max_x)
+		# Smooth horizontal movement toward target_x at configured player speed
+		var speed: float = UpgradeManager.get_player_speed()
+		var diff: float = target_x - global_position.x
+		if abs(diff) > 2.0:
+			var move_dist: float = sign(diff) * minf(abs(diff), speed * delta)
+			global_position.x = clampf(global_position.x + move_dist, min_x, max_x)
 
 	# Ensure fixed Y position is never modified
 	global_position.y = fixed_y
@@ -121,7 +141,7 @@ func fire_projectiles() -> void:
 		var proj: ProjectileController = projectile_scene.instantiate()
 		get_parent().add_child(proj)
 		proj.global_position = spawn_pos + Vector2(float(i - (count - 1) / 2.0) * 12.0, 0)
-		proj.setup(damage, is_crit, dir)
+		proj.setup(damage, is_crit, dir, 1400.0, UpgradeManager.get_pierce_count(), UpgradeManager.get_explosive_level() > 0)
 
 	AudioManager.play_sfx("shoot")
 

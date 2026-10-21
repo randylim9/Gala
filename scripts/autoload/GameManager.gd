@@ -4,9 +4,11 @@ extends Node
 
 signal auto_targeting_toggled(enabled: bool)
 signal auto_rebirth_toggled(enabled: bool)
+signal focus_battle_toggled(enabled: bool)
 
 var auto_targeting_enabled: bool = false
 var auto_rebirth_enabled: bool = false
+var focus_battle_enabled: bool = false
 
 func set_auto_targeting(enabled: bool) -> void:
 	if auto_targeting_enabled == enabled:
@@ -27,3 +29,13 @@ func set_auto_rebirth(enabled: bool) -> void:
 func toggle_auto_rebirth() -> bool:
 	set_auto_rebirth(not auto_rebirth_enabled)
 	return auto_rebirth_enabled
+
+func set_focus_battle(enabled: bool) -> void:
+	if focus_battle_enabled == enabled:
+		return
+	focus_battle_enabled = enabled
+	focus_battle_toggled.emit(focus_battle_enabled)
+
+func toggle_focus_battle() -> bool:
+	set_focus_battle(not focus_battle_enabled)
+	return focus_battle_enabled

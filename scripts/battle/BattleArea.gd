@@ -1,0 +1,137 @@
+class_name BattleArea
+extends Control
+
+## Battle Area managing spawner, active entities, stage progression feedback, and auto-aim toggle.
+
+@onready var stage_label: Label = $TopBar/StageInfoContainer/StageLabel
+@onready var progress_bar: ProgressBar = $TopBar/StageInfoContainer/ProgressBar
+@onready var progress_label: Label = $TopBar/StageInfoContainer/ProgressBar/ProgressLabel
+@onready var auto_button: Button = $TopBar/AutoButton
+@onready var entities_container: Node2D = $EntitiesContainer
+@onready var failure_overlay: ColorRect = $FailureOverlay
+@onready var failure_label: Label = $FailureOverlay/FailureLabel
+
+var enemy_scene: PackedScene = preload("res://scenes/battle/Enemy.tscn")
+var player_scene: PackedScene = preload("res://scenes/battle/Player.tscn")
+
+var player_instance: PlayerController = null
+var spawn_timer: float = 0.0
+var spawn_interval: float = 1.3
+var enemies_spawned_in_wave: int = 0
+
+func _ready() -> void:
+	# Connect stage signals
+	StageManager.stage_started.connect(_on_stage_started)
+	StageManager.stage_cleared.connect(_on_stage_cleared)
+	StageManager.stage_failed.connect(_on_stage_failed)
+	StageManager.stage_progress_changed.connect(_on_stage_progress_changed)
+
+	# Connect auto-toggle button
+	auto_button.toggled.connect(_on_auto_button_toggled)
+	GameManager.auto_targeting_toggled.connect(_on_auto_targeting_toggled_by_manager)
+
+	# Setup player
+	setup_player()
+
+	# Start initial stage
+	StageManager.start_stage(StageManager.current_stage)
+	update_auto_button_visuals()
+
+func setup_player() -> void:
+	if player_instance == null:
+		player_instance = player_scene.instantiate()
+		entities_container.add_child(player_instance)
+		player_instance.global_position = Vector2(540, 1240)
+
+func _process(delta: float) -> void:
+	if StageManager.is_stage_restarting:
+		return
+
+	# Handle enemy spawning
+	spawn_timer -= delta
+	if spawn_timer <= 0.0:
+		try_spawn_enemy()
+		spawn_timer = spawn_interval
+
+func try_spawn_enemy() -> void:
+	if StageManager.is_stage_restarting:
+		return
+
+	var is_boss := StageManager.is_boss_stage
+	var required := StageManager.enemies_required_for_stage
+
+	if is_boss:
+		# Only spawn one boss
+		if enemies_spawned_in_wave == 0:
+			spawn_enemy(true)
+			enemies_spawned_in_wave += 1
+	else:
+		if enemies_spawned_in_wave < required:
+			spawn_enemy(false)
+			enemies_spawned_in_wave += 1
+
+func spawn_enemy(is_boss: bool) -> void:
+	var enemy: EnemyController = enemy_scene.instantiate()
+	entities_container.add_child(enemy)
+
+	if is_boss:
+		enemy.global_position = Vector2(540, -50)
+	else:
+		var spawn_x := randf_range(120.0, 960.0)
+		enemy.global_position = Vector2(spawn_x, -40.0)
+
+	enemy.setup(StageManager.current_stage, is_boss)
+
+func clear_all_enemies_and_projectiles() -> void:
+	for child in entities_container.get_children():
+		if child is EnemyController or child is ProjectileController or child is DamageNumber:
+			child.queue_free()
+
+func _on_stage_started(stage_num: int, is_boss: bool) -> void:
+	enemies_spawned_in_wave = 0
+	spawn_timer = 0.5
+	failure_overlay.visible = false
+
+	if is_boss:
+		stage_label.text = "BOSS STAGE %d" % stage_num
+		stage_label.modulate = Color(1.0, 0.3, 0.3)
+	else:
+		stage_label.text = "STAGE %d" % stage_num
+		stage_label.modulate = Color(1.0, 1.0, 1.0)
+
+	_on_stage_progress_changed(0, StageManager.enemies_required_for_stage)
+
+func _on_stage_progress_changed(defeated: int, required: int) -> void:
+	progress_bar.max_value = required
+	progress_bar.value = defeated
+	if StageManager.is_boss_stage:
+		progress_label.text = "BOSS ENCOUNTER"
+	else:
+		progress_label.text = "Enemies: %d / %d" % [defeated, required]
+
+func _on_stage_cleared(_stage_num: int) -> void:
+	clear_all_enemies_and_projectiles()
+
+func _on_stage_failed(_stage_num: int) -> void:
+	clear_all_enemies_and_projectiles()
+	failure_overlay.visible = true
+	failure_label.text = "DEFENSE BREACHED!\nRESTARTING STAGE..."
+
+func _on_auto_button_toggled(button_pressed: bool) -> void:
+	GameManager.set_auto_targeting(button_pressed)
+	update_auto_button_visuals()
+
+func _on_auto_targeting_toggled_by_manager(enabled: bool) -> void:
+	if auto_button.button_pressed != enabled:
+		auto_button.button_pressed = enabled
+	update_auto_button_visuals()
+
+func update_auto_button_visuals() -> void:
+	var enabled := GameManager.auto_targeting_enabled
+	auto_button.text = "AUTO: ON" if enabled else "AUTO: OFF"
+	auto_button.modulate = Color(0.2, 1.0, 0.5) if enabled else Color(0.7, 0.7, 0.7)
+
+func _draw() -> void:
+	# Draw defense line at bottom of battle area
+	var line_y: float = 1320.0
+	draw_line(Vector2(0, line_y), Vector2(1080, line_y), Color(0.9, 0.2, 0.3, 0.5), 3.0)

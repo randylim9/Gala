@@ -1,0 +1,58 @@
+[gd_scene load_steps=3 format=3 uid="uid://c11bottomnav"]
+
+[ext_resource type="Script" path="res://scripts/ui/BottomNavigation.gd" id="1_bnav"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.08, 0.09, 0.14, 1)
+border_width_top = 2
+border_color = Color(0.18, 0.22, 0.35, 1)
+
+[node name="BottomNavigation" type="Panel"]
+custom_minimum_size = Vector2(1080, 110)
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -110.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+script = ExtResource("1_bnav")
+
+[node name="HBox" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="BtnBattle" type="Button" parent="HBox"]
+custom_minimum_size = Vector2(240, 80)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 28
+text = "⚔ BATTLE"
+
+[node name="BtnUpgrade" type="Button" parent="HBox"]
+custom_minimum_size = Vector2(240, 80)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 28
+text = "⚡ UPGRADE"
+
+[node name="BtnRebirth" type="Button" parent="HBox"]
+custom_minimum_size = Vector2(240, 80)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 28
+text = "🔄 REBIRTH"
+
+[node name="BtnSettings" type="Button" parent="HBox"]
+custom_minimum_size = Vector2(240, 80)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 28
+text = "⚙ SETTINGS"

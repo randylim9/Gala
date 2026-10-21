@@ -1,0 +1,64 @@
+[gd_scene load_steps=8 format=3 uid="uid://c16main"]
+
+[ext_resource type="Script" path="res://scripts/main/Main.gd" id="1_main"]
+[ext_resource type="PackedScene" uid="uid://c10battlearea" path="res://scenes/battle/BattleArea.tscn" id="2_battle"]
+[ext_resource type="PackedScene" uid="uid://c12battlemenu" path="res://scenes/ui/BattleMenu.tscn" id="3_bmenu"]
+[ext_resource type="PackedScene" uid="uid://c13upgrademenu" path="res://scenes/ui/UpgradeMenu.tscn" id="4_umenu"]
+[ext_resource type="PackedScene" uid="uid://c14rebirthmenu" path="res://scenes/ui/RebirthMenu.tscn" id="5_rmenu"]
+[ext_resource type="PackedScene" uid="uid://c15settingsmenu" path="res://scenes/ui/SettingsMenu.tscn" id="6_smenu"]
+[ext_resource type="PackedScene" uid="uid://c11bottomnav" path="res://scenes/ui/BottomNavigation.tscn" id="7_bnav"]
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="BattleContainer" type="Control" parent="Layout"]
+custom_minimum_size = Vector2(1080, 1344)
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 7.0
+
+[node name="BattleArea" parent="Layout/BattleContainer" instance=ExtResource("2_battle")]
+layout_mode = 1
+anchors_preset = 15
+anchor_bottom = 1.0
+offset_bottom = 0.0
+grow_vertical = 2
+
+[node name="MenuContainer" type="Control" parent="Layout"]
+custom_minimum_size = Vector2(1080, 466)
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 3.0
+
+[node name="BattleMenu" parent="Layout/MenuContainer" instance=ExtResource("3_bmenu")]
+layout_mode = 1
+
+[node name="UpgradeMenu" parent="Layout/MenuContainer" instance=ExtResource("4_umenu")]
+visible = false
+layout_mode = 1
+
+[node name="RebirthMenu" parent="Layout/MenuContainer" instance=ExtResource("5_rmenu")]
+visible = false
+layout_mode = 1
+
+[node name="SettingsMenu" parent="Layout/MenuContainer" instance=ExtResource("6_smenu")]
+visible = false
+layout_mode = 1
+
+[node name="BottomNavigation" parent="Layout" instance=ExtResource("7_bnav")]
+layout_mode = 2

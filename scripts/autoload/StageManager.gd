@@ -43,11 +43,19 @@ func on_enemy_defeated() -> void:
 		advance_stage()
 
 func advance_stage() -> void:
-	highest_stage_cleared = maxi(highest_stage_cleared, current_stage)
-	highest_stage_unlocked = maxi(highest_stage_unlocked, current_stage + 1)
 	stage_cleared.emit(current_stage)
 
-	start_stage(current_stage + 1)
+	# If the player is farming an earlier stage (< highest_stage_unlocked), let them stay on this stage!
+	if current_stage < highest_stage_unlocked:
+		# Restart wave for continuous farming on this stage
+		enemies_defeated_in_stage = 0
+		stage_progress_changed.emit(0, enemies_required_for_stage)
+		start_stage(current_stage)
+	else:
+		# Normal forward progression: unlock and advance to next stage
+		highest_stage_cleared = maxi(highest_stage_cleared, current_stage)
+		highest_stage_unlocked = maxi(highest_stage_unlocked, current_stage + 1)
+		start_stage(current_stage + 1)
 
 func on_enemy_breached() -> void:
 	if is_stage_restarting:

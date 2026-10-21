@@ -92,6 +92,7 @@ func clear_all_enemies_and_projectiles() -> void:
 			child.queue_free()
 
 func _on_stage_started(stage_num: int, is_boss: bool) -> void:
+	clear_all_enemies_and_projectiles()
 	enemies_spawned_in_wave = 0
 	spawn_timer = 0.5
 	failure_overlay.visible = false

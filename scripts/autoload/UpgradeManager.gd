@@ -23,7 +23,8 @@ var upgrade_levels: Dictionary = {
 	# Special (Diamonds)
 	"boss_slayer": 0,
 	"piercing_shot": 0,
-	"explosive_rounds": 0
+	"explosive_rounds": 0,
+	"heat_seeking": 0
 }
 
 # Config dictionary for base cost, multipliers, currencies, and caps
@@ -140,6 +141,16 @@ var upgrade_configs: Dictionary = {
 		"desc": "Bullets detonate on hit for 35% splash damage",
 		"base_cost": 50.0,
 		"cost_mult": 2.50,
+		"currency": "diamond",
+		"max_level": 5
+	},
+	"heat_seeking": {
+		"name": "Heat-Seeking Ammo",
+		"category": "special",
+		"icon": "🎯",
+		"desc": "Bullets slightly steer toward the nearest enemy",
+		"base_cost": 5.0,
+		"cost_mult": 1.50,
 		"currency": "diamond",
 		"max_level": 5
 	}
@@ -325,6 +336,13 @@ func get_pierce_count() -> int:
 
 func get_explosive_level() -> int:
 	return get_level("explosive_rounds")
+
+func get_homing_strength() -> float:
+	var lvl := get_level("heat_seeking")
+	if lvl <= 0:
+		return 0.0
+	# Steering rate in radians per second: 1.8 rad/s at lvl 1, up to 4.6 rad/s at lvl 5
+	return 1.8 + float(lvl - 1) * 0.7
 
 func reset_for_rebirth() -> void:
 	for key in upgrade_levels.keys():

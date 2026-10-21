@@ -1,7 +1,45 @@
-[gd_scene format=3 uid="uid://c13upgrademenu"]
+[gd_scene load_steps=6 format=3 uid="uid://c13upgrademenu"]
+
+[ext_resource type="Script" path="res://scripts/ui/UpgradeMenu.gd" id="1_umenu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
 bg_color = Color(0.06, 0.07, 0.11, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.1, 0.12, 0.18, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.18, 0.22, 0.35, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mult_btn"]
+bg_color = Color(0.14, 0.18, 0.28, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.25, 0.38, 0.6, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cat_btn"]
+bg_color = Color(0.12, 0.15, 0.24, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.3, 0.45, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="UpgradeMenu" type="Control"]
 layout_mode = 3
@@ -10,6 +48,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_umenu")
 
 [node name="Background" type="Panel" parent="."]
 layout_mode = 1
@@ -20,18 +59,183 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 10
 
-[node name="Label" type="Label" parent="Center"]
+[node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
-theme_override_colors/font_color = Color(0.5, 0.6, 0.8, 1)
-text = "UPGRADE MENU
-(Ready for Milestone 2: 1x, 10x, 100x, MAX Purchases)"
-horizontal_alignment = 1
+theme_override_constants/separation = 10
+
+[node name="Header" type="VBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CurrencyHBox" type="HBoxContainer" parent="Margin/VBox/Header"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="GoldBox" type="PanelContainer" parent="Margin/VBox/Header/CurrencyHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Margin" type="MarginContainer" parent="Margin/VBox/Header/CurrencyHBox/GoldBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="HBox" type="HBoxContainer" parent="Margin/VBox/Header/CurrencyHBox/GoldBox/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="Label" parent="Margin/VBox/Header/CurrencyHBox/GoldBox/Margin/HBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+text = "🟡"
+
+[node name="GoldLabel" type="Label" parent="Margin/VBox/Header/CurrencyHBox/GoldBox/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "0"
+vertical_alignment = 1
+
+[node name="DiamondBox" type="PanelContainer" parent="Margin/VBox/Header/CurrencyHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Margin" type="MarginContainer" parent="Margin/VBox/Header/CurrencyHBox/DiamondBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="HBox" type="HBoxContainer" parent="Margin/VBox/Header/CurrencyHBox/DiamondBox/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="Label" parent="Margin/VBox/Header/CurrencyHBox/DiamondBox/Margin/HBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.2, 0.8, 1, 1)
+text = "💎"
+
+[node name="DiamondLabel" type="Label" parent="Margin/VBox/Header/CurrencyHBox/DiamondBox/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.6, 0.9, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "0"
+vertical_alignment = 1
+
+[node name="ControlsHBox" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Margin/VBox/ControlsHBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.65, 0.7, 0.85, 1)
+text = "BUY QTY:"
+
+[node name="MultiplierHBox" type="HBoxContainer" parent="Margin/VBox/ControlsHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Btn1x" type="Button" parent="Margin/VBox/ControlsHBox/MultiplierHBox"]
+custom_minimum_size = Vector2(90, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_mult_btn")
+text = "1x"
+
+[node name="Btn10x" type="Button" parent="Margin/VBox/ControlsHBox/MultiplierHBox"]
+custom_minimum_size = Vector2(90, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_mult_btn")
+text = "10x"
+
+[node name="Btn100x" type="Button" parent="Margin/VBox/ControlsHBox/MultiplierHBox"]
+custom_minimum_size = Vector2(90, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_mult_btn")
+text = "100x"
+
+[node name="BtnMax" type="Button" parent="Margin/VBox/ControlsHBox/MultiplierHBox"]
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_mult_btn")
+text = "MAX"
+
+[node name="CategoryHBox" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnAll" type="Button" parent="Margin/VBox/CategoryHBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_cat_btn")
+text = "ALL"
+
+[node name="BtnCombat" type="Button" parent="Margin/VBox/CategoryHBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_cat_btn")
+text = "COMBAT"
+
+[node name="BtnUtility" type="Button" parent="Margin/VBox/CategoryHBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_cat_btn")
+text = "UTILITY"
+
+[node name="BtnSpecial" type="Button" parent="Margin/VBox/CategoryHBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_cat_btn")
+text = "SPECIAL"
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="CardsContainer" type="VBoxContainer" parent="Margin/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10

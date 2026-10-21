@@ -130,9 +130,10 @@ func fire_projectiles() -> void:
 
 	var spawn_pos: Vector2 = muzzle.global_position if muzzle else global_position
 
-	# Calculate spread angles
-	var spread_angle_step: float = deg_to_rad(7.5)
+	# Calculate tight focused spread angles
+	var spread_angle_step: float = deg_to_rad(2.5)
 	var start_angle: float = -deg_to_rad(90.0) - (float(count - 1) * spread_angle_step * 0.5)
+	var homing: float = UpgradeManager.get_homing_strength()
 
 	for i in range(count):
 		var angle: float = start_angle + (float(i) * spread_angle_step)
@@ -140,8 +141,8 @@ func fire_projectiles() -> void:
 		
 		var proj: ProjectileController = projectile_scene.instantiate()
 		get_parent().add_child(proj)
-		proj.global_position = spawn_pos + Vector2(float(i - (count - 1) / 2.0) * 12.0, 0)
-		proj.setup(damage, is_crit, dir, 1400.0, UpgradeManager.get_pierce_count(), UpgradeManager.get_explosive_level() > 0)
+		proj.global_position = spawn_pos + Vector2(float(i - (count - 1) / 2.0) * 5.0, 0)
+		proj.setup(damage, is_crit, dir, 1400.0, UpgradeManager.get_pierce_count(), UpgradeManager.get_explosive_level() > 0, homing)
 
 	AudioManager.play_sfx("shoot")
 

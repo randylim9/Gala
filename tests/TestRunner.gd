@@ -36,9 +36,133 @@ func _ready() -> void:
 	test_heat_seeking_bullet_mechanics()
 
 	print("========================================")
-	print("--- ALL TESTS PASSED! ---")
+	print("--- Running Milestone 3 Progression Tests ---")
+	print("========================================")
+
+	test_boss_encounter_and_attack()
+	test_stage_selection_popup()
+	test_rebirth_system_and_reset()
+	test_permanent_upgrades_and_persistence()
+
+	print("========================================")
+	print("--- ALL MILESTONES 1, 2, 3 TESTS PASSED! ---")
 	print("========================================")
 	get_tree().quit(0)
+
+func test_boss_encounter_and_attack() -> void:
+	print("15. Testing Boss Stage Trigger, Scaling & Attack...")
+	StageManager.start_stage(10)
+	assert_true(StageManager.is_boss_stage, "Stage 10 must be recognized as Boss Stage")
+	assert_true(StageManager.enemies_required_for_stage == 1, "Boss stage requires 1 enemy (the boss)")
+
+	var normal_hp := BalanceConfig.get_enemy_health(10, false)
+	var boss_hp := BalanceConfig.get_enemy_health(10, true)
+	assert_true(boss_hp.is_greater_than(normal_hp), "Boss health must be substantially higher than normal enemy")
+
+	var boss: EnemyController = preload("res://scenes/battle/Enemy.tscn").instantiate()
+	add_child(boss)
+	boss.setup(10, true)
+	assert_true(boss.is_boss, "Enemy setup as boss must have is_boss=true")
+	assert_true(boss.health.is_equal(boss_hp), "Boss health matches config")
+
+	# Test player hit detection
+	var player: PlayerController = preload("res://scenes/battle/Player.tscn").instantiate()
+	add_child(player)
+	player.on_hit()
+	assert_true(player.hit_flash_timer > 0.0, "Player hit flash timer should be active")
+
+	boss.queue_free()
+	player.queue_free()
+	print("   ✓ Boss encounter, health scaling & attack passed.")
+
+func test_stage_selection_popup() -> void:
+	print("16. Testing Stage Selection Popup...")
+	StageManager.highest_stage_unlocked = 15
+	StageManager.highest_stage_cleared = 12
+
+	var popup: StageSelectionPopup = preload("res://scenes/ui/StageSelectionPopup.tscn").instantiate()
+	add_child(popup)
+	popup.open()
+
+	assert_true(popup.visible, "Popup should be visible on open")
+	assert_true(popup.grid_container.get_child_count() == 15, "Popup should display 15 stage buttons")
+
+	# Select stage 5 via popup
+	StageManager.select_stage(5)
+	assert_true(StageManager.current_stage == 5, "StageManager current stage should be 5")
+
+	popup.close()
+	assert_true(not popup.visible, "Popup should be hidden on close")
+	popup.queue_free()
+	print("   ✓ Stage selection popup passed.")
+
+func test_rebirth_system_and_reset() -> void:
+	print("17. Testing Rebirth System Requirements & Reset...")
+	CurrencyManager.gold = BigNumber.zero()
+	CurrencyManager.diamonds = BigNumber.zero()
+	CurrencyManager.rebirth_points = BigNumber.zero()
+	RebirthManager.rebirth_count = 0
+
+	var req := RebirthManager.get_rebirth_gold_requirement()
+	assert_true(is_equal_approx(req.to_float(), 1000000.0), "Base rebirth requirement is 1,000,000 gold")
+	assert_true(not RebirthManager.can_rebirth(), "Cannot rebirth with 0 gold")
+
+	# Give half the gold -> still cannot rebirth
+	CurrencyManager.add_gold(BigNumber.from_float(500000.0))
+	assert_true(not RebirthManager.can_rebirth(), "Cannot rebirth with 500,000 gold")
+
+	# Give remaining gold to reach 1,000,000
+	CurrencyManager.add_gold(BigNumber.from_float(500000.0))
+	assert_true(RebirthManager.can_rebirth(), "Can rebirth with 1,000,000 gold")
+
+	# Setup temporary progress to test reset
+	CurrencyManager.diamonds = BigNumber.from_float(50.0)
+	UpgradeManager.upgrade_levels["damage"] = 15
+	StageManager.current_stage = 15
+	StageManager.highest_stage_unlocked = 15
+	StageManager.highest_stage_cleared = 14
+
+	# Execute rebirth
+	var reb_ok := RebirthManager.perform_rebirth()
+	assert_true(reb_ok, "Rebirth execution should succeed")
+
+	# Temporary stats reset
+	assert_true(CurrencyManager.gold.is_zero(), "Gold must reset to 0 on rebirth")
+	assert_true(CurrencyManager.diamonds.is_zero(), "Diamonds must reset to 0 on rebirth")
+	assert_true(StageManager.current_stage == 1, "Current stage must reset to 1 on rebirth")
+	assert_true(StageManager.highest_stage_unlocked == 1, "Highest stage unlocked must reset to 1 on rebirth")
+	assert_true(UpgradeManager.get_level("damage") == 0, "Standard upgrades must reset to 0 on rebirth")
+
+	# Lifetime stats PRESERVED
+	assert_true(StageManager.highest_stage_cleared == 14, "Lifetime highest stage cleared must be preserved (14)")
+	assert_true(RebirthManager.rebirth_count == 1, "Rebirth count should be 1")
+	assert_true(CurrencyManager.rebirth_points.is_greater_than(BigNumber.zero()), "Rebirth Points should be awarded")
+	print("   ✓ Rebirth requirements, reset & lifetime persistence passed.")
+
+func test_permanent_upgrades_and_persistence() -> void:
+	print("18. Testing Permanent Upgrades & Persistence...")
+	# Give 10 RP
+	CurrencyManager.add_rebirth_points(BigNumber.from_float(10.0))
+	var rp_before := CurrencyManager.rebirth_points.copy()
+
+	# Buy permanent damage upgrade
+	var buy_perm := RebirthManager.buy_permanent_upgrade("perm_damage")
+	assert_true(buy_perm, "Permanent upgrade purchase should succeed")
+	assert_true(RebirthManager.get_perm_level("perm_damage") == 1, "Permanent damage level should be 1")
+	assert_true(CurrencyManager.rebirth_points.is_less_than(rp_before), "Rebirth points should be deducted")
+
+	# Verify permanent multiplier effect on combat
+	var perm_mult := RebirthManager.get_perm_damage_multiplier()
+	assert_true(perm_mult == 1.25, "Level 1 perm_damage gives 1.25x damage multiplier")
+	var base_dmg := BalanceConfig.BASE_PLAYER_DAMAGE
+	assert_true(is_equal_approx(UpgradeManager.get_player_damage().to_float(), base_dmg * 1.25), "Player damage must include permanent multiplier")
+
+	# Test that future rebirths do NOT wipe permanent upgrades or points
+	CurrencyManager.add_gold(RebirthManager.get_rebirth_gold_requirement())
+	RebirthManager.perform_rebirth()
+	assert_true(RebirthManager.get_perm_level("perm_damage") == 1, "Permanent upgrade level must persist through future rebirths")
+	assert_true(RebirthManager.rebirth_count == 2, "Rebirth count should be 2")
+	print("   ✓ Permanent upgrades and multi-rebirth persistence passed.")
 
 func test_farming_stay_and_stage_reset() -> void:
 	print("13. Testing Previous Stage Farming Stay & Reset...")

@@ -5,6 +5,8 @@ extends Area2D
 
 signal defeated(enemy: EnemyController)
 signal breached(enemy: EnemyController)
+signal boss_health_changed(current: BigNumber, max_hp: BigNumber)
+signal boss_defeated_event(gold: BigNumber, diamonds: int)
 
 @export var is_boss: bool = false
 
@@ -17,12 +19,14 @@ var speed: float = 175.0
 
 var breach_y: float = 1320.0
 var flash_timer: float = 0.0
+var attack_timer: float = 1.5
 var is_dead: bool = false
 
 @onready var health_bar: ProgressBar = $HealthBar
 @onready var health_label: Label = $HealthBar/Label
 
 var damage_number_scene: PackedScene = preload("res://scenes/effects/DamageNumber.tscn")
+var enemy_projectile_scene: PackedScene = preload("res://scenes/battle/EnemyProjectile.tscn")
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -55,6 +59,13 @@ func _physics_process(delta: float) -> void:
 
 	global_position.y += speed * delta
 
+	# Boss attack cycle
+	if is_boss and global_position.y > 40.0:
+		attack_timer -= delta
+		if attack_timer <= 0.0:
+			fire_boss_attack()
+			attack_timer = 2.2
+
 	# Breach check
 	if global_position.y >= breach_y:
 		is_dead = true
@@ -68,6 +79,18 @@ func _physics_process(delta: float) -> void:
 		if flash_timer <= 0.0:
 			queue_redraw()
 
+func fire_boss_attack() -> void:
+	if not enemy_projectile_scene or not get_parent():
+		return
+
+	var spread_angles := [-0.28, 0.0, 0.28]
+	for ang in spread_angles:
+		var p: EnemyProjectile = enemy_projectile_scene.instantiate()
+		get_parent().add_child(p)
+		p.global_position = global_position + Vector2(0, 35)
+		var dir := Vector2.DOWN.rotated(ang)
+		p.setup(dir, 480.0)
+
 func take_damage(amount: BigNumber, is_crit: bool) -> void:
 	if is_dead:
 		return
@@ -76,6 +99,9 @@ func take_damage(amount: BigNumber, is_crit: bool) -> void:
 	flash_timer = 0.08
 	queue_redraw()
 	update_health_display()
+
+	if is_boss:
+		boss_health_changed.emit(health, max_health)
 
 	# Spawn floating damage number
 	spawn_damage_number(amount.to_formatted_string(), Color(1.0, 0.4, 0.2) if is_crit else Color.WHITE, 1.25 if is_crit else 1.0)
@@ -95,10 +121,15 @@ func die() -> void:
 
 	# Diamond drop check
 	var rolled_chance: float = UpgradeManager.get_diamond_chance() if not is_boss else diamond_chance
+	var dia_dropped: int = 0
 	if randf() < rolled_chance:
+		dia_dropped = diamond_amount
 		var dia_bn := BigNumber.from_int(diamond_amount)
 		CurrencyManager.add_diamonds(dia_bn, global_position + Vector2(0, -30))
 		spawn_damage_number("+" + str(diamond_amount) + " Dia", Color(0.3, 0.9, 1.0), 1.3)
+
+	if is_boss:
+		boss_defeated_event.emit(final_gold, dia_dropped)
 
 	defeated.emit(self)
 	StageManager.on_enemy_defeated()

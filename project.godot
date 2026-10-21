@@ -22,6 +22,7 @@ StageManager="*res://scripts/autoload/StageManager.gd"
 GameManager="*res://scripts/autoload/GameManager.gd"
 UpgradeManager="*res://scripts/autoload/UpgradeManager.gd"
 AudioManager="*res://scripts/autoload/AudioManager.gd"
+RebirthManager="*res://scripts/autoload/RebirthManager.gd"
 
 [display]
 

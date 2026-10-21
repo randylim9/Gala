@@ -8,12 +8,15 @@ extends Control
 
 @onready var prev_stage_btn: Button = $Margin/VBox/StageSelectHBox/PrevStageBtn
 @onready var next_stage_btn: Button = $Margin/VBox/StageSelectHBox/NextStageBtn
-@onready var current_stage_label: Label = $Margin/VBox/StageSelectHBox/StageNumLabel
+@onready var stage_num_btn: Button = $Margin/VBox/StageSelectHBox/StageNumBtn
 
 @onready var stat_damage_label: Label = $Margin/VBox/StatsGrid/DamageVal
 @onready var stat_speed_label: Label = $Margin/VBox/StatsGrid/SpeedVal
 @onready var stat_crit_label: Label = $Margin/VBox/StatsGrid/CritVal
 @onready var stat_gold_label: Label = $Margin/VBox/StatsGrid/GoldVal
+
+var stage_popup_scene: PackedScene = preload("res://scenes/ui/StageSelectionPopup.tscn")
+var stage_popup_instance: StageSelectionPopup = null
 
 func _ready() -> void:
 	CurrencyManager.gold_changed.connect(_on_gold_changed)
@@ -24,11 +27,18 @@ func _ready() -> void:
 
 	prev_stage_btn.pressed.connect(_on_prev_stage_pressed)
 	next_stage_btn.pressed.connect(_on_next_stage_pressed)
+	stage_num_btn.pressed.connect(_on_stage_num_pressed)
 
 	_on_gold_changed(CurrencyManager.gold)
 	_on_diamonds_changed(CurrencyManager.diamonds)
 	update_stage_nav()
 	update_stats_display()
+
+func _on_stage_num_pressed() -> void:
+	if stage_popup_instance == null:
+		stage_popup_instance = stage_popup_scene.instantiate()
+		get_tree().root.add_child(stage_popup_instance)
+	stage_popup_instance.open()
 
 func _on_gold_changed(new_gold: BigNumber) -> void:
 	if gold_label and new_gold:
@@ -45,12 +55,19 @@ func _on_stage_cleared(_stage_num: int) -> void:
 	update_stage_nav()
 
 func update_stage_nav() -> void:
-	if not current_stage_label:
+	if not stage_num_btn:
 		return
 	var cur := StageManager.current_stage
 	var max_unlocked := StageManager.highest_stage_unlocked
+	var is_boss: bool = (cur % BalanceConfig.BOSS_STAGE_INTERVAL == 0)
 
-	current_stage_label.text = "STAGE %d" % cur
+	if is_boss:
+		stage_num_btn.text = "👑 BOSS STG %d 🗺" % cur
+		stage_num_btn.modulate = Color(1.0, 0.4, 0.4)
+	else:
+		stage_num_btn.text = "STAGE %d 🗺" % cur
+		stage_num_btn.modulate = Color(1.0, 1.0, 1.0)
+
 	prev_stage_btn.disabled = (cur <= 1)
 	next_stage_btn.disabled = (cur >= max_unlocked)
 

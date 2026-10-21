@@ -12,6 +12,7 @@ var drag_touch_index: int = -1
 var target_x: float = 540.0
 
 var shoot_timer: float = 0.0
+var hit_flash_timer: float = 0.0
 
 var projectile_scene: PackedScene = preload("res://scenes/battle/Projectile.tscn")
 @onready var muzzle: Marker2D = $Muzzle
@@ -19,6 +20,11 @@ var projectile_scene: PackedScene = preload("res://scenes/battle/Projectile.tscn
 func _ready() -> void:
 	global_position = Vector2(target_x, fixed_y)
 	queue_redraw()
+
+func on_hit() -> void:
+	hit_flash_timer = 0.18
+	queue_redraw()
+	AudioManager.play_sfx("hit")
 
 func _input(event: InputEvent) -> void:
 	# Global release listener to prevent getting stuck if released outside battle area
@@ -88,6 +94,11 @@ func _physics_process(delta: float) -> void:
 
 	# Automatic shooting
 	handle_shooting(delta)
+
+	if hit_flash_timer > 0.0:
+		hit_flash_timer -= delta
+		if hit_flash_timer <= 0.0:
+			queue_redraw()
 
 func update_auto_targeting() -> void:
 	var enemies := get_tree().get_nodes_in_group("enemies")
@@ -176,3 +187,8 @@ func _draw() -> void:
 	var thruster_right: PackedVector2Array = [Vector2(2, 22), Vector2(6, 32), Vector2(10, 22)]
 	draw_colored_polygon(thruster_left, Color(0.0, 0.9, 1.0, 0.8))
 	draw_colored_polygon(thruster_right, Color(0.0, 0.9, 1.0, 0.8))
+
+	# Energy shield on hit
+	if hit_flash_timer > 0.0:
+		draw_circle(Vector2(0, 0), 38.0, Color(0.2, 0.8, 1.0, 0.45))
+		draw_arc(Vector2(0, 0), 38.0, 0.0, TAU, 32, Color(0.5, 0.95, 1.0, 0.9), 3.0)

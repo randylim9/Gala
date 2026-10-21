@@ -12,6 +12,12 @@ extends Control
 @onready var failure_overlay: ColorRect = $FailureOverlay
 @onready var failure_label: Label = $FailureOverlay/FailureLabel
 
+@onready var boss_hud: VBoxContainer = $BossHud
+@onready var boss_health_bar: ProgressBar = $BossHud/BossHealthBar
+@onready var boss_hp_label: Label = $BossHud/BossHealthBar/BossHpLabel
+@onready var boss_victory_banner: PanelContainer = $BossVictoryBanner
+@onready var boss_reward_label: Label = $BossVictoryBanner/VBox/RewardLabel
+
 var enemy_scene: PackedScene = preload("res://scenes/battle/Enemy.tscn")
 var player_scene: PackedScene = preload("res://scenes/battle/Player.tscn")
 
@@ -80,6 +86,10 @@ func spawn_enemy(is_boss: bool) -> void:
 
 	if is_boss:
 		enemy.global_position = Vector2(540, -50)
+		enemy.boss_health_changed.connect(_on_boss_health_changed)
+		enemy.boss_defeated_event.connect(_on_boss_defeated_event)
+		boss_hud.visible = true
+		_on_boss_health_changed(enemy.health, enemy.max_health)
 	else:
 		var spawn_x := randf_range(120.0, 960.0)
 		enemy.global_position = Vector2(spawn_x, -40.0)
@@ -88,7 +98,7 @@ func spawn_enemy(is_boss: bool) -> void:
 
 func clear_all_enemies_and_projectiles() -> void:
 	for child in entities_container.get_children():
-		if child is EnemyController or child is ProjectileController or child is DamageNumber:
+		if child is EnemyController or child is ProjectileController or child is DamageNumber or child is EnemyProjectile:
 			child.queue_free()
 
 func _on_stage_started(stage_num: int, is_boss: bool) -> void:
@@ -96,6 +106,7 @@ func _on_stage_started(stage_num: int, is_boss: bool) -> void:
 	enemies_spawned_in_wave = 0
 	spawn_timer = 0.5
 	failure_overlay.visible = false
+	boss_hud.visible = false
 
 	if is_boss:
 		stage_label.text = "BOSS STAGE %d" % stage_num
@@ -105,6 +116,32 @@ func _on_stage_started(stage_num: int, is_boss: bool) -> void:
 		stage_label.modulate = Color(1.0, 1.0, 1.0)
 
 	_on_stage_progress_changed(0, StageManager.enemies_required_for_stage)
+
+func _on_boss_health_changed(cur_hp: BigNumber, max_hp: BigNumber) -> void:
+	if not boss_hud or not boss_health_bar:
+		return
+	var ratio: float = 0.0
+	if not max_hp.is_zero() and cur_hp.is_greater_than(BigNumber.zero()):
+		var exp_diff := max_hp.exponent - cur_hp.exponent
+		if exp_diff == 0:
+			ratio = clampf(cur_hp.mantissa / max_hp.mantissa, 0.0, 1.0)
+		elif exp_diff > 0 and exp_diff <= 3:
+			ratio = clampf((cur_hp.mantissa / pow(10.0, exp_diff)) / max_hp.mantissa, 0.0, 1.0)
+		elif exp_diff < 0:
+			ratio = 1.0
+
+	boss_health_bar.value = ratio * 100.0
+	boss_hp_label.text = "%s / %s HP" % [cur_hp.clamp_zero().to_formatted_string(), max_hp.to_formatted_string()]
+
+func _on_boss_defeated_event(gold: BigNumber, diamonds: int) -> void:
+	boss_hud.visible = false
+	if boss_victory_banner and boss_reward_label:
+		boss_reward_label.text = "+%sG Gold  •  +%d Diamonds" % [gold.to_formatted_string(), diamonds]
+		boss_victory_banner.visible = true
+		get_tree().create_timer(2.4).timeout.connect(func():
+			if is_instance_valid(boss_victory_banner):
+				boss_victory_banner.visible = false
+		)
 
 func _on_stage_progress_changed(defeated: int, required: int) -> void:
 	progress_bar.max_value = required

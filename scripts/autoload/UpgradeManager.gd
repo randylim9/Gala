@@ -298,12 +298,18 @@ func get_player_damage() -> BigNumber:
 	var base := BigNumber.from_float(BalanceConfig.BASE_PLAYER_DAMAGE)
 	var lvl := get_level("damage")
 	var bonus_mult := 1.0 + (lvl * 0.15)
-	return base.mul_float(bonus_mult)
+	var dmg := base.mul_float(bonus_mult)
+	if Engine.has_singleton("RebirthManager") or is_instance_valid(RebirthManager):
+		dmg = dmg.mul_float(RebirthManager.get_perm_damage_multiplier())
+	return dmg
 
 func get_attack_speed() -> float:
 	var base := BalanceConfig.BASE_ATTACK_SPEED
 	var lvl := get_level("attack_speed")
-	return minf(15.0, base * (1.0 + lvl * 0.05))
+	var spd: float = minf(15.0, base * (1.0 + lvl * 0.05))
+	if is_instance_valid(RebirthManager):
+		spd *= RebirthManager.get_perm_attack_speed_multiplier()
+	return minf(20.0, spd)
 
 func get_projectile_count() -> int:
 	var base := BalanceConfig.BASE_PROJECTILE_COUNT
@@ -315,21 +321,30 @@ func get_player_speed() -> float:
 
 func get_crit_chance() -> float:
 	var base := BalanceConfig.BASE_CRIT_CHANCE
-	return minf(0.85, base + get_level("crit_chance") * 0.015)
+	var chance: float = base + get_level("crit_chance") * 0.015
+	if is_instance_valid(RebirthManager):
+		chance += RebirthManager.get_perm_crit_bonus()
+	return minf(0.95, chance)
 
 func get_crit_multiplier() -> float:
 	var base := BalanceConfig.BASE_CRIT_MULTIPLIER
 	return base + get_level("crit_damage") * 0.10
 
 func get_gold_multiplier() -> float:
-	return 1.0 + get_level("gold_gain") * 0.10
+	var mult: float = 1.0 + get_level("gold_gain") * 0.10
+	if is_instance_valid(RebirthManager):
+		mult *= RebirthManager.get_perm_gold_multiplier()
+	return mult
 
 func get_diamond_chance() -> float:
 	var base := BalanceConfig.BASE_DIAMOND_DROP_CHANCE
 	return minf(0.25, base + get_level("diamond_chance") * 0.005)
 
 func get_boss_damage_multiplier() -> float:
-	return 1.0 + get_level("boss_slayer") * 0.25
+	var mult: float = 1.0 + get_level("boss_slayer") * 0.25
+	if is_instance_valid(RebirthManager):
+		mult *= RebirthManager.get_perm_boss_multiplier()
+	return mult
 
 func get_pierce_count() -> int:
 	return get_level("piercing_shot")

@@ -143,16 +143,12 @@ theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_navbtn")
 text = "◀ PREV"
 
-[node name="StageNumLabel" type="Label" parent="Margin/VBox/StageSelectHBox"]
-custom_minimum_size = Vector2(280, 60)
+[node name="StageNumBtn" type="Button" parent="Margin/VBox/StageSelectHBox"]
+custom_minimum_size = Vector2(300, 64)
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
-theme_override_colors/font_color = Color(0.95, 0.95, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 6
-text = "STAGE 1"
-horizontal_alignment = 1
-vertical_alignment = 1
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_navbtn")
+text = "STAGE 1 🗺"
 
 [node name="NextStageBtn" type="Button" parent="Margin/VBox/StageSelectHBox"]
 custom_minimum_size = Vector2(180, 60)

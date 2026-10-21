@@ -1,7 +1,47 @@
-[gd_scene format=3 uid="uid://c14rebirthmenu"]
+[gd_scene load_steps=7 format=3 uid="uid://c14rebirthmenu"]
+
+[ext_resource type="Script" path="res://scripts/ui/RebirthMenu.gd" id="1_rmenu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
-bg_color = Color(0.06, 0.07, 0.11, 1)
+bg_color = Color(0.06, 0.05, 0.11, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
+bg_color = Color(0.12, 0.09, 0.22, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5, 0.25, 0.75, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pbar_bg"]
+bg_color = Color(0.18, 0.12, 0.28, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pbar_fill"]
+bg_color = Color(0.7, 0.25, 0.95, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialog"]
+bg_color = Color(0.1, 0.08, 0.18, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.6, 0.3, 0.9, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
 
 [node name="RebirthMenu" type="Control"]
 layout_mode = 3
@@ -10,6 +50,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_rmenu")
 
 [node name="Background" type="Panel" parent="."]
 layout_mode = 1
@@ -20,7 +61,109 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PrestigeBanner" type="PanelContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
+
+[node name="Margin" type="MarginContainer" parent="Margin/VBox/PrestigeBanner"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="Margin/VBox/PrestigeBanner/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TopRow" type="HBoxContainer" parent="Margin/VBox/PrestigeBanner/Margin/VBox"]
+layout_mode = 2
+
+[node name="RebirthCountLabel" type="Label" parent="Margin/VBox/PrestigeBanner/Margin/VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.85, 0.7, 1, 1)
+text = "🔄 REBIRTHS: 0"
+
+[node name="RpBalanceLabel" type="Label" parent="Margin/VBox/PrestigeBanner/Margin/VBox/TopRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.8, 0.4, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "🟣 0 RP"
+
+[node name="ProgressBar" type="ProgressBar" parent="Margin/VBox/PrestigeBanner/Margin/VBox"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_pbar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_pbar_fill")
+value = 45.0
+show_percentage = false
+
+[node name="ProgressLabel" type="Label" parent="Margin/VBox/PrestigeBanner/Margin/VBox/ProgressBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "0 / 1.00M Gold (0%)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RewardLabel" type="Label" parent="Margin/VBox/PrestigeBanner/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+text = "REBIRTH REWARD: +1 REBIRTH POINT"
+horizontal_alignment = 1
+
+[node name="RebirthButton" type="Button" parent="Margin/VBox/PrestigeBanner/Margin/VBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "✨ ASCEND & REBIRTH (+1 RP) ✨"
+
+[node name="SectionTitle" type="Label" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.75, 0.65, 0.95, 1)
+text = "PERMANENT ASCENSION UPGRADES"
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="CardsContainer" type="VBoxContainer" parent="Margin/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="ConfirmOverlay" type="Control" parent="."]
+visible = false
+z_index = 50
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,10 +171,72 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Label" type="Label" parent="Center"]
+[node name="Dim" type="ColorRect" parent="ConfirmOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.75)
+
+[node name="ConfirmDialog" type="PanelContainer" parent="ConfirmOverlay"]
+custom_minimum_size = Vector2(860, 420)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -430.0
+offset_top = -210.0
+offset_right = 430.0
+offset_bottom = 210.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog")
+
+[node name="Margin" type="MarginContainer" parent="ConfirmOverlay/ConfirmDialog"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="ConfirmOverlay/ConfirmDialog/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="ConfirmOverlay/ConfirmDialog/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
-theme_override_colors/font_color = Color(0.8, 0.4, 0.9, 1)
-text = "REBIRTH SYSTEM
-(Ready for Milestone 3: Permanent Ascension)"
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+text = "CONFIRM ASCENSION"
 horizontal_alignment = 1
+
+[node name="DescLabel" type="Label" parent="ConfirmOverlay/ConfirmDialog/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.85, 0.88, 0.95, 1)
+text = "Ascending will reset your Gold, Diamonds, Stage, and Standard Upgrades in exchange for Rebirth Points and permanent bonuses.\n\nHighest Stage Cleared will be strictly preserved!\n\nAre you sure you want to ascend?"
+autowrap_mode = 2
+
+[node name="ButtonHBox" type="HBoxContainer" parent="ConfirmOverlay/ConfirmDialog/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="BtnCancel" type="Button" parent="ConfirmOverlay/ConfirmDialog/Margin/VBox/ButtonHBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "CANCEL"
+
+[node name="BtnYes" type="Button" parent="ConfirmOverlay/ConfirmDialog/Margin/VBox/ButtonHBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.9, 0.3, 1)
+text = "✨ ASCEND NOW ✨"

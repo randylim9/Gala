@@ -1,0 +1,173 @@
+extends Node
+
+## Handles prestige / rebirth calculations, permanent progression resets, and permanent rebirth upgrades.
+
+signal rebirth_performed(new_rebirth_count: int, points_earned: BigNumber)
+signal permanent_upgrade_purchased(id: String, new_level: int)
+
+var rebirth_count: int = 0
+
+var permanent_upgrades: Dictionary = {
+	"perm_damage": 0,
+	"perm_gold": 0,
+	"perm_speed": 0,
+	"perm_crit": 0,
+	"perm_boss_damage": 0,
+	"perm_offline": 0
+}
+
+var permanent_configs: Dictionary = {
+	"perm_damage": {
+		"name": "Cosmic Power",
+		"icon": "⚔",
+		"desc": "+25% Player Damage per level",
+		"base_cost": 1.0,
+		"cost_mult": 2.0,
+		"max_level": -1
+	},
+	"perm_gold": {
+		"name": "Midas Blessing",
+		"icon": "🟡",
+		"desc": "+20% Gold Gain per level",
+		"base_cost": 1.0,
+		"cost_mult": 2.0,
+		"max_level": -1
+	},
+	"perm_speed": {
+		"name": "Hyper Velocity",
+		"icon": "⚡",
+		"desc": "+5% Attack Speed per level",
+		"base_cost": 2.0,
+		"cost_mult": 2.2,
+		"max_level": 40
+	},
+	"perm_crit": {
+		"name": "Fatal Precision",
+		"icon": "🎯",
+		"desc": "+2% Critical Chance per level",
+		"base_cost": 2.0,
+		"cost_mult": 2.2,
+		"max_level": 25
+	},
+	"perm_boss_damage": {
+		"name": "Titan Vanquisher",
+		"icon": "👑",
+		"desc": "+30% Damage vs Bosses per level",
+		"base_cost": 2.0,
+		"cost_mult": 2.5,
+		"max_level": -1
+	},
+	"perm_offline": {
+		"name": "Starlight Harvest",
+		"icon": "⏳",
+		"desc": "+20% Offline Earnings per level",
+		"base_cost": 1.0,
+		"cost_mult": 2.0,
+		"max_level": -1
+	}
+}
+
+func get_rebirth_gold_requirement() -> BigNumber:
+	return BalanceConfig.get_rebirth_gold_requirement(rebirth_count)
+
+func can_rebirth() -> bool:
+	var req := get_rebirth_gold_requirement()
+	return CurrencyManager.can_afford_gold(req)
+
+func calculate_pending_points() -> BigNumber:
+	var pts := BalanceConfig.calculate_rebirth_points(CurrencyManager.gold)
+	if pts.is_zero() and can_rebirth():
+		pts = BigNumber.from_float(1.0)
+	return pts
+
+func get_rebirth_progress_ratio() -> float:
+	var req := get_rebirth_gold_requirement()
+	var cur := CurrencyManager.gold
+	if req.is_zero():
+		return 1.0
+	if cur.is_zero():
+		return 0.0
+
+	var exp_diff: int = req.exponent - cur.exponent
+	if exp_diff > 3:
+		return 0.0
+	if exp_diff < 0:
+		return 1.0
+
+	var ratio: float = (cur.mantissa / pow(10.0, exp_diff)) / req.mantissa
+	return clampf(ratio, 0.0, 1.0)
+
+func perform_rebirth() -> bool:
+	if not can_rebirth():
+		return false
+
+	var points := calculate_pending_points()
+	if points.is_zero():
+		points = BigNumber.from_float(1.0)
+
+	# Grant permanent currency
+	CurrencyManager.add_rebirth_points(points)
+	rebirth_count += 1
+
+	# Reset temporary progressions
+	CurrencyManager.reset_for_rebirth()
+	UpgradeManager.reset_for_rebirth()
+	StageManager.reset_for_rebirth()
+
+	rebirth_performed.emit(rebirth_count, points)
+	AudioManager.play_sfx("rebirth")
+	return true
+
+# --- Permanent Upgrades ---
+
+func get_perm_level(id: String) -> int:
+	return permanent_upgrades.get(id, 0)
+
+func get_perm_cost(id: String) -> BigNumber:
+	var cfg: Dictionary = permanent_configs.get(id, {})
+	if cfg.is_empty():
+		return BigNumber.zero()
+	var lvl: int = get_perm_level(id)
+	var base := BigNumber.from_float(cfg["base_cost"])
+	var mult := BigNumber.from_float(cfg["cost_mult"]).pow_int(lvl)
+	return base.mul(mult)
+
+func buy_permanent_upgrade(id: String) -> bool:
+	var cfg: Dictionary = permanent_configs.get(id, {})
+	if cfg.is_empty():
+		return false
+
+	var cur_lvl: int = get_perm_level(id)
+	var max_lvl: int = cfg.get("max_level", -1)
+	if max_lvl > 0 and cur_lvl >= max_lvl:
+		return false
+
+	var cost := get_perm_cost(id)
+	if not CurrencyManager.spend_rebirth_points(cost):
+		return false
+
+	permanent_upgrades[id] = cur_lvl + 1
+	permanent_upgrade_purchased.emit(id, permanent_upgrades[id])
+	UpgradeManager.stats_updated.emit()
+	AudioManager.play_sfx("upgrade")
+	return true
+
+# --- Permanent Multipliers ---
+
+func get_perm_damage_multiplier() -> float:
+	return 1.0 + float(get_perm_level("perm_damage")) * 0.25
+
+func get_perm_gold_multiplier() -> float:
+	return 1.0 + float(get_perm_level("perm_gold")) * 0.20
+
+func get_perm_attack_speed_multiplier() -> float:
+	return 1.0 + float(get_perm_level("perm_speed")) * 0.05
+
+func get_perm_crit_bonus() -> float:
+	return float(get_perm_level("perm_crit")) * 0.02
+
+func get_perm_boss_multiplier() -> float:
+	return 1.0 + float(get_perm_level("perm_boss_damage")) * 0.30
+
+func get_perm_offline_multiplier() -> float:
+	return 1.0 + float(get_perm_level("perm_offline")) * 0.20

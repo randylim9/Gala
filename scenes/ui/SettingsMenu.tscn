@@ -1,7 +1,33 @@
-[gd_scene format=3 uid="uid://c15settingsmenu"]
+[gd_scene load_steps=5 format=3 uid="uid://c15settingsmenu"]
+
+[ext_resource type="Script" path="res://scripts/ui/SettingsMenu.gd" id="1_smenu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
 bg_color = Color(0.06, 0.07, 0.11, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_box"]
+bg_color = Color(0.1, 0.12, 0.18, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.3, 0.45, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialog"]
+bg_color = Color(0.1, 0.08, 0.14, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.9, 0.25, 0.35, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
 
 [node name="SettingsMenu" type="Control"]
 layout_mode = 3
@@ -10,6 +36,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_smenu")
 
 [node name="Background" type="Panel" parent="."]
 layout_mode = 1
@@ -20,7 +47,172 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderTitle" type="Label" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.7, 0.85, 1, 1)
+text = "SETTINGS & AUTOMATION"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ContentVBox" type="VBoxContainer" parent="Margin/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="AudioBox" type="PanelContainer" parent="Margin/VBox/Scroll/ContentVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_box")
+
+[node name="Margin" type="MarginContainer" parent="Margin/VBox/Scroll/ContentVBox/AudioBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="Margin/VBox/Scroll/ContentVBox/AudioBox/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.85, 0.9, 1, 1)
+text = "AUDIO CONTROLS"
+
+[node name="SfxBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "SOUND EFFECTS: ON"
+
+[node name="MusicBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "BACKGROUND MUSIC: ON"
+
+[node name="AutomationBox" type="PanelContainer" parent="Margin/VBox/Scroll/ContentVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_box")
+
+[node name="Margin" type="MarginContainer" parent="Margin/VBox/Scroll/ContentVBox/AutomationBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="Margin/VBox/Scroll/ContentVBox/AutomationBox/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Margin/VBox/Scroll/ContentVBox/AutomationBox/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.85, 0.9, 1, 1)
+text = "AUTOMATION POLICY"
+
+[node name="AutoAimBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/AutomationBox/Margin/VBox"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "AUTO AIM: OFF"
+
+[node name="AutoRebirthBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/AutomationBox/Margin/VBox"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "AUTO REBIRTH: OFF"
+
+[node name="DataBox" type="PanelContainer" parent="Margin/VBox/Scroll/ContentVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_box")
+
+[node name="Margin" type="MarginContainer" parent="Margin/VBox/Scroll/ContentVBox/DataBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.85, 0.9, 1, 1)
+text = "GAME DATA & PROGRESSION"
+
+[node name="SaveNowBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "💾 SAVE PROGRESS NOW"
+
+[node name="SaveFeedbackLabel" type="Label" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.3, 1, 0.6, 1)
+text = "✓ Game Saved Successfully!"
+horizontal_alignment = 1
+
+[node name="ResetDataBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
+text = "⚠️ RESET DATA (START OVER)"
+
+[node name="ExitBox" type="PanelContainer" parent="Margin/VBox/Scroll/ContentVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_box")
+
+[node name="Margin" type="MarginContainer" parent="Margin/VBox/Scroll/ContentVBox/ExitBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="Margin/VBox/Scroll/ContentVBox/ExitBox/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ExitBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/ExitBox/Margin/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
+text = "🚪 EXIT GAME"
+
+[node name="ConfirmOverlay" type="Control" parent="."]
+visible = false
+z_index = 50
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,10 +220,74 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Label" type="Label" parent="Center"]
+[node name="Dim" type="ColorRect" parent="ConfirmOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.75)
+
+[node name="Dialog" type="PanelContainer" parent="ConfirmOverlay"]
+custom_minimum_size = Vector2(800, 360)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -180.0
+offset_right = 400.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog")
+
+[node name="Margin" type="MarginContainer" parent="ConfirmOverlay/Dialog"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="ConfirmOverlay/Dialog/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="ConfirmOverlay/Dialog/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
-theme_override_colors/font_color = Color(0.4, 0.8, 0.7, 1)
-text = "SETTINGS
-(SFX, Music, Automation, Quit)"
+theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
+text = "RESET ALL PROGRESS?"
 horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="ConfirmOverlay/Dialog/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.85, 0.88, 0.95, 1)
+text = "This will permanently wipe your Gold, Diamonds, Standard Upgrades, Permanent Ascension perks, and Stage history.
+
+Are you absolutely sure you want to reset?"
+autowrap_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="ConfirmOverlay/Dialog/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="BtnCancel" type="Button" parent="ConfirmOverlay/Dialog/Margin/VBox/HBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+text = "CANCEL"
+
+[node name="BtnYes" type="Button" parent="ConfirmOverlay/Dialog/Margin/VBox/HBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
+text = "⚠️ RESET EVERYTHING ⚠️"

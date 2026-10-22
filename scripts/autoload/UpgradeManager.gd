@@ -46,7 +46,7 @@ var upgrade_configs: Dictionary = {
 		"icon": "⚡",
 		"desc": "+5% Firing frequency per level",
 		"base_cost": 25.0,
-		"cost_mult": 1.25,
+		"cost_mult": 1.15,
 		"currency": "gold",
 		"max_level": 100
 	},
@@ -66,7 +66,7 @@ var upgrade_configs: Dictionary = {
 		"icon": "🎯",
 		"desc": "+1.5% Crit chance per level",
 		"base_cost": 100.0,
-		"cost_mult": 1.30,
+		"cost_mult": 1.25,
 		"currency": "gold",
 		"max_level": 50
 	},
@@ -98,7 +98,7 @@ var upgrade_configs: Dictionary = {
 		"icon": "🟡",
 		"desc": "+10% Enemy gold drops per level",
 		"base_cost": 75.0,
-		"cost_mult": 1.22,
+		"cost_mult": 1.20,
 		"currency": "gold",
 		"max_level": -1
 	},
@@ -108,7 +108,7 @@ var upgrade_configs: Dictionary = {
 		"icon": "💎",
 		"desc": "+0.5% Diamond drop rate per level",
 		"base_cost": 500.0,
-		"cost_mult": 1.50,
+		"cost_mult": 1.15,
 		"currency": "gold",
 		"max_level": 20
 	},
@@ -130,7 +130,7 @@ var upgrade_configs: Dictionary = {
 		"icon": "🔮",
 		"desc": "Bullets pierce +1 additional enemy",
 		"base_cost": 25.0,
-		"cost_mult": 2.00,
+		"cost_mult": 1.50,
 		"currency": "diamond",
 		"max_level": 5
 	},
@@ -140,7 +140,7 @@ var upgrade_configs: Dictionary = {
 		"icon": "💣",
 		"desc": "Bullets detonate on hit for 35% splash damage",
 		"base_cost": 50.0,
-		"cost_mult": 2.50,
+		"cost_mult": 1.50,
 		"currency": "diamond",
 		"max_level": 5
 	},

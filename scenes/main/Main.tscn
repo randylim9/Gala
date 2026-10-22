@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://c14rebirthmenu" path="res://scenes/ui/RebirthMenu.tscn" id="5_rmenu"]
 [ext_resource type="PackedScene" uid="uid://c15settingsmenu" path="res://scenes/ui/SettingsMenu.tscn" id="6_smenu"]
 [ext_resource type="PackedScene" uid="uid://c11bottomnav" path="res://scenes/ui/BottomNavigation.tscn" id="7_bnav"]
+[ext_resource type="PackedScene" uid="uid://c20offlinepopup" path="res://scenes/ui/OfflineEarningsPopup.tscn" id="8_offpopup"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sheet"]
 bg_color = Color(0.06, 0.07, 0.12, 0.98)
@@ -126,3 +127,6 @@ anchor_bottom = 1.0
 offset_top = -110.0
 grow_horizontal = 2
 grow_vertical = 0
+
+[node name="OfflineEarningsPopup" parent="." instance=ExtResource("8_offpopup")]
+visible = false

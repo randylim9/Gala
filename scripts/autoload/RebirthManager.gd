@@ -6,6 +6,17 @@ signal rebirth_performed(new_rebirth_count: int, points_earned: BigNumber)
 signal permanent_upgrade_purchased(id: String, new_level: int)
 
 var rebirth_count: int = 0
+var auto_rebirth_cooldown: float = 0.0
+
+func _process(delta: float) -> void:
+	if auto_rebirth_cooldown > 0.0:
+		auto_rebirth_cooldown -= delta
+		return
+
+	if GameManager.auto_rebirth_enabled:
+		if can_rebirth() and not StageManager.is_stage_restarting:
+			auto_rebirth_cooldown = 2.5
+			perform_rebirth()
 
 var permanent_upgrades: Dictionary = {
 	"perm_damage": 0,
@@ -36,7 +47,7 @@ var permanent_configs: Dictionary = {
 	"perm_speed": {
 		"name": "Hyper Velocity",
 		"icon": "⚡",
-		"desc": "+5% Attack Speed per level",
+		"desc": "+20% Attack Speed per level",
 		"base_cost": 2.0,
 		"cost_mult": 2.2,
 		"max_level": 40
@@ -161,7 +172,7 @@ func get_perm_gold_multiplier() -> float:
 	return 1.0 + float(get_perm_level("perm_gold")) * 0.20
 
 func get_perm_attack_speed_multiplier() -> float:
-	return 1.0 + float(get_perm_level("perm_speed")) * 0.05
+	return 1.0 + float(get_perm_level("perm_speed")) * 0.20
 
 func get_perm_crit_bonus() -> float:
 	return float(get_perm_level("perm_crit")) * 0.02

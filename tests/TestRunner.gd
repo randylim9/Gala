@@ -2,9 +2,25 @@ extends Node
 
 ## Test runner executed inside the engine with full Autoload singletons available.
 
-const BigNumber = preload("res://scripts/systems/BigNumber.gd")
+const BigNumber = preload("res://scripts/main/systems/BigNumber.gd")
 
 func _ready() -> void:
+	# Clean start for test suite to prevent previous run data contamination
+	if FileAccess.file_exists("user://savegame.json"):
+		DirAccess.remove_absolute("user://savegame.json")
+	CurrencyManager.gold = BigNumber.zero()
+	CurrencyManager.diamonds = BigNumber.zero()
+	CurrencyManager.rebirth_points = BigNumber.zero()
+	StageManager.current_stage = 1
+	StageManager.highest_stage_unlocked = 1
+	StageManager.highest_stage_cleared = 0
+	UpgradeManager.upgrade_levels.clear()
+	for k in UpgradeManager.upgrade_configs.keys():
+		UpgradeManager.upgrade_levels[k] = 0
+	RebirthManager.rebirth_count = 0
+	for k in RebirthManager.permanent_upgrades.keys():
+		RebirthManager.permanent_upgrades[k] = 0
+
 	print("========================================")
 	print("--- Running Milestone 1 Battle Tests ---")
 	print("========================================")
@@ -45,9 +61,170 @@ func _ready() -> void:
 	test_permanent_upgrades_and_persistence()
 
 	print("========================================")
-	print("--- ALL MILESTONES 1, 2, 3 TESTS PASSED! ---")
+	print("--- Running Milestone 4 Idle Tests ---")
+	print("========================================")
+
+	test_save_and_load_system()
+	test_offline_gold_calculation()
+	test_auto_rebirth_automation()
+	test_settings_and_audio_controls()
+
+	print("========================================")
+	print("--- ALL MILESTONES 1, 2, 3, 4 TESTS PASSED! ---")
 	print("========================================")
 	get_tree().quit(0)
+
+func test_save_and_load_system() -> void:
+	print("19. Testing Save & Load Serialization...")
+	# Setup specific game state
+	CurrencyManager.gold = BigNumber.create(4.5, 6) # 4.5M gold
+	CurrencyManager.diamonds = BigNumber.from_int(75)
+	CurrencyManager.rebirth_points = BigNumber.from_int(12)
+	StageManager.current_stage = 8
+	StageManager.highest_stage_unlocked = 9
+	StageManager.highest_stage_cleared = 8
+	UpgradeManager.upgrade_levels["damage"] = 25
+	UpgradeManager.upgrade_levels["attack_speed"] = 14
+	RebirthManager.rebirth_count = 3
+	RebirthManager.permanent_upgrades["perm_damage"] = 2
+	GameManager.set_auto_targeting(true)
+	GameManager.set_auto_rebirth(false)
+	AudioManager.set_sfx_enabled(true)
+	AudioManager.set_music_enabled(false)
+
+	# Execute save
+	var save_res := SaveManager.save_game()
+	assert_true(save_res, "Game must save successfully")
+	assert_true(FileAccess.file_exists(SaveManager.SAVE_PATH), "Save file user://savegame.json must exist")
+
+	# Corrupt memory values
+	CurrencyManager.gold = BigNumber.zero()
+	CurrencyManager.diamonds = BigNumber.zero()
+	CurrencyManager.rebirth_points = BigNumber.zero()
+	StageManager.current_stage = 1
+	StageManager.highest_stage_cleared = 0
+	UpgradeManager.upgrade_levels["damage"] = 0
+	RebirthManager.rebirth_count = 0
+	RebirthManager.permanent_upgrades["perm_damage"] = 0
+
+	# Execute load
+	var load_res := SaveManager.load_game()
+	assert_true(load_res, "Game must load successfully")
+
+	# Verify restored state
+	assert_true(is_equal_approx(CurrencyManager.gold.mantissa, 4.5) and CurrencyManager.gold.exponent == 6, "Gold restored accurately")
+	assert_true(CurrencyManager.diamonds.is_equal(BigNumber.from_int(75)), "Diamonds restored accurately")
+	assert_true(CurrencyManager.rebirth_points.is_equal(BigNumber.from_int(12)), "Rebirth points restored accurately")
+	assert_true(StageManager.current_stage == 8, "Current stage restored to 8")
+	assert_true(StageManager.highest_stage_cleared == 8, "Highest stage cleared restored to 8")
+	assert_true(UpgradeManager.get_level("damage") == 25, "Damage upgrade level restored to 25")
+	assert_true(RebirthManager.rebirth_count == 3, "Rebirth count restored to 3")
+	assert_true(RebirthManager.get_perm_level("perm_damage") == 2, "Perm damage restored to 2")
+	assert_true(GameManager.auto_targeting_enabled, "Auto targeting setting restored")
+	assert_true(not AudioManager.music_enabled, "Music setting restored to false")
+	print("   ✓ Save and load persistence passed.")
+
+func test_offline_gold_calculation() -> void:
+	print("20. Testing Offline Gold Income & Safety Guards...")
+	StageManager.highest_stage_cleared = 5
+	var now := int(Time.get_unix_time_from_system())
+
+	# Case 1: 2 hours offline (7200 seconds)
+	SaveManager.last_save_timestamp = now - 7200
+	var fired := [false]
+	var received_gold := [BigNumber.zero()]
+
+	var cb = func(dur, gold, stg, _mult):
+		fired[0] = true
+		received_gold[0] = gold
+		assert_true(abs(dur - 7200.0) <= 2.0, "Duration should match elapsed ~7200 seconds")
+		assert_true(stg == 5, "Farming stage should be highest stage cleared (5)")
+		assert_true(gold.is_greater_than(BigNumber.zero()), "Offline gold must be positive")
+
+	OfflineProgressionManager.offline_earnings_ready.connect(cb, CONNECT_ONE_SHOT)
+	OfflineProgressionManager.check_offline_progression()
+	assert_true(fired[0], "Offline earnings signal should be fired for 2h session")
+
+	# Test claiming reward
+	var gold_before := CurrencyManager.gold.copy()
+	OfflineProgressionManager.claim_offline_gold()
+	assert_true(CurrencyManager.gold.is_equal(gold_before.add(received_gold[0])), "Claiming reward increases player gold")
+
+	# Test duplicate claim prevention (second check immediately afterwards should yield nothing)
+	fired[0] = false
+	OfflineProgressionManager.offline_earnings_ready.connect(func(_dur, _g, _s, _m): fired[0] = true, CONNECT_ONE_SHOT)
+	OfflineProgressionManager.check_offline_progression()
+	assert_true(not fired[0], "Duplicate check immediately afterwards must not award double earnings")
+
+	# Case 2: Clock rollback protection (simulated negative elapsed time)
+	SaveManager.last_save_timestamp = now + 5000 # clock into future
+	fired[0] = false
+	OfflineProgressionManager.offline_earnings_ready.connect(func(_dur, _g, _s, _m): fired[0] = true, CONNECT_ONE_SHOT)
+	OfflineProgressionManager.check_offline_progression()
+	assert_true(not fired[0], "Clock rollback must not trigger offline earnings")
+
+	# Case 3: Duration cap (48 hours clamped to 24 hours = 86400s)
+	SaveManager.last_save_timestamp = now - (86400 * 2)
+	var fired_3 := [false]
+	var reported_dur := [0.0]
+	OfflineProgressionManager.offline_earnings_ready.connect(func(dur, _g, _s, _m):
+		fired_3[0] = true
+		reported_dur[0] = dur
+	, CONNECT_ONE_SHOT)
+	OfflineProgressionManager.check_offline_progression()
+	assert_true(fired_3[0], "48h offline session should trigger earnings")
+	assert_true(reported_dur[0] == 86400.0, "Offline duration must be clamped to 24 hours cap (86400s)")
+
+	print("   ✓ Offline gold calculations, cap & guards passed.")
+
+func test_auto_rebirth_automation() -> void:
+	print("21. Testing Auto-Rebirth Automation...")
+	CurrencyManager.gold = BigNumber.zero()
+	CurrencyManager.rebirth_points = BigNumber.zero()
+	RebirthManager.rebirth_count = 0
+	RebirthManager.auto_rebirth_cooldown = 0.0
+
+	# Initially disabled -> should not rebirth even if funded
+	GameManager.set_auto_rebirth(false)
+	CurrencyManager.add_gold(RebirthManager.get_rebirth_gold_requirement())
+	RebirthManager._process(0.1)
+	assert_true(RebirthManager.rebirth_count == 0, "Should not auto-rebirth when setting is disabled")
+
+	# Enable auto-rebirth -> should trigger immediately on process
+	GameManager.set_auto_rebirth(true)
+	RebirthManager._process(0.1)
+	assert_true(RebirthManager.rebirth_count == 1, "Auto-rebirth should trigger when enabled and funded")
+	assert_true(CurrencyManager.gold.is_zero(), "Gold reset after auto-rebirth")
+	assert_true(CurrencyManager.rebirth_points.is_greater_than(BigNumber.zero()), "Rebirth points awarded")
+
+	# Debounce check: process again during cooldown -> does not double rebirth
+	CurrencyManager.add_gold(RebirthManager.get_rebirth_gold_requirement())
+	RebirthManager._process(0.1)
+	assert_true(RebirthManager.rebirth_count == 1, "Auto-rebirth must respect cooldown debounce")
+
+	GameManager.set_auto_rebirth(false)
+	print("   ✓ Auto-rebirth automation passed.")
+
+func test_settings_and_audio_controls() -> void:
+	print("22. Testing Settings Menu & Audio Toggles...")
+	AudioManager.set_sfx_enabled(true)
+	AudioManager.set_music_enabled(true)
+	assert_true(AudioManager.sfx_enabled and AudioManager.music_enabled, "Audio initially enabled")
+
+	AudioManager.set_sfx_enabled(false)
+	assert_true(not AudioManager.sfx_enabled, "SFX muted")
+	AudioManager.set_music_enabled(false)
+	assert_true(not AudioManager.music_enabled, "Music muted")
+
+	# Restore audio
+	AudioManager.set_sfx_enabled(true)
+	AudioManager.set_music_enabled(true)
+
+	var settings_menu: SettingsMenu = preload("res://scenes/ui/SettingsMenu.tscn").instantiate()
+	add_child(settings_menu)
+	assert_true(settings_menu.is_inside_tree(), "Settings menu instantiated properly")
+	settings_menu.queue_free()
+	print("   ✓ Settings and audio controls passed.")
 
 func test_boss_encounter_and_attack() -> void:
 	print("15. Testing Boss Stage Trigger, Scaling & Attack...")

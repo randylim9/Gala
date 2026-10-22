@@ -23,6 +23,8 @@ GameManager="*res://scripts/autoload/GameManager.gd"
 UpgradeManager="*res://scripts/autoload/UpgradeManager.gd"
 AudioManager="*res://scripts/autoload/AudioManager.gd"
 RebirthManager="*res://scripts/autoload/RebirthManager.gd"
+SaveManager="*res://scripts/autoload/SaveManager.gd"
+OfflineProgressionManager="*res://scripts/autoload/OfflineProgressionManager.gd"
 
 [display]
 
@@ -35,7 +37,6 @@ window/handheld/orientation=1
 [input_devices]
 
 pointing/emulate_touch_from_mouse=true
-pointing/emulate_mouse_from_touch=true
 
 [rendering]
 

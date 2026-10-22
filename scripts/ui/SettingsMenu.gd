@@ -1,0 +1,91 @@
+class_name SettingsMenu
+extends Control
+
+## Settings menu managing SFX, Music, Auto Rebirth, Manual Save, Reset, and Safe Exit.
+
+@onready var sfx_toggle_btn: Button = $Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox/SfxBtn
+@onready var music_toggle_btn: Button = $Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox/MusicBtn
+
+@onready var auto_aim_btn: Button = $Margin/VBox/Scroll/ContentVBox/AutomationBox/Margin/VBox/AutoAimBtn
+@onready var auto_rebirth_btn: Button = $Margin/VBox/Scroll/ContentVBox/AutomationBox/Margin/VBox/AutoRebirthBtn
+
+@onready var save_now_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/SaveNowBtn
+@onready var save_feedback_label: Label = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/SaveFeedbackLabel
+@onready var reset_data_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/ResetDataBtn
+
+@onready var exit_game_btn: Button = $Margin/VBox/Scroll/ContentVBox/ExitBox/Margin/VBox/ExitBtn
+
+@onready var confirm_overlay: Control = $ConfirmOverlay
+@onready var confirm_yes_btn: Button = $ConfirmOverlay/Dialog/Margin/VBox/HBox/BtnYes
+@onready var confirm_cancel_btn: Button = $ConfirmOverlay/Dialog/Margin/VBox/HBox/BtnCancel
+
+func _ready() -> void:
+	sfx_toggle_btn.pressed.connect(_on_sfx_toggle_pressed)
+	music_toggle_btn.pressed.connect(_on_music_toggle_pressed)
+	auto_aim_btn.pressed.connect(_on_auto_aim_pressed)
+	auto_rebirth_btn.pressed.connect(_on_auto_rebirth_pressed)
+	save_now_btn.pressed.connect(_on_save_now_pressed)
+	reset_data_btn.pressed.connect(_on_reset_data_pressed)
+	exit_game_btn.pressed.connect(_on_exit_game_pressed)
+
+	confirm_yes_btn.pressed.connect(_on_confirm_reset_yes)
+	confirm_cancel_btn.pressed.connect(_on_confirm_reset_cancel)
+
+	confirm_overlay.visible = false
+	save_feedback_label.visible = false
+	update_all_visuals()
+
+func update_all_visuals() -> void:
+	# Audio
+	sfx_toggle_btn.text = "SOUND EFFECTS: %s" % ("ON" if AudioManager.sfx_enabled else "OFF")
+	sfx_toggle_btn.modulate = Color(0.3, 1.0, 0.6) if AudioManager.sfx_enabled else Color(0.7, 0.7, 0.7)
+
+	music_toggle_btn.text = "BACKGROUND MUSIC: %s" % ("ON" if AudioManager.music_enabled else "OFF")
+	music_toggle_btn.modulate = Color(0.3, 1.0, 0.6) if AudioManager.music_enabled else Color(0.7, 0.7, 0.7)
+
+	# Automation
+	auto_aim_btn.text = "AUTO AIM: %s" % ("ON" if GameManager.auto_targeting_enabled else "OFF")
+	auto_aim_btn.modulate = Color(0.2, 0.9, 1.0) if GameManager.auto_targeting_enabled else Color(0.7, 0.7, 0.7)
+
+	auto_rebirth_btn.text = "AUTO REBIRTH: %s" % ("ON" if GameManager.auto_rebirth_enabled else "OFF")
+	auto_rebirth_btn.modulate = Color(1.0, 0.85, 0.3) if GameManager.auto_rebirth_enabled else Color(0.7, 0.7, 0.7)
+
+func _on_sfx_toggle_pressed() -> void:
+	AudioManager.set_sfx_enabled(not AudioManager.sfx_enabled)
+	update_all_visuals()
+
+func _on_music_toggle_pressed() -> void:
+	AudioManager.set_music_enabled(not AudioManager.music_enabled)
+	update_all_visuals()
+
+func _on_auto_aim_pressed() -> void:
+	GameManager.toggle_auto_targeting()
+	update_all_visuals()
+
+func _on_auto_rebirth_pressed() -> void:
+	GameManager.toggle_auto_rebirth()
+	update_all_visuals()
+
+func _on_save_now_pressed() -> void:
+	SaveManager.save_game()
+	save_feedback_label.visible = true
+	save_feedback_label.text = "✓ Game Saved Successfully!"
+	get_tree().create_timer(2.0).timeout.connect(func():
+		if is_instance_valid(save_feedback_label):
+			save_feedback_label.visible = false
+	)
+
+func _on_reset_data_pressed() -> void:
+	confirm_overlay.visible = true
+
+func _on_confirm_reset_yes() -> void:
+	confirm_overlay.visible = false
+	SaveManager.reset_all_data()
+	update_all_visuals()
+
+func _on_confirm_reset_cancel() -> void:
+	confirm_overlay.visible = false
+
+func _on_exit_game_pressed() -> void:
+	SaveManager.save_game()
+	get_tree().quit()

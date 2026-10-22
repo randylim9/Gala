@@ -8,6 +8,7 @@ extends Control
 @onready var progress_label: Label = $TopBar/StageInfoContainer/ProgressBar/ProgressLabel
 @onready var auto_button: Button = $TopBar/ButtonsColumn/AutoButton
 @onready var focus_battle_button: Button = $TopBar/ButtonsColumn/FocusBattleButton
+@onready var speed_up_button: Button = $TopBar/ButtonsColumn/SpeedUpButton
 @onready var entities_container: Node2D = $EntitiesContainer
 @onready var failure_overlay: ColorRect = $FailureOverlay
 @onready var failure_label: Label = $FailureOverlay/FailureLabel
@@ -23,7 +24,7 @@ var player_scene: PackedScene = preload("res://scenes/battle/Player.tscn")
 
 var player_instance: PlayerController = null
 var spawn_timer: float = 0.0
-var spawn_interval: float = 1.3
+var spawn_interval: float = 0.13  # was 1.3 — 100 enemies over the same ~13 s window
 var enemies_spawned_in_wave: int = 0
 
 var shake_intensity: float = 0.0
@@ -35,12 +36,13 @@ func _ready() -> void:
 	StageManager.stage_cleared.connect(_on_stage_cleared)
 	StageManager.stage_failed.connect(_on_stage_failed)
 	StageManager.stage_progress_changed.connect(_on_stage_progress_changed)
-
 	# Connect top toggle buttons
 	auto_button.toggled.connect(_on_auto_button_toggled)
 	focus_battle_button.toggled.connect(_on_focus_battle_button_toggled)
+	speed_up_button.toggled.connect(_on_speed_up_button_toggled)
 	GameManager.auto_targeting_toggled.connect(_on_auto_targeting_toggled_by_manager)
 	GameManager.focus_battle_toggled.connect(_on_focus_battle_toggled_by_manager)
+	GameManager.speed_up_toggled.connect(_on_speed_up_toggled_by_manager)
 
 	# Setup player
 	setup_player()
@@ -50,6 +52,7 @@ func _ready() -> void:
 	StageManager.start_stage(StageManager.current_stage)
 	update_auto_button_visuals()
 	update_focus_button_visuals()
+	update_speed_up_button_visuals()
 
 func setup_player() -> void:
 	if player_instance == null:
@@ -90,6 +93,7 @@ func try_spawn_enemy() -> void:
 			spawn_enemy(true)
 			enemies_spawned_in_wave += 1
 	else:
+		# Spawn one enemy at a time continuously
 		if enemies_spawned_in_wave < required:
 			spawn_enemy(false)
 			enemies_spawned_in_wave += 1
@@ -124,6 +128,12 @@ func _on_stage_started(stage_num: int, is_boss: bool) -> void:
 	spawn_timer = 0.5
 	failure_overlay.visible = false
 	boss_hud.visible = false
+
+	# If this stage is no longer speed-up eligible, force speed-up off
+	if not StageManager.is_speed_up_eligible(stage_num):
+		GameManager.set_speed_up(false)
+
+	update_speed_up_button_visuals()
 
 	if is_boss:
 		stage_label.text = "BOSS STAGE %d" % stage_num
@@ -172,6 +182,9 @@ func _on_stage_progress_changed(defeated: int, required: int) -> void:
 
 func _on_stage_cleared(_stage_num: int) -> void:
 	clear_all_enemies_and_projectiles()
+	# This stage is now recorded in cleared_stages_this_rebirth — revoke speed-up immediately
+	GameManager.set_speed_up(false)
+	update_speed_up_button_visuals()
 
 func _on_stage_failed(_stage_num: int) -> void:
 	clear_all_enemies_and_projectiles()
@@ -212,6 +225,32 @@ func update_focus_button_visuals() -> void:
 	var enabled := GameManager.focus_battle_enabled
 	focus_battle_button.text = "FOCUS: ON" if enabled else "FOCUS: OFF"
 	focus_battle_button.modulate = Color(1.0, 0.8, 0.2) if enabled else Color(0.7, 0.7, 0.7)
+
+func _on_speed_up_button_toggled(button_pressed: bool) -> void:
+	# Guard: only allow enabling on eligible stages
+	if button_pressed and not StageManager.is_speed_up_eligible(StageManager.current_stage):
+		speed_up_button.button_pressed = false
+		return
+	GameManager.set_speed_up(button_pressed)
+	update_speed_up_button_visuals()
+
+func _on_speed_up_toggled_by_manager(enabled: bool) -> void:
+	if speed_up_button.button_pressed != enabled:
+		speed_up_button.button_pressed = enabled
+	update_speed_up_button_visuals()
+
+func update_speed_up_button_visuals() -> void:
+	var eligible := StageManager.is_speed_up_eligible(StageManager.current_stage)
+	var enabled  := GameManager.speed_up_enabled
+	# Disable button when not eligible (locked or already used on this stage this rebirth)
+	speed_up_button.disabled = not eligible and not enabled
+	if not eligible and enabled:
+		# Eligibility lost mid-stage (e.g. stage just cleared) — force off
+		GameManager.set_speed_up(false)
+		speed_up_button.button_pressed = false
+		speed_up_button.disabled = true
+	speed_up_button.text = "SPEED: 3×" if enabled else "SPEED: 1×"
+	speed_up_button.modulate = Color(0.3, 0.8, 1.0) if enabled else Color(0.7, 0.7, 0.7)
 
 func _draw() -> void:
 	# Draw defense line at bottom of battle area

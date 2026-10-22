@@ -42,7 +42,9 @@ func save_game() -> bool:
 		"stage": {
 			"current_stage": StageManager.current_stage,
 			"highest_stage_unlocked": StageManager.highest_stage_unlocked,
-			"highest_stage_cleared": StageManager.highest_stage_cleared
+			"highest_stage_cleared": StageManager.highest_stage_cleared,
+			"prev_rebirth_highest_cleared": StageManager.prev_rebirth_highest_cleared,
+			"cleared_stages_this_rebirth": StageManager.cleared_stages_this_rebirth.keys()
 		},
 		"rebirth": {
 			"rebirth_count": RebirthManager.rebirth_count,
@@ -122,6 +124,12 @@ func load_game() -> bool:
 	var stage_dict: Dictionary = data.get("stage", {})
 	if stage_dict.has("highest_stage_cleared"):
 		StageManager.highest_stage_cleared = int(stage_dict["highest_stage_cleared"])
+	if stage_dict.has("prev_rebirth_highest_cleared"):
+		StageManager.prev_rebirth_highest_cleared = int(stage_dict["prev_rebirth_highest_cleared"])
+	if stage_dict.has("cleared_stages_this_rebirth"):
+		StageManager.cleared_stages_this_rebirth.clear()
+		for s in stage_dict["cleared_stages_this_rebirth"]:
+			StageManager.cleared_stages_this_rebirth[int(s)] = true
 	if stage_dict.has("highest_stage_unlocked"):
 		StageManager.highest_stage_unlocked = maxi(1, int(stage_dict["highest_stage_unlocked"]))
 	if stage_dict.has("current_stage"):

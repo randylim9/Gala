@@ -5,10 +5,16 @@ extends Node
 signal auto_targeting_toggled(enabled: bool)
 signal auto_rebirth_toggled(enabled: bool)
 signal focus_battle_toggled(enabled: bool)
+signal speed_up_toggled(enabled: bool)
 
 var auto_targeting_enabled: bool = false
 var auto_rebirth_enabled: bool = false
 var focus_battle_enabled: bool = false
+var speed_up_enabled: bool = false
+
+## Time scale applied when speed-up is active.
+## 3× makes already-cleared stages feel like a quick sweep without losing control.
+const SPEED_UP_SCALE: float = 3.0
 
 func set_auto_targeting(enabled: bool) -> void:
 	if auto_targeting_enabled == enabled:
@@ -39,3 +45,14 @@ func set_focus_battle(enabled: bool) -> void:
 func toggle_focus_battle() -> bool:
 	set_focus_battle(not focus_battle_enabled)
 	return focus_battle_enabled
+
+func set_speed_up(enabled: bool) -> void:
+	if speed_up_enabled == enabled:
+		return
+	speed_up_enabled = enabled
+	Engine.time_scale = SPEED_UP_SCALE if enabled else 1.0
+	speed_up_toggled.emit(speed_up_enabled)
+
+func toggle_speed_up() -> bool:
+	set_speed_up(not speed_up_enabled)
+	return speed_up_enabled

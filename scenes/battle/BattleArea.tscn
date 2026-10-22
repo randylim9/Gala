@@ -153,6 +153,15 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 toggle_mode = true
 text = "FOCUS: OFF"
 
+[node name="SpeedUpButton" type="Button" parent="TopBar/ButtonsColumn"]
+custom_minimum_size = Vector2(180, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+toggle_mode = true
+disabled = true
+text = "SPEED: 1×"
+
 [node name="BossHud" type="VBoxContainer" parent="."]
 visible = false
 z_index = 12

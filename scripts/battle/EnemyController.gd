@@ -22,6 +22,14 @@ var flash_timer: float = 0.0
 var attack_timer: float = 1.5
 var is_dead: bool = false
 
+# --- Accumulated damage display ---
+# Instead of one floating number per hit, damage is summed over a short window
+# and shown as a single number, greatly reducing node churn at high fire-rates.
+var pending_damage: BigNumber = BigNumber.zero()
+var pending_is_crit: bool = false      # true if any hit in the window was a crit
+var damage_display_timer: float = 0.0
+const DAMAGE_DISPLAY_INTERVAL: float = 0.18  # seconds between damage number flushes
+
 @onready var health_bar: ProgressBar = $HealthBar
 @onready var health_label: Label = $HealthBar/Label
 
@@ -84,6 +92,12 @@ func _physics_process(delta: float) -> void:
 		if flash_timer <= 0.0:
 			queue_redraw()
 
+	# Flush accumulated damage number on interval
+	if damage_display_timer > 0.0:
+		damage_display_timer -= delta
+		if damage_display_timer <= 0.0:
+			_flush_damage_number()
+
 func fire_boss_attack() -> void:
 	if not enemy_projectile_scene or not get_parent():
 		return
@@ -118,11 +132,27 @@ func take_damage(amount: BigNumber, is_crit: bool) -> void:
 	if is_boss:
 		boss_health_changed.emit(health, max_health)
 
-	# Spawn floating damage number
-	spawn_damage_number(amount.to_formatted_string(), Color(1.0, 0.4, 0.2) if is_crit else Color.WHITE, 1.25 if is_crit else 1.0)
+	# Accumulate damage for deferred display instead of spawning one node per hit
+	pending_damage = pending_damage.add(amount)
+	if is_crit:
+		pending_is_crit = true
+	if damage_display_timer <= 0.0:
+		damage_display_timer = DAMAGE_DISPLAY_INTERVAL
 
 	if health.is_zero() or health.is_negative():
 		die()
+
+func _flush_damage_number() -> void:
+	## Emit the accumulated damage total as a single floating label, then reset.
+	if pending_damage.is_zero():
+		return
+	spawn_damage_number(
+		pending_damage.to_formatted_string(),
+		Color(1.0, 0.4, 0.2) if pending_is_crit else Color.WHITE,
+		1.25 if pending_is_crit else 1.0
+	)
+	pending_damage = BigNumber.zero()
+	pending_is_crit = false
 
 func die() -> void:
 	if is_dead:

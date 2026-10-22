@@ -421,7 +421,8 @@ func test_rebirth_system_and_reset() -> void:
 	assert_true(UpgradeManager.get_level("damage") == 0, "Standard upgrades must reset to 0 on rebirth")
 
 	# Lifetime stats PRESERVED
-	assert_true(StageManager.highest_stage_cleared == 14, "Lifetime highest stage cleared must be preserved (14)")
+	assert_true(StageManager.highest_stage_cleared == 0, "highest_stage_cleared resets to 0 on rebirth")
+	assert_true(StageManager.prev_rebirth_highest_cleared == 14, "prev_rebirth_highest_cleared snapshots highest cleared (14)")
 	assert_true(RebirthManager.rebirth_count == 1, "Rebirth count should be 1")
 	assert_true(CurrencyManager.rebirth_points.is_greater_than(BigNumber.zero()), "Rebirth Points should be awarded")
 	print("   ✓ Rebirth requirements, reset & lifetime persistence passed.")
@@ -794,15 +795,15 @@ func test_stage_progression_logic() -> void:
 	StageManager.start_stage(1)
 	assert_true(StageManager.current_stage == 1, "Current stage should be 1")
 	assert_true(not StageManager.is_boss_stage, "Stage 1 should not be boss stage")
-	assert_true(StageManager.enemies_required_for_stage == 10, "Stage 1 requires 10 enemies")
+	assert_true(StageManager.enemies_required_for_stage == 100, "Stage 1 requires 100 enemies")
 
-	# Defeat 9 enemies
-	for i in range(9):
+	# Defeat 99 enemies
+	for i in range(99):
 		StageManager.on_enemy_defeated()
-	assert_true(StageManager.enemies_defeated_in_stage == 9, "Defeated count should be 9")
+	assert_true(StageManager.enemies_defeated_in_stage == 99, "Defeated count should be 99")
 	assert_true(StageManager.current_stage == 1, "Should still be stage 1")
 
-	# Defeat 10th enemy -> advances to stage 2
+	# Defeat 100th enemy -> advances to stage 2
 	StageManager.on_enemy_defeated()
 	assert_true(StageManager.current_stage == 2, "Should advance to stage 2")
 	assert_true(StageManager.highest_stage_cleared == 1, "Highest cleared stage should be 1")

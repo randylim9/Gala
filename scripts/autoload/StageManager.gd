@@ -11,6 +11,15 @@ var current_stage: int = 1
 var highest_stage_unlocked: int = 1
 var highest_stage_cleared: int = 0
 
+## Highest stage cleared in the previous rebirth cycle.
+## Used to determine which stages are eligible for the speed-up boost.
+## Persisted across rebirths; resets only on full data wipe.
+var prev_rebirth_highest_cleared: int = 0
+
+## Stages cleared during the current rebirth run (used as a set: stage_num → true).
+## Resets on every rebirth so speed-up is only available on stages not yet re-cleared.
+var cleared_stages_this_rebirth: Dictionary = {}
+
 var enemies_defeated_in_stage: int = 0
 var enemies_required_for_stage: int = BalanceConfig.BASE_ENEMIES_PER_STAGE
 
@@ -45,6 +54,10 @@ func on_enemy_defeated() -> void:
 func advance_stage() -> void:
 	stage_cleared.emit(current_stage)
 
+	# Record this stage as cleared in the current rebirth run
+	cleared_stages_this_rebirth[current_stage] = true
+	highest_stage_cleared = maxi(highest_stage_cleared, current_stage)
+
 	# If the player is farming an earlier stage (< highest_stage_unlocked), let them stay on this stage!
 	if current_stage < highest_stage_unlocked:
 		# Restart wave for continuous farming on this stage
@@ -53,7 +66,6 @@ func advance_stage() -> void:
 		start_stage(current_stage)
 	else:
 		# Normal forward progression: unlock and advance to next stage
-		highest_stage_cleared = maxi(highest_stage_cleared, current_stage)
 		highest_stage_unlocked = maxi(highest_stage_unlocked, current_stage + 1)
 		start_stage(current_stage + 1)
 
@@ -79,9 +91,28 @@ func select_stage(stage_num: int) -> bool:
 	return true
 
 func reset_for_rebirth() -> void:
+	# Snapshot this run's highest cleared stage so speed-up knows what was earned before
+	prev_rebirth_highest_cleared = maxi(prev_rebirth_highest_cleared, highest_stage_cleared)
+	cleared_stages_this_rebirth.clear()
+
 	current_stage = 1
 	highest_stage_unlocked = 1
+	highest_stage_cleared = 0
 	enemies_defeated_in_stage = 0
 	is_stage_restarting = false
 	update_stage_properties()
 	start_stage(1)
+
+## Returns true when the speed-up boost is allowed for the given stage.
+## Rules:
+##   1. Player must have rebirthed at least twice (on their 3rd+ run).
+##   2. Stage must have been cleared in a previous rebirth.
+##   3. Stage must NOT yet be cleared in the current rebirth run.
+func is_speed_up_eligible(stage: int) -> bool:
+	if RebirthManager.rebirth_count < 2:
+		return false
+	if stage > prev_rebirth_highest_cleared:
+		return false
+	if cleared_stages_this_rebirth.has(stage):
+		return false
+	return true

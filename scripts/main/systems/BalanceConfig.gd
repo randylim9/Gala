@@ -34,7 +34,14 @@ const BOSS_DIAMOND_AMOUNT: int = 6           # was 5
 const BOSS_STAGE_INTERVAL: int = 10
 
 # --- Stage Settings ---
-const BASE_ENEMIES_PER_STAGE: int = 10
+# 100 enemies per stage for a fuller battlefield feel.
+# Individual HP and gold are scaled down so that:
+#   total HP   = 3× what 10 enemies used to give  →  per-enemy HP   × 0.30
+#   total gold = 3× what 10 enemies used to give  →  per-enemy gold × 0.30
+# Enemies spawn one at a time every 0.13 s — same ~13 s window as 10 enemies at 1.3 s each.
+const BASE_ENEMIES_PER_STAGE: int = 100
+const ENEMY_HEALTH_STAGE_SCALE: float = 0.30   # per-enemy HP relative to old single-enemy HP
+const ENEMY_GOLD_STAGE_SCALE: float = 0.30     # per-enemy gold relative to old single-enemy gold
 
 # --- Rebirth Settings ---
 # Requirement growth reduced 10× → 7×:
@@ -53,19 +60,21 @@ const OFFLINE_EFFICIENCY: float = 0.85 # 85% of active farming rate
 
 # Helper calculation methods using BigNumber
 static func get_enemy_health(stage: int, is_boss: bool = false) -> BigNumber:
-	var base_health := BigNumber.from_float(BASE_ENEMY_HEALTH)
+	var base_health := BigNumber.from_float(BASE_ENEMY_HEALTH * ENEMY_HEALTH_STAGE_SCALE)
 	var growth := BigNumber.from_float(ENEMY_HEALTH_GROWTH).pow_int(maxi(0, stage - 1))
 	var health := base_health.mul(growth)
 	if is_boss:
-		health = health.mul_float(BOSS_HEALTH_MULTIPLIER)
+		# Boss uses full (unscaled) health × multiplier — it's a solo enemy
+		health = BigNumber.from_float(BASE_ENEMY_HEALTH).mul(growth).mul_float(BOSS_HEALTH_MULTIPLIER)
 	return health
 
 static func get_enemy_gold(stage: int, is_boss: bool = false) -> BigNumber:
-	var base_gold := BigNumber.from_float(BASE_ENEMY_GOLD)
+	var base_gold := BigNumber.from_float(BASE_ENEMY_GOLD * ENEMY_GOLD_STAGE_SCALE)
 	var growth := BigNumber.from_float(ENEMY_GOLD_GROWTH).pow_int(maxi(0, stage - 1))
 	var gold := base_gold.mul(growth)
 	if is_boss:
-		gold = gold.mul_float(BOSS_GOLD_MULTIPLIER)
+		# Boss uses full (unscaled) gold × multiplier
+		gold = BigNumber.from_float(BASE_ENEMY_GOLD).mul(growth).mul_float(BOSS_GOLD_MULTIPLIER)
 	return gold
 
 static func get_rebirth_gold_requirement(rebirth_count: int) -> BigNumber:

@@ -195,9 +195,9 @@ func _on_stage_progress_changed(defeated: int, required: int) -> void:
 
 func _on_stage_cleared(_stage_num: int) -> void:
 	clear_all_enemies_and_projectiles()
-	# This stage is now recorded in cleared_stages_this_rebirth — revoke speed-up immediately
-	GameManager.set_speed_up(false)
-	update_speed_up_button_visuals()
+	# Speed-up is NOT turned off here. It persists into the next stage if that
+	# stage is still eligible (prev-rebirth cleared, not yet re-cleared this run).
+	# _on_stage_started handles the auto-off when eligibility ends.
 
 func _on_stage_failed(_stage_num: int) -> void:
 	clear_all_enemies_and_projectiles()

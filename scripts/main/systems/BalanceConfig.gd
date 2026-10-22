@@ -34,14 +34,28 @@ const BOSS_DIAMOND_AMOUNT: int = 6           # was 5
 const BOSS_STAGE_INTERVAL: int = 10
 
 # --- Stage Settings ---
-# 100 enemies per stage for a fuller battlefield feel.
-# Individual HP and gold are scaled down so that:
-#   total HP   = 3× what 10 enemies used to give  →  per-enemy HP   × 0.30
-#   total gold = 3× what 10 enemies used to give  →  per-enemy gold × 0.30
-# Enemies spawn one at a time every 0.13 s — same ~13 s window as 10 enemies at 1.3 s each.
-const BASE_ENEMIES_PER_STAGE: int = 100
-const ENEMY_HEALTH_STAGE_SCALE: float = 0.30   # per-enemy HP relative to old single-enemy HP
+# Enemy count ramps from 10 at stage 1 to 100 at stage 30+, giving new players
+# a gentle on-ramp before the full battlefield density kicks in.
+# Individual HP and gold are scaled down so that at max count (100):
+#   total HP   = 3× what the original 10 enemies gave  →  per-enemy HP   × 0.30
+#   total gold = 3× what the original 10 enemies gave  →  per-enemy gold × 0.30
+const MIN_ENEMIES_PER_STAGE: int = 10   # stage 1
+const MAX_ENEMIES_PER_STAGE: int = 100  # stage 30+
+const ENEMY_RAMP_STAGES: int = 30       # number of stages over which count scales up
+const SPAWN_WINDOW_SECONDS: float = 13.0  # total time to spawn all enemies (constant)
+const ENEMY_HEALTH_STAGE_SCALE: float = 0.30   # per-enemy HP   relative to old single-enemy HP
 const ENEMY_GOLD_STAGE_SCALE: float = 0.30     # per-enemy gold relative to old single-enemy gold
+
+## Returns how many enemies spawn on a given stage.
+## Linearly interpolates from MIN to MAX over ENEMY_RAMP_STAGES, then stays at MAX.
+static func get_enemies_for_stage(stage: int) -> int:
+	var t: float = clampf(float(stage - 1) / float(ENEMY_RAMP_STAGES - 1), 0.0, 1.0)
+	return roundi(lerpf(float(MIN_ENEMIES_PER_STAGE), float(MAX_ENEMIES_PER_STAGE), t))
+
+## Returns the spawn interval (seconds between enemies) for a given stage,
+## keeping the total spawn window constant at SPAWN_WINDOW_SECONDS.
+static func get_spawn_interval(stage: int) -> float:
+	return SPAWN_WINDOW_SECONDS / float(get_enemies_for_stage(stage))
 
 # --- Rebirth Settings ---
 # Requirement growth reduced 10× → 7×:

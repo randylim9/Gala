@@ -21,7 +21,7 @@ var prev_rebirth_highest_cleared: int = 0
 var cleared_stages_this_rebirth: Dictionary = {}
 
 var enemies_defeated_in_stage: int = 0
-var enemies_required_for_stage: int = BalanceConfig.BASE_ENEMIES_PER_STAGE
+var enemies_required_for_stage: int = BalanceConfig.MIN_ENEMIES_PER_STAGE
 
 var is_boss_stage: bool = false
 var is_stage_restarting: bool = false
@@ -31,7 +31,7 @@ func _ready() -> void:
 
 func update_stage_properties() -> void:
 	is_boss_stage = (current_stage % BalanceConfig.BOSS_STAGE_INTERVAL == 0)
-	enemies_required_for_stage = 1 if is_boss_stage else BalanceConfig.BASE_ENEMIES_PER_STAGE
+	enemies_required_for_stage = 1 if is_boss_stage else BalanceConfig.get_enemies_for_stage(current_stage)
 	enemies_defeated_in_stage = 0
 
 func start_stage(stage_num: int) -> void:

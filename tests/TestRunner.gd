@@ -795,15 +795,15 @@ func test_stage_progression_logic() -> void:
 	StageManager.start_stage(1)
 	assert_true(StageManager.current_stage == 1, "Current stage should be 1")
 	assert_true(not StageManager.is_boss_stage, "Stage 1 should not be boss stage")
-	assert_true(StageManager.enemies_required_for_stage == 100, "Stage 1 requires 100 enemies")
+	assert_true(StageManager.enemies_required_for_stage == 10, "Stage 1 requires 10 enemies (ramp start)")
 
-	# Defeat 99 enemies
-	for i in range(99):
+	# Defeat 9 enemies
+	for i in range(9):
 		StageManager.on_enemy_defeated()
-	assert_true(StageManager.enemies_defeated_in_stage == 99, "Defeated count should be 99")
+	assert_true(StageManager.enemies_defeated_in_stage == 9, "Defeated count should be 9")
 	assert_true(StageManager.current_stage == 1, "Should still be stage 1")
 
-	# Defeat 100th enemy -> advances to stage 2
+	# Defeat 10th enemy -> advances to stage 2
 	StageManager.on_enemy_defeated()
 	assert_true(StageManager.current_stage == 2, "Should advance to stage 2")
 	assert_true(StageManager.highest_stage_cleared == 1, "Highest cleared stage should be 1")

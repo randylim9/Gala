@@ -24,7 +24,7 @@ var player_scene: PackedScene = preload("res://scenes/battle/Player.tscn")
 
 var player_instance: PlayerController = null
 var spawn_timer: float = 0.0
-var spawn_interval: float = 0.13  # was 1.3 — 100 enemies over the same ~13 s window
+var spawn_interval: float = BalanceConfig.SPAWN_WINDOW_SECONDS / float(BalanceConfig.MIN_ENEMIES_PER_STAGE)
 var enemies_spawned_in_wave: int = 0
 
 var shake_intensity: float = 0.0
@@ -126,6 +126,8 @@ func _on_stage_started(stage_num: int, is_boss: bool) -> void:
 	clear_all_enemies_and_projectiles()
 	enemies_spawned_in_wave = 0
 	spawn_timer = 0.5
+	# Recalculate spawn interval so the total spawn window stays ~13 s regardless of enemy count
+	spawn_interval = BalanceConfig.get_spawn_interval(stage_num)
 	failure_overlay.visible = false
 	boss_hud.visible = false
 

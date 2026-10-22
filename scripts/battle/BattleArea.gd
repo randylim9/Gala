@@ -9,6 +9,11 @@ extends Control
 @onready var auto_button: Button = $TopBar/ButtonsColumn/AutoButton
 @onready var focus_battle_button: Button = $TopBar/ButtonsColumn/FocusBattleButton
 @onready var speed_up_button: Button = $TopBar/ButtonsColumn/SpeedUpButton
+@onready var toast_notification: PanelContainer = $ToastNotification
+@onready var toast_label: Label = $ToastNotification/ToastLabel
+
+var toast_timer: float = 0.0
+const TOAST_DURATION: float = 2.2
 @onready var entities_container: Node2D = $EntitiesContainer
 @onready var failure_overlay: ColorRect = $FailureOverlay
 @onready var failure_label: Label = $FailureOverlay/FailureLabel
@@ -67,6 +72,12 @@ func _process(delta: float) -> void:
 		entities_container.position = original_entities_pos + Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * shake_intensity
 	else:
 		entities_container.position = original_entities_pos
+
+	# Toast auto-dismiss
+	if toast_timer > 0.0:
+		toast_timer -= delta
+		if toast_timer <= 0.0:
+			toast_notification.visible = false
 
 	if StageManager.is_stage_restarting:
 		return
@@ -232,9 +243,18 @@ func _on_speed_up_button_toggled(button_pressed: bool) -> void:
 	# Guard: only allow enabling on eligible stages
 	if button_pressed and not StageManager.is_speed_up_eligible(StageManager.current_stage):
 		speed_up_button.button_pressed = false
+		# Tell the player why it's locked if they haven't rebirthed twice yet
+		if RebirthManager.rebirth_count < 2:
+			show_toast("Feature unlocked on 2nd rebirth!")
 		return
 	GameManager.set_speed_up(button_pressed)
 	update_speed_up_button_visuals()
+
+func show_toast(message: String) -> void:
+	## Display a brief centred notification that auto-dismisses after TOAST_DURATION seconds.
+	toast_label.text = message
+	toast_notification.visible = true
+	toast_timer = TOAST_DURATION
 
 func _on_speed_up_toggled_by_manager(enabled: bool) -> void:
 	if speed_up_button.button_pressed != enabled:
@@ -244,13 +264,16 @@ func _on_speed_up_toggled_by_manager(enabled: bool) -> void:
 func update_speed_up_button_visuals() -> void:
 	var eligible := StageManager.is_speed_up_eligible(StageManager.current_stage)
 	var enabled  := GameManager.speed_up_enabled
-	# Disable button when not eligible (locked or already used on this stage this rebirth)
-	speed_up_button.disabled = not eligible and not enabled
 	if not eligible and enabled:
-		# Eligibility lost mid-stage (e.g. stage just cleared) — force off
+		# Eligibility lost mid-stage (stage just cleared) — force off
 		GameManager.set_speed_up(false)
 		speed_up_button.button_pressed = false
-		speed_up_button.disabled = true
+		enabled = false
+
+	# Before 2nd rebirth: keep the button pressable so the locked-hint toast can fire.
+	# After 2nd rebirth: disable it on ineligible stages (already cleared / not yet unlocked).
+	var locked_pre_rebirth := RebirthManager.rebirth_count < 2
+	speed_up_button.disabled = (not eligible and not locked_pre_rebirth)
 	speed_up_button.text = "SPEED: 3×" if enabled else "SPEED: 1×"
 	speed_up_button.modulate = Color(0.3, 0.8, 1.0) if enabled else Color(0.7, 0.7, 0.7)
 

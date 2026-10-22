@@ -408,6 +408,7 @@ func test_rebirth_system_and_reset() -> void:
 	StageManager.current_stage = 15
 	StageManager.highest_stage_unlocked = 15
 	StageManager.highest_stage_cleared = 14
+	StageManager.prev_rebirth_highest_cleared = 0  # ensure clean snapshot baseline
 
 	# Execute rebirth
 	var reb_ok := RebirthManager.perform_rebirth()

@@ -31,49 +31,49 @@ var permanent_configs: Dictionary = {
 	"perm_damage": {
 		"name": "Cosmic Power",
 		"icon": "⚔",
-		"desc": "+25% Player Damage per level",
+		"desc": "+40% Player Damage per level",
 		"base_cost": 1.0,
-		"cost_mult": 2.0,
+		"cost_mult": 1.85,
 		"max_level": -1
 	},
 	"perm_gold": {
 		"name": "Midas Blessing",
 		"icon": "🟡",
-		"desc": "+20% Gold Gain per level",
+		"desc": "+30% Gold Gain per level",
 		"base_cost": 1.0,
-		"cost_mult": 2.0,
+		"cost_mult": 1.85,
 		"max_level": -1
 	},
 	"perm_speed": {
 		"name": "Hyper Velocity",
 		"icon": "⚡",
-		"desc": "+20% Attack Speed per level",
+		"desc": "+25% Attack Speed per level",
 		"base_cost": 2.0,
-		"cost_mult": 2.2,
+		"cost_mult": 2.0,
 		"max_level": 40
 	},
 	"perm_crit": {
 		"name": "Fatal Precision",
 		"icon": "🎯",
-		"desc": "+2% Critical Chance per level",
+		"desc": "+3% Critical Chance per level",
 		"base_cost": 2.0,
-		"cost_mult": 2.2,
+		"cost_mult": 2.0,
 		"max_level": 25
 	},
 	"perm_boss_damage": {
 		"name": "Titan Vanquisher",
 		"icon": "👑",
-		"desc": "+30% Damage vs Bosses per level",
+		"desc": "+40% Damage vs Bosses per level",
 		"base_cost": 2.0,
-		"cost_mult": 2.5,
+		"cost_mult": 2.2,
 		"max_level": -1
 	},
 	"perm_offline": {
 		"name": "Starlight Harvest",
 		"icon": "⏳",
-		"desc": "+20% Offline Earnings per level",
+		"desc": "+25% Offline Earnings per level",
 		"base_cost": 1.0,
-		"cost_mult": 2.0,
+		"cost_mult": 1.85,
 		"max_level": -1
 	}
 }
@@ -166,19 +166,19 @@ func buy_permanent_upgrade(id: String) -> bool:
 # --- Permanent Multipliers ---
 
 func get_perm_damage_multiplier() -> float:
-	return 1.0 + float(get_perm_level("perm_damage")) * 0.25
+	return 1.0 + float(get_perm_level("perm_damage")) * 0.40
 
 func get_perm_gold_multiplier() -> float:
-	return 1.0 + float(get_perm_level("perm_gold")) * 0.20
+	return 1.0 + float(get_perm_level("perm_gold")) * 0.30
 
 func get_perm_attack_speed_multiplier() -> float:
-	return 1.0 + float(get_perm_level("perm_speed")) * 0.20
+	return 1.0 + float(get_perm_level("perm_speed")) * 0.25
 
 func get_perm_crit_bonus() -> float:
-	return float(get_perm_level("perm_crit")) * 0.02
+	return float(get_perm_level("perm_crit")) * 0.03
 
 func get_perm_boss_multiplier() -> float:
-	return 1.0 + float(get_perm_level("perm_boss_damage")) * 0.30
+	return 1.0 + float(get_perm_level("perm_boss_damage")) * 0.40
 
 func get_perm_offline_multiplier() -> float:
-	return 1.0 + float(get_perm_level("perm_offline")) * 0.20
+	return 1.0 + float(get_perm_level("perm_offline")) * 0.25

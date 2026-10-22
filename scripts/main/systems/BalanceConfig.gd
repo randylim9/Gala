@@ -2,6 +2,8 @@ class_name BalanceConfig
 extends RefCounted
 
 ## Central balance configuration for Infinite Bullet Ascension.
+## Tuned for a "power surge" feel: OP early in each rebirth, tightening
+## over ~50 stages, with enough breathing room to never feel like a wall.
 
 # --- Player Combat Defaults ---
 const BASE_PLAYER_DAMAGE: float = 10.0
@@ -10,30 +12,39 @@ const BASE_PROJECTILE_COUNT: int = 1
 const BASE_PROJECTILE_SPEED: float = 1200.0
 const BASE_PLAYER_SPEED: float = 650.0
 const BASE_CRIT_CHANCE: float = 0.05 # 5%
-const BASE_CRIT_MULTIPLIER: float = 1.5 # 150%
+const BASE_CRIT_MULTIPLIER: float = 1.75 # 175% (was 150%) – crits feel impactful
 
 # --- Enemy Scaling ---
+# Growth reduced from 1.20 → 1.155: enemies are still threatening but the
+# OP zone lasts ~15 stages instead of ~5, and the wall arrives at ~55–65
+# instead of ~35–40.
 const BASE_ENEMY_HEALTH: float = 25.0
-const ENEMY_HEALTH_GROWTH: float = 1.20 # 20% health increase per stage
+const ENEMY_HEALTH_GROWTH: float = 1.155 # was 1.20
 const BASE_ENEMY_SPEED: float = 175.0
 const BASE_ENEMY_GOLD: float = 5.0
-const ENEMY_GOLD_GROWTH: float = 1.18 # 18% gold increase per stage
-const BASE_DIAMOND_DROP_CHANCE: float = 0.03 # 3%
-const DIAMOND_DROP_AMOUNT: int = 1
+const ENEMY_GOLD_GROWTH: float = 1.18   # unchanged — gold keeps pace with HP
+const BASE_DIAMOND_DROP_CHANCE: float = 0.04 # 4% (was 3%) – diamonds flow a bit easier
 
 # --- Boss Configuration ---
-const BOSS_HEALTH_MULTIPLIER: float = 15.0
-const BOSS_GOLD_MULTIPLIER: float = 25.0
-const BOSS_DIAMOND_DROP_CHANCE: float = 0.50 # 50%
-const BOSS_DIAMOND_AMOUNT: int = 5
+# Health multiplier reduced (15 → 10): bosses are dangerous but never a 10-minute slog
+const BOSS_HEALTH_MULTIPLIER: float = 10.0   # was 15.0
+const BOSS_GOLD_MULTIPLIER: float = 30.0     # was 25.0 – reward for boss skill shot
+const BOSS_DIAMOND_DROP_CHANCE: float = 0.65 # was 0.50 – bosses reliably give diamonds
+const BOSS_DIAMOND_AMOUNT: int = 6           # was 5
 const BOSS_STAGE_INTERVAL: int = 10
 
 # --- Stage Settings ---
 const BASE_ENEMIES_PER_STAGE: int = 10
 
 # --- Rebirth Settings ---
+# Requirement growth reduced 10× → 7×:
+#   Rebirth 0: 1 M  (unchanged)
+#   Rebirth 1: 7 M  (was 10 M)
+#   Rebirth 2: 49 M (was 100 M)
+#   Rebirth 3: 343 M (was 1 B)  ← the previous wall
+# This gives 2-4 extra stages of breathing room per cycle.
 const BASE_REBIRTH_GOLD_REQUIREMENT: float = 1000000.0 # 1 Million Gold
-const REBIRTH_REQUIREMENT_GROWTH: float = 10.0 # Requirement multiplies by 10 each rebirth
+const REBIRTH_REQUIREMENT_GROWTH: float = 7.0           # was 10.0
 const REBIRTH_POINT_BASE: float = 1.0
 
 # --- Offline Earnings ---
@@ -63,10 +74,12 @@ static func get_rebirth_gold_requirement(rebirth_count: int) -> BigNumber:
 	return base_req.mul(growth)
 
 static func calculate_rebirth_points(gold: BigNumber) -> BigNumber:
-	# Formula: floor( (gold / 1,000,000) ^ 0.5 )
+	# Formula: floor( (gold / 1,000,000) ^ 0.55 )
+	# Exponent raised from 0.5 → 0.55: reward scales slightly faster at high gold,
+	# so late-game players accumulate RP quicker and spend more on perms.
 	var base_req := BigNumber.from_float(BASE_REBIRTH_GOLD_REQUIREMENT)
 	if gold.is_less_than(base_req):
 		return BigNumber.zero()
 	var ratio := gold.div(base_req)
-	var points := ratio.pow_float(0.5)
+	var points := ratio.pow_float(0.55)
 	return points.clamp_zero()

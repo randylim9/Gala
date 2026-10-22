@@ -440,9 +440,9 @@ func test_permanent_upgrades_and_persistence() -> void:
 
 	# Verify permanent multiplier effect on combat
 	var perm_mult := RebirthManager.get_perm_damage_multiplier()
-	assert_true(perm_mult == 1.25, "Level 1 perm_damage gives 1.25x damage multiplier")
+	assert_true(perm_mult == 1.40, "Level 1 perm_damage gives 1.40x damage multiplier")
 	var base_dmg := BalanceConfig.BASE_PLAYER_DAMAGE
-	assert_true(is_equal_approx(UpgradeManager.get_player_damage().to_float(), base_dmg * 1.25), "Player damage must include permanent multiplier")
+	assert_true(is_equal_approx(UpgradeManager.get_player_damage().to_float(), base_dmg * 1.40), "Player damage must include permanent multiplier")
 
 	# Test that future rebirths do NOT wipe permanent upgrades or points
 	CurrencyManager.add_gold(RebirthManager.get_rebirth_gold_requirement())
@@ -639,7 +639,7 @@ func test_combat_attribute_updates() -> void:
 	assert_true(UpgradeManager.get_projectile_count() == 4, "Projectile count should increase to base(1) + 3 = 4")
 
 	UpgradeManager.upgrade_levels["boss_slayer"] = 4
-	assert_true(UpgradeManager.get_boss_damage_multiplier() == 2.0, "Boss damage mult should be 1.0 + 4*0.25 = 2.0")
+	assert_true(UpgradeManager.get_boss_damage_multiplier() == 2.2, "Boss damage mult should be 1.0 + 4*0.30 = 2.2")
 
 	UpgradeManager.upgrade_levels["piercing_shot"] = 2
 	assert_true(UpgradeManager.get_pierce_count() == 2, "Pierce count should equal upgrade level")

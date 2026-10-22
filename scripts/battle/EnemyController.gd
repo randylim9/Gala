@@ -52,7 +52,7 @@ func setup(stage: int, p_is_boss: bool = false) -> void:
 	else:
 		speed = BalanceConfig.BASE_ENEMY_SPEED * randf_range(0.9, 1.15)
 		diamond_chance = BalanceConfig.BASE_DIAMOND_DROP_CHANCE
-		diamond_amount = BalanceConfig.DIAMOND_DROP_AMOUNT
+		diamond_amount = BalanceConfig.BOSS_DIAMOND_AMOUNT
 		scale = Vector2(1.0, 1.0)
 
 	update_health_display()

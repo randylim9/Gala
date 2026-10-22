@@ -34,7 +34,7 @@ var upgrade_configs: Dictionary = {
 		"name": "Bullet Damage",
 		"category": "combat",
 		"icon": "⚔",
-		"desc": "+15% Damage per level",
+		"desc": "+22% Damage per level",     # was +15%
 		"base_cost": 10.0,
 		"cost_mult": 1.15,
 		"currency": "gold",
@@ -44,19 +44,19 @@ var upgrade_configs: Dictionary = {
 		"name": "Attack Speed",
 		"category": "combat",
 		"icon": "⚡",
-		"desc": "+5% Firing frequency per level",
+		"desc": "+7% Firing frequency per level", # was +5%
 		"base_cost": 25.0,
 		"cost_mult": 1.15,
 		"currency": "gold",
-		"max_level": 100
+		"max_level": 80       # was 100 – cap reachable sooner
 	},
 	"projectile_count": {
 		"name": "Extra Bullets",
 		"category": "combat",
 		"icon": "🚀",
 		"desc": "+1 Extra bullet per level",
-		"base_cost": 250.0,
-		"cost_mult": 2.50,
+		"base_cost": 200.0,   # was 250 – slightly easier to unlock first extra bullet
+		"cost_mult": 2.20,    # was 2.50 – softer scaling so 3-4 bullets aren't exclusive
 		"currency": "gold",
 		"max_level": 7
 	},
@@ -64,19 +64,19 @@ var upgrade_configs: Dictionary = {
 		"name": "Critical Chance",
 		"category": "combat",
 		"icon": "🎯",
-		"desc": "+1.5% Crit chance per level",
+		"desc": "+2% Crit chance per level",  # was +1.5%
 		"base_cost": 100.0,
-		"cost_mult": 1.25,
+		"cost_mult": 1.22,    # was 1.25
 		"currency": "gold",
-		"max_level": 50
+		"max_level": 45       # was 50 – hits cap around same gold spend
 	},
 	"crit_damage": {
 		"name": "Critical Multiplier",
 		"category": "combat",
 		"icon": "💥",
-		"desc": "+10% Critical damage per level",
+		"desc": "+12% Critical damage per level", # was +10%
 		"base_cost": 150.0,
-		"cost_mult": 1.25,
+		"cost_mult": 1.22,    # was 1.25
 		"currency": "gold",
 		"max_level": -1
 	},
@@ -88,7 +88,7 @@ var upgrade_configs: Dictionary = {
 		"icon": "🏃",
 		"desc": "+5% Movement speed per level",
 		"base_cost": 50.0,
-		"cost_mult": 1.20,
+		"cost_mult": 1.18,    # was 1.20
 		"currency": "gold",
 		"max_level": 50
 	},
@@ -96,9 +96,9 @@ var upgrade_configs: Dictionary = {
 		"name": "Gold Multiplier",
 		"category": "utility",
 		"icon": "🟡",
-		"desc": "+10% Enemy gold drops per level",
+		"desc": "+20% Enemy gold drops per level", # was +10% — key change
 		"base_cost": 75.0,
-		"cost_mult": 1.20,
+		"cost_mult": 1.22,    # was 1.20 – slightly steeper to compensate 2× power
 		"currency": "gold",
 		"max_level": -1
 	},
@@ -106,8 +106,8 @@ var upgrade_configs: Dictionary = {
 		"name": "Diamond Seeker",
 		"category": "utility",
 		"icon": "💎",
-		"desc": "+0.5% Diamond drop rate per level",
-		"base_cost": 500.0,
+		"desc": "+0.8% Diamond drop rate per level", # was +0.5%
+		"base_cost": 400.0,   # was 500 – a bit more accessible
 		"cost_mult": 1.15,
 		"currency": "gold",
 		"max_level": 20
@@ -118,9 +118,9 @@ var upgrade_configs: Dictionary = {
 		"name": "Boss Slayer",
 		"category": "special",
 		"icon": "👑",
-		"desc": "+25% Extra damage vs Bosses",
-		"base_cost": 10.0,
-		"cost_mult": 1.50,
+		"desc": "+30% Extra damage vs Bosses",  # was +25%
+		"base_cost": 8.0,     # was 10
+		"cost_mult": 1.45,    # was 1.50
 		"currency": "diamond",
 		"max_level": 20
 	},
@@ -129,8 +129,8 @@ var upgrade_configs: Dictionary = {
 		"category": "special",
 		"icon": "🔮",
 		"desc": "Bullets pierce +1 additional enemy",
-		"base_cost": 25.0,
-		"cost_mult": 1.50,
+		"base_cost": 20.0,    # was 25
+		"cost_mult": 1.45,
 		"currency": "diamond",
 		"max_level": 5
 	},
@@ -138,9 +138,9 @@ var upgrade_configs: Dictionary = {
 		"name": "Explosive Ammo",
 		"category": "special",
 		"icon": "💣",
-		"desc": "Bullets detonate on hit for 35% splash damage",
-		"base_cost": 50.0,
-		"cost_mult": 1.50,
+		"desc": "Bullets detonate on hit for 40% splash damage", # was 35%
+		"base_cost": 40.0,    # was 50
+		"cost_mult": 1.45,
 		"currency": "diamond",
 		"max_level": 5
 	},
@@ -150,7 +150,7 @@ var upgrade_configs: Dictionary = {
 		"icon": "🎯",
 		"desc": "Bullets slightly steer toward the nearest enemy",
 		"base_cost": 5.0,
-		"cost_mult": 1.50,
+		"cost_mult": 1.45,
 		"currency": "diamond",
 		"max_level": 5
 	}
@@ -297,7 +297,7 @@ func buy_upgrade(id: String, count: int = -1) -> bool:
 func get_player_damage() -> BigNumber:
 	var base := BigNumber.from_float(BalanceConfig.BASE_PLAYER_DAMAGE)
 	var lvl := get_level("damage")
-	var bonus_mult := 1.0 + (lvl * 0.15)
+	var bonus_mult := 1.0 + (lvl * 0.22)   # was 0.15 — each level hits 47% harder over time
 	var dmg := base.mul_float(bonus_mult)
 	if Engine.has_singleton("RebirthManager") or is_instance_valid(RebirthManager):
 		dmg = dmg.mul_float(RebirthManager.get_perm_damage_multiplier())
@@ -306,10 +306,11 @@ func get_player_damage() -> BigNumber:
 func get_attack_speed() -> float:
 	var base := BalanceConfig.BASE_ATTACK_SPEED
 	var lvl := get_level("attack_speed")
-	var spd: float = minf(15.0, base * (1.0 + lvl * 0.05))
+	var spd: float = base * (1.0 + lvl * 0.07)  # was 0.05
+	spd = minf(18.0, spd)                         # soft cap at 18/s (was 15→20 chain)
 	if is_instance_valid(RebirthManager):
 		spd *= RebirthManager.get_perm_attack_speed_multiplier()
-	return minf(20.0, spd)
+	return minf(22.0, spd)                         # hard cap at 22/s
 
 func get_projectile_count() -> int:
 	var base := BalanceConfig.BASE_PROJECTILE_COUNT
@@ -321,27 +322,27 @@ func get_player_speed() -> float:
 
 func get_crit_chance() -> float:
 	var base := BalanceConfig.BASE_CRIT_CHANCE
-	var chance: float = base + get_level("crit_chance") * 0.015
+	var chance: float = base + get_level("crit_chance") * 0.02   # was 0.015
 	if is_instance_valid(RebirthManager):
 		chance += RebirthManager.get_perm_crit_bonus()
 	return minf(0.95, chance)
 
 func get_crit_multiplier() -> float:
 	var base := BalanceConfig.BASE_CRIT_MULTIPLIER
-	return base + get_level("crit_damage") * 0.10
+	return base + get_level("crit_damage") * 0.12   # was 0.10
 
 func get_gold_multiplier() -> float:
-	var mult: float = 1.0 + get_level("gold_gain") * 0.10
+	var mult: float = 1.0 + get_level("gold_gain") * 0.20   # was 0.10
 	if is_instance_valid(RebirthManager):
 		mult *= RebirthManager.get_perm_gold_multiplier()
 	return mult
 
 func get_diamond_chance() -> float:
 	var base := BalanceConfig.BASE_DIAMOND_DROP_CHANCE
-	return minf(0.25, base + get_level("diamond_chance") * 0.005)
+	return minf(0.35, base + get_level("diamond_chance") * 0.008)  # was 0.005, cap raised 25%→35%
 
 func get_boss_damage_multiplier() -> float:
-	var mult: float = 1.0 + get_level("boss_slayer") * 0.25
+	var mult: float = 1.0 + get_level("boss_slayer") * 0.30   # was 0.25
 	if is_instance_valid(RebirthManager):
 		mult *= RebirthManager.get_perm_boss_multiplier()
 	return mult

@@ -105,8 +105,8 @@ func fire_boss_attack() -> void:
 	var spread_angles := [-0.28, 0.0, 0.28]
 	for ang in spread_angles:
 		var p: EnemyProjectile = enemy_projectile_scene.instantiate()
-		get_parent().add_child(p)
 		p.global_position = global_position + Vector2(0, 35)
+		get_parent().add_child(p)
 		var dir := Vector2.DOWN.rotated(ang)
 		p.setup(dir, 480.0)
 
@@ -122,11 +122,12 @@ func take_damage(amount: BigNumber, is_crit: bool) -> void:
 	# Audio feedback
 	AudioManager.play_sfx("crit" if is_crit else "hit")
 
-	# Visual hit sparks
+	# Visual hit sparks — position must be set BEFORE add_child so _ready()
+	# fires (and starts emitting) with the correct world position already set.
 	if hit_sparks_scene and get_parent():
 		var sparks: HitSparks = hit_sparks_scene.instantiate()
-		get_parent().add_child(sparks)
 		sparks.global_position = global_position
+		get_parent().add_child(sparks)
 		sparks.setup(Color(1.0, 0.45, 0.2) if is_crit else Color(1.0, 0.9, 0.3), 1.35 if is_crit else 1.0)
 
 	if is_boss:
@@ -165,8 +166,8 @@ func die() -> void:
 
 	if explosion_scene and get_parent():
 		var expl: ExplosionEffect = explosion_scene.instantiate()
-		get_parent().add_child(expl)
 		expl.global_position = global_position
+		get_parent().add_child(expl)
 		expl.setup(is_boss)
 
 	# Calculate gold multiplier
@@ -218,8 +219,8 @@ func spawn_damage_number(text: String, color: Color, scale_fact: float) -> void:
 	if not damage_number_scene:
 		return
 	var num: DamageNumber = damage_number_scene.instantiate()
-	get_parent().add_child(num)
 	num.global_position = global_position + Vector2(randf_range(-20, 20), randf_range(-30, 0))
+	get_parent().add_child(num)
 	num.setup(text, color, scale_fact)
 
 func _draw() -> void:

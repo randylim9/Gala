@@ -35,6 +35,7 @@ func _ready() -> void:
 	update_stats_display()
 
 func _on_stage_num_pressed() -> void:
+	AudioManager.play_sfx("click")
 	if stage_popup_instance == null:
 		stage_popup_instance = stage_popup_scene.instantiate()
 		get_tree().root.add_child(stage_popup_instance)
@@ -72,10 +73,12 @@ func update_stage_nav() -> void:
 	next_stage_btn.disabled = (cur >= max_unlocked)
 
 func _on_prev_stage_pressed() -> void:
+	AudioManager.play_sfx("click")
 	if StageManager.current_stage > 1:
 		StageManager.select_stage(StageManager.current_stage - 1)
 
 func _on_next_stage_pressed() -> void:
+	AudioManager.play_sfx("click")
 	if StageManager.current_stage < StageManager.highest_stage_unlocked:
 		StageManager.select_stage(StageManager.current_stage + 1)
 

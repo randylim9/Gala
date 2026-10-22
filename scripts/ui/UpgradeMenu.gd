@@ -60,6 +60,7 @@ func populate_cards() -> void:
 	filter_cards_by_category()
 
 func select_buy_mode(mode: String) -> void:
+	AudioManager.play_sfx("click")
 	UpgradeManager.set_buy_mode(mode)
 	update_multiplier_buttons()
 
@@ -74,6 +75,7 @@ func update_multiplier_buttons() -> void:
 	btn_max.modulate = active_color if cur == "MAX" else inactive_color
 
 func select_category(cat: String) -> void:
+	AudioManager.play_sfx("click")
 	current_category = cat
 	update_category_buttons()
 	filter_cards_by_category()

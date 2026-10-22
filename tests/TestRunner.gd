@@ -3,6 +3,8 @@ extends Node
 ## Test runner executed inside the engine with full Autoload singletons available.
 
 const BigNumber = preload("res://scripts/main/systems/BigNumber.gd")
+const HitSparks = preload("res://scripts/battle/HitSparks.gd")
+const ExplosionEffect = preload("res://scripts/battle/ExplosionEffect.gd")
 
 func _ready() -> void:
 	# Clean start for test suite to prevent previous run data contamination
@@ -70,7 +72,16 @@ func _ready() -> void:
 	test_settings_and_audio_controls()
 
 	print("========================================")
-	print("--- ALL MILESTONES 1, 2, 3, 4 TESTS PASSED! ---")
+	print("--- Running Milestone 5 Polish & Mobile Tests ---")
+	print("========================================")
+
+	test_audio_procedural_synthesis_and_buses()
+	test_screen_shake_and_vfx_integration()
+	test_particle_effects_lifecycle()
+	test_mobile_export_and_project_settings()
+
+	print("========================================")
+	print("--- ALL MILESTONES 1, 2, 3, 4, 5 TESTS PASSED! ---")
 	print("========================================")
 	get_tree().quit(0)
 
@@ -225,6 +236,105 @@ func test_settings_and_audio_controls() -> void:
 	assert_true(settings_menu.is_inside_tree(), "Settings menu instantiated properly")
 	settings_menu.queue_free()
 	print("   ✓ Settings and audio controls passed.")
+
+func test_audio_procedural_synthesis_and_buses() -> void:
+	print("23. Testing Procedural Audio Synthesis & Bus Routing...")
+	var expected_keys := ["shoot", "hit", "crit", "explosion", "coin", "upgrade", "rebirth", "breach", "boss", "click", "bgm_ambient"]
+	for k in expected_keys:
+		assert_true(AudioManager.sound_cache.has(k), "Audio cache must contain synthesized sound: " + k)
+		var stream: AudioStreamWAV = AudioManager.sound_cache[k]
+		assert_true(stream != null, "Stream must not be null: " + k)
+		assert_true(stream.data.size() > 0, "Stream data must not be empty: " + k)
+		assert_true(stream.mix_rate == 22050, "Stream mix rate must be 22050: " + k)
+
+	# Bus routing
+	var sfx_idx := AudioServer.get_bus_index("SFX")
+	var music_idx := AudioServer.get_bus_index("Music")
+	assert_true(sfx_idx != -1, "AudioServer must have 'SFX' bus")
+	assert_true(music_idx != -1, "AudioServer must have 'Music' bus")
+
+	# Test bus muting
+	AudioManager.set_sfx_enabled(false)
+	assert_true(AudioServer.is_bus_mute(sfx_idx), "SFX bus muted when sfx_enabled is false")
+	AudioManager.set_sfx_enabled(true)
+	assert_true(not AudioServer.is_bus_mute(sfx_idx), "SFX bus unmuted when sfx_enabled is true")
+
+	AudioManager.set_music_enabled(false)
+	assert_true(AudioServer.is_bus_mute(music_idx), "Music bus muted when music_enabled is false")
+	AudioManager.set_music_enabled(true)
+	assert_true(not AudioServer.is_bus_mute(music_idx), "Music bus unmuted when music_enabled is true")
+
+	# Test non-crashing audio playback
+	AudioManager.play_sfx("shoot")
+	AudioManager.play_sfx("coin")
+	AudioManager.play_sfx("unknown_sound_safe")
+	print("   ✓ Procedural audio synthesis and bus routing passed.")
+
+func test_screen_shake_and_vfx_integration() -> void:
+	print("24. Testing Screen Shake & Juice Decay...")
+	var battle_scene: PackedScene = preload("res://scenes/battle/BattleArea.tscn")
+	var battle: BattleArea = battle_scene.instantiate()
+	add_child(battle)
+
+	var orig_pos := battle.entities_container.position
+	battle.trigger_shake(20.0)
+	assert_true(battle.shake_intensity == 20.0, "Shake intensity registered")
+
+	# Simulate 1 frame of shake
+	battle._process(0.016)
+	assert_true(battle.shake_intensity < 20.0, "Shake decays with delta")
+
+	# Simulate full decay
+	battle._process(1.0)
+	assert_true(battle.shake_intensity == 0.0, "Shake intensity fully decays to 0")
+	assert_true(battle.entities_container.position == orig_pos, "Entities container resets to original position")
+
+	battle.queue_free()
+	print("   ✓ Screen shake and juice decay passed.")
+
+func test_particle_effects_lifecycle() -> void:
+	print("25. Testing Particle Effects Lifecycle & Scaling...")
+	var sparks_scene: PackedScene = preload("res://scenes/effects/HitSparks.tscn")
+	var sparks: HitSparks = sparks_scene.instantiate()
+	add_child(sparks)
+	assert_true(sparks.is_inside_tree(), "Hit sparks added to tree")
+	assert_true(sparks.one_shot, "Hit sparks must be one_shot")
+	sparks.setup(Color.RED, 1.5)
+	assert_true(sparks.color == Color.RED, "Hit sparks color configured")
+	sparks.queue_free()
+
+	var expl_scene: PackedScene = preload("res://scenes/effects/ExplosionEffect.tscn")
+	var expl: ExplosionEffect = expl_scene.instantiate()
+	add_child(expl)
+	assert_true(expl.one_shot, "Explosion must be one_shot")
+	expl.setup(true) # boss setup
+	assert_true(expl.amount == 36, "Boss explosion amount is amplified to 36")
+	expl.queue_free()
+	print("   ✓ Particle effects lifecycle and scaling passed.")
+
+func test_mobile_export_and_project_settings() -> void:
+	print("26. Testing Mobile Portrait Viewport & Android Export Preset...")
+	var vp_w = ProjectSettings.get_setting("display/window/size/viewport_width")
+	var vp_h = ProjectSettings.get_setting("display/window/size/viewport_height")
+	assert_true(vp_w == 1080 and vp_h == 1920, "Viewport configured for portrait 1080x1920")
+
+	var stretch_mode = ProjectSettings.get_setting("display/window/stretch/mode")
+	var stretch_aspect = ProjectSettings.get_setting("display/window/stretch/aspect")
+	assert_true(stretch_mode == "canvas_items", "Stretch mode set to canvas_items")
+	assert_true(stretch_aspect == "keep", "Stretch aspect set to keep for stable portrait scaling")
+
+	var touch_emulated = ProjectSettings.get_setting("input_devices/pointing/emulate_touch_from_mouse")
+	assert_true(touch_emulated, "Mouse-to-touch emulation enabled for mobile dev testing")
+
+	assert_true(FileAccess.file_exists("res://export_presets.cfg"), "export_presets.cfg must exist")
+	var f := FileAccess.open("res://export_presets.cfg", FileAccess.READ)
+	assert_true(f != null, "export_presets.cfg openable")
+	var text := f.get_as_text()
+	f.close()
+	assert_true(text.contains("platform=\"Android\""), "Export preset targets Android")
+	assert_true(text.contains("package/unique_name=\"com.uph.infinitebulletascension\""), "Android unique package name defined")
+	assert_true(text.contains("screen/orientation=1"), "Android orientation locked to Portrait (1)")
+	print("   ✓ Mobile portrait configuration and export preset passed.")
 
 func test_boss_encounter_and_attack() -> void:
 	print("15. Testing Boss Stage Trigger, Scaling & Attack...")

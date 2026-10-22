@@ -56,7 +56,8 @@ func save_game() -> bool:
 			"auto_rebirth": GameManager.auto_rebirth_enabled,
 			"focus_battle": GameManager.focus_battle_enabled,
 			"sfx_enabled": AudioManager.sfx_enabled,
-			"music_enabled": AudioManager.music_enabled
+			"music_enabled": AudioManager.music_enabled,
+			"haptics_enabled": AudioManager.haptics_enabled
 		}
 	}
 
@@ -157,6 +158,8 @@ func load_game() -> bool:
 		AudioManager.set_sfx_enabled(bool(set_dict["sfx_enabled"]))
 	if set_dict.has("music_enabled"):
 		AudioManager.set_music_enabled(bool(set_dict["music_enabled"]))
+	if set_dict.has("haptics_enabled"):
+		AudioManager.set_haptics_enabled(bool(set_dict["haptics_enabled"]))
 
 	game_loaded.emit()
 	return true

@@ -185,6 +185,7 @@ func update_perm_upgrade_cards() -> void:
 				buy_btn.modulate = Color(0.3, 1.0, 0.6) if can_afford else Color(0.85, 0.4, 0.4)
 
 func _on_rebirth_button_pressed() -> void:
+	AudioManager.play_sfx("click")
 	if not RebirthManager.can_rebirth():
 		return
 	var pts := RebirthManager.calculate_pending_points()
@@ -192,8 +193,11 @@ func _on_rebirth_button_pressed() -> void:
 	confirm_overlay.visible = true
 
 func _on_confirm_yes_pressed() -> void:
+	AudioManager.play_sfx("rebirth")
+	AudioManager.play_haptic(120)
 	confirm_overlay.visible = false
 	RebirthManager.perform_rebirth()
 
 func _on_confirm_cancel_pressed() -> void:
+	AudioManager.play_sfx("click")
 	confirm_overlay.visible = false

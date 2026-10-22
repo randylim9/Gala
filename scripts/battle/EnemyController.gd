@@ -27,6 +27,11 @@ var is_dead: bool = false
 
 var damage_number_scene: PackedScene = preload("res://scenes/effects/DamageNumber.tscn")
 var enemy_projectile_scene: PackedScene = preload("res://scenes/battle/EnemyProjectile.tscn")
+var hit_sparks_scene: PackedScene = preload("res://scenes/effects/HitSparks.tscn")
+var explosion_scene: PackedScene = preload("res://scenes/effects/ExplosionEffect.tscn")
+
+const HitSparks = preload("res://scripts/battle/HitSparks.gd")
+const ExplosionEffect = preload("res://scripts/battle/ExplosionEffect.gd")
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -100,6 +105,16 @@ func take_damage(amount: BigNumber, is_crit: bool) -> void:
 	queue_redraw()
 	update_health_display()
 
+	# Audio feedback
+	AudioManager.play_sfx("crit" if is_crit else "hit")
+
+	# Visual hit sparks
+	if hit_sparks_scene and get_parent():
+		var sparks: HitSparks = hit_sparks_scene.instantiate()
+		get_parent().add_child(sparks)
+		sparks.global_position = global_position
+		sparks.setup(Color(1.0, 0.45, 0.2) if is_crit else Color(1.0, 0.9, 0.3), 1.35 if is_crit else 1.0)
+
 	if is_boss:
 		boss_health_changed.emit(health, max_health)
 
@@ -114,9 +129,20 @@ func die() -> void:
 		return
 	is_dead = true
 
+	# Audio and explosion feedback
+	AudioManager.play_sfx("boss" if is_boss else "explosion")
+	AudioManager.play_haptic(75 if is_boss else 35)
+
+	if explosion_scene and get_parent():
+		var expl: ExplosionEffect = explosion_scene.instantiate()
+		get_parent().add_child(expl)
+		expl.global_position = global_position
+		expl.setup(is_boss)
+
 	# Calculate gold multiplier
 	var final_gold := gold_reward.mul_float(UpgradeManager.get_gold_multiplier())
 	CurrencyManager.add_gold(final_gold, global_position)
+	AudioManager.play_sfx("coin")
 	spawn_damage_number("+" + final_gold.to_formatted_string() + "G", Color(1.0, 0.85, 0.2), 1.15)
 
 	# Diamond drop check

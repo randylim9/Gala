@@ -24,6 +24,7 @@ func select_tab(tab_name: String) -> void:
 		return
 	current_tab = tab_name
 	update_tab_highlights()
+	AudioManager.play_sfx("click")
 	tab_changed.emit(current_tab)
 
 func update_tab_highlights() -> void:

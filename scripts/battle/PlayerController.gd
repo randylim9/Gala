@@ -5,7 +5,7 @@ extends Area2D
 
 @export var min_x: float = 70.0
 @export var max_x: float = 1010.0
-@export var fixed_y: float = 1240.0
+@export var fixed_y: float = 1220.0
 
 var is_dragging: bool = false
 var drag_touch_index: int = -1
@@ -25,6 +25,7 @@ func on_hit() -> void:
 	hit_flash_timer = 0.18
 	queue_redraw()
 	AudioManager.play_sfx("hit")
+	AudioManager.play_haptic(45)
 
 func _input(event: InputEvent) -> void:
 	# Global release listener to prevent getting stuck if released outside battle area

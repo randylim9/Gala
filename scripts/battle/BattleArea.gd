@@ -26,6 +26,9 @@ var spawn_timer: float = 0.0
 var spawn_interval: float = 1.3
 var enemies_spawned_in_wave: int = 0
 
+var shake_intensity: float = 0.0
+var original_entities_pos: Vector2 = Vector2.ZERO
+
 func _ready() -> void:
 	# Connect stage signals
 	StageManager.stage_started.connect(_on_stage_started)
@@ -41,6 +44,7 @@ func _ready() -> void:
 
 	# Setup player
 	setup_player()
+	original_entities_pos = entities_container.position
 
 	# Start initial stage
 	StageManager.start_stage(StageManager.current_stage)
@@ -51,9 +55,16 @@ func setup_player() -> void:
 	if player_instance == null:
 		player_instance = player_scene.instantiate()
 		entities_container.add_child(player_instance)
-		player_instance.global_position = Vector2(540, 1240)
+		player_instance.global_position = Vector2(540, 1220)
 
 func _process(delta: float) -> void:
+	# Screen shake update
+	if shake_intensity > 0.0:
+		shake_intensity = maxf(0.0, shake_intensity - delta * 35.0)
+		entities_container.position = original_entities_pos + Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * shake_intensity
+	else:
+		entities_container.position = original_entities_pos
+
 	if StageManager.is_stage_restarting:
 		return
 
@@ -62,6 +73,9 @@ func _process(delta: float) -> void:
 	if spawn_timer <= 0.0:
 		try_spawn_enemy()
 		spawn_timer = spawn_interval
+
+func trigger_shake(intensity: float) -> void:
+	shake_intensity = maxf(shake_intensity, intensity)
 
 func try_spawn_enemy() -> void:
 	if StageManager.is_stage_restarting:
@@ -90,6 +104,9 @@ func spawn_enemy(is_boss: bool) -> void:
 		enemy.boss_defeated_event.connect(_on_boss_defeated_event)
 		boss_hud.visible = true
 		_on_boss_health_changed(enemy.health, enemy.max_health)
+		trigger_shake(15.0)
+		AudioManager.play_sfx("boss")
+		AudioManager.play_haptic(80)
 	else:
 		var spawn_x := randf_range(120.0, 960.0)
 		enemy.global_position = Vector2(spawn_x, -40.0)
@@ -98,7 +115,7 @@ func spawn_enemy(is_boss: bool) -> void:
 
 func clear_all_enemies_and_projectiles() -> void:
 	for child in entities_container.get_children():
-		if child is EnemyController or child is ProjectileController or child is DamageNumber or child is EnemyProjectile:
+		if child is EnemyController or child is ProjectileController or child is DamageNumber or child is EnemyProjectile or child is CPUParticles2D:
 			child.queue_free()
 
 func _on_stage_started(stage_num: int, is_boss: bool) -> void:
@@ -135,6 +152,8 @@ func _on_boss_health_changed(cur_hp: BigNumber, max_hp: BigNumber) -> void:
 
 func _on_boss_defeated_event(gold: BigNumber, diamonds: int) -> void:
 	boss_hud.visible = false
+	trigger_shake(12.0)
+	AudioManager.play_sfx("upgrade")
 	if boss_victory_banner and boss_reward_label:
 		boss_reward_label.text = "+%sG Gold  •  +%d Diamonds" % [gold.to_formatted_string(), diamonds]
 		boss_victory_banner.visible = true
@@ -156,6 +175,9 @@ func _on_stage_cleared(_stage_num: int) -> void:
 
 func _on_stage_failed(_stage_num: int) -> void:
 	clear_all_enemies_and_projectiles()
+	trigger_shake(22.0)
+	AudioManager.play_sfx("breach")
+	AudioManager.play_haptic(150)
 	failure_overlay.visible = true
 	failure_label.text = "DEFENSE BREACHED!\nRESTARTING STAGE..."
 

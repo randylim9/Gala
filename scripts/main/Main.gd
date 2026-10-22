@@ -35,6 +35,18 @@ func _ready() -> void:
 	switch_tab("battle")
 	update_drag_handle_visuals()
 
+func _input(event: InputEvent) -> void:
+	# Global safety release listener so fast dragging never gets stuck
+	if is_dragging_sheet:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+			is_dragging_sheet = false
+			var midpoint := (MIN_TOP_Y + MAX_TOP_Y) * 0.5
+			set_expanded(menu_sheet.offset_top < midpoint, true)
+		elif event is InputEventScreenTouch and not event.pressed:
+			is_dragging_sheet = false
+			var midpoint := (MIN_TOP_Y + MAX_TOP_Y) * 0.5
+			set_expanded(menu_sheet.offset_top < midpoint, true)
+
 func _on_tab_changed(tab_name: String) -> void:
 	switch_tab(tab_name)
 

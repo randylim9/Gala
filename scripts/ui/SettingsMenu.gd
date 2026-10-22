@@ -51,22 +51,27 @@ func update_all_visuals() -> void:
 	auto_rebirth_btn.modulate = Color(1.0, 0.85, 0.3) if GameManager.auto_rebirth_enabled else Color(0.7, 0.7, 0.7)
 
 func _on_sfx_toggle_pressed() -> void:
+	AudioManager.play_sfx("click")
 	AudioManager.set_sfx_enabled(not AudioManager.sfx_enabled)
 	update_all_visuals()
 
 func _on_music_toggle_pressed() -> void:
+	AudioManager.play_sfx("click")
 	AudioManager.set_music_enabled(not AudioManager.music_enabled)
 	update_all_visuals()
 
 func _on_auto_aim_pressed() -> void:
+	AudioManager.play_sfx("click")
 	GameManager.toggle_auto_targeting()
 	update_all_visuals()
 
 func _on_auto_rebirth_pressed() -> void:
+	AudioManager.play_sfx("click")
 	GameManager.toggle_auto_rebirth()
 	update_all_visuals()
 
 func _on_save_now_pressed() -> void:
+	AudioManager.play_sfx("click")
 	SaveManager.save_game()
 	save_feedback_label.visible = true
 	save_feedback_label.text = "✓ Game Saved Successfully!"
@@ -76,14 +81,17 @@ func _on_save_now_pressed() -> void:
 	)
 
 func _on_reset_data_pressed() -> void:
+	AudioManager.play_sfx("click")
 	confirm_overlay.visible = true
 
 func _on_confirm_reset_yes() -> void:
+	AudioManager.play_sfx("click")
 	confirm_overlay.visible = false
 	SaveManager.reset_all_data()
 	update_all_visuals()
 
 func _on_confirm_reset_cancel() -> void:
+	AudioManager.play_sfx("click")
 	confirm_overlay.visible = false
 
 func _on_exit_game_pressed() -> void:

@@ -44,7 +44,11 @@ const ExplosionEffect = preload("res://scripts/battle/ExplosionEffect.gd")
 func _ready() -> void:
 	add_to_group("enemies")
 	queue_redraw()
-	update_health_display()
+	# Health display is intentionally NOT called here.
+	# _ready() fires during add_child(), before setup() assigns the real stage-scaled
+	# health values — calling it here would paint the default 25 HP on the bar.
+	# setup() always runs immediately after add_child() and calls update_health_display()
+	# itself once max_health and health are correctly set.
 
 func setup(stage: int, p_is_boss: bool = false) -> void:
 	is_boss = p_is_boss

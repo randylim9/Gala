@@ -111,22 +111,22 @@ func try_spawn_enemy() -> void:
 
 func spawn_enemy(is_boss: bool) -> void:
 	var enemy: EnemyController = enemy_scene.instantiate()
+	enemy.global_position = Vector2(540, -50) if is_boss else Vector2(randf_range(120.0, 960.0), -40.0)
 	entities_container.add_child(enemy)
 
+	# setup() MUST run before the boss HUD is initialised so that enemy.health
+	# and enemy.max_health already hold the stage-scaled values when we pass
+	# them to _on_boss_health_changed().
+	enemy.setup(StageManager.current_stage, is_boss)
+
 	if is_boss:
-		enemy.global_position = Vector2(540, -50)
 		enemy.boss_health_changed.connect(_on_boss_health_changed)
 		enemy.boss_defeated_event.connect(_on_boss_defeated_event)
 		boss_hud.visible = true
-		_on_boss_health_changed(enemy.health, enemy.max_health)
+		_on_boss_health_changed(enemy.health, enemy.max_health)  # now uses real HP
 		trigger_shake(15.0)
 		AudioManager.play_sfx("boss")
 		AudioManager.play_haptic(80)
-	else:
-		var spawn_x := randf_range(120.0, 960.0)
-		enemy.global_position = Vector2(spawn_x, -40.0)
-
-	enemy.setup(StageManager.current_stage, is_boss)
 
 func clear_all_enemies_and_projectiles() -> void:
 	for child in entities_container.get_children():

@@ -81,7 +81,18 @@ func _ready() -> void:
 	test_mobile_export_and_project_settings()
 
 	print("========================================")
-	print("--- ALL MILESTONES 1, 2, 3, 4, 5 TESTS PASSED! ---")
+	print("--- Running Rebirth Bullet Special Effects Tests ---")
+	print("========================================")
+
+	test_bullet_effects_unlock_and_rebirth_menu()
+	test_frigid_special_effect()
+	test_fractal_special_effect()
+	test_fracture_special_effect()
+	test_bullet_effects_interaction_pipeline()
+	test_bullet_effects_persistence_and_caps()
+
+	print("========================================")
+	print("--- ALL MILESTONES 1, 2, 3, 4, 5 + BULLET SPECIAL EFFECTS TESTS PASSED! ---")
 	print("========================================")
 	get_tree().quit(0)
 
@@ -883,3 +894,302 @@ func test_auto_targeting_selection() -> void:
 	GameManager.set_auto_targeting(true)
 	assert_true(GameManager.auto_targeting_enabled, "Auto mode enabled")
 	print("   ✓ Auto targeting toggle passed.")
+
+func test_bullet_effects_unlock_and_rebirth_menu() -> void:
+	print("27. Testing Rebirth Bullet Special Effects Unlock & UI...")
+	RebirthManager.rebirth_count = 2
+	assert_true(not RebirthManager.is_bullet_effects_unlocked(), "Bullet effects locked at rebirth count 2")
+
+	# Purchases must fail before 5 rebirths
+	var buy_locked := RebirthManager.buy_permanent_upgrade("frigid")
+	assert_true(not buy_locked, "Purchasing Frigid before 5 rebirths must fail")
+
+	# UI lock indicator test
+	var menu: RebirthMenu = preload("res://scenes/ui/RebirthMenu.tscn").instantiate()
+	add_child(menu)
+	var lock_card: PanelContainer = menu.cards_container.find_child("BulletEffectsLockCard", true, false)
+	assert_true(lock_card != null, "Lock card must be displayed when < 5 rebirths")
+	var req_lbl: Label = lock_card.find_child("ReqLabel", true, false)
+	assert_true(req_lbl != null and req_lbl.text.contains("Unlocks at 5 Rebirths"), "Lock message says Unlocks at 5 Rebirths")
+
+	# Reach 5 rebirths
+	RebirthManager.rebirth_count = 5
+	assert_true(RebirthManager.is_bullet_effects_unlocked(), "Bullet effects unlocked at rebirth count 5")
+	menu.update_perm_upgrade_cards()
+
+	var lock_card_after = menu.cards_container.find_child("BulletEffectsLockCard", true, false)
+	assert_true(lock_card_after == null, "Lock card removed after reaching 5 rebirths")
+
+	var frigid_card: PanelContainer = null
+	var fractal_card: PanelContainer = null
+	var fracture_card: PanelContainer = null
+	for child in menu.cards_container.get_children():
+		if child.get_meta("perm_id", "") == "frigid":
+			frigid_card = child
+		elif child.get_meta("perm_id", "") == "fractal":
+			fractal_card = child
+		elif child.get_meta("perm_id", "") == "fracture":
+			fracture_card = child
+
+	assert_true(frigid_card != null, "Frigid card must be present when unlocked")
+	assert_true(fractal_card != null, "Fractal card must be present when unlocked")
+	assert_true(fracture_card != null, "Fracture card must be present when unlocked")
+
+	menu.queue_free()
+	print("   ✓ Rebirth bullet special effects unlock rules & menu UI passed.")
+
+func test_frigid_special_effect() -> void:
+	print("28. Testing Frigid Freeze & Permanent Slow...")
+	# Verify math formulas
+	assert_true(is_equal_approx(BalanceConfig.calculate_frigid_slow(1), 0.03), "Lvl 1 Frigid gives 3% slow")
+	assert_true(is_equal_approx(BalanceConfig.calculate_frigid_slow(5), 0.15), "Lvl 5 Frigid gives 15% slow")
+	assert_true(is_equal_approx(BalanceConfig.calculate_frigid_slow(10), 0.30), "Lvl 10 Frigid gives 30% slow")
+	assert_true(is_equal_approx(BalanceConfig.calculate_frigid_slow(20), 0.60), "Lvl 20 Frigid gives 60% slow")
+	assert_true(is_equal_approx(BalanceConfig.calculate_frigid_slow(23), 0.67), "Lvl 23 Frigid gives 67% slow (cap)")
+	assert_true(is_equal_approx(BalanceConfig.calculate_frigid_slow(30), 0.67), "Above cap stays at 67% slow")
+
+	var enemy: EnemyController = preload("res://scenes/battle/Enemy.tscn").instantiate()
+	add_child(enemy)
+	enemy.setup(1, false)
+	var orig_spd: float = enemy.speed
+
+	# Hit with Level 1 Frigid
+	enemy.apply_frigid(1)
+	assert_true(enemy.is_frozen, "Enemy is frozen after hit")
+	assert_true(enemy.speed == 0.0, "Enemy speed is 0.0 while frozen")
+	assert_true(enemy.freeze_timer == 3.0, "Freeze duration starts at exactly 3.0s")
+
+	# Advance 1.0s -> still frozen
+	enemy._physics_process(1.0)
+	assert_true(enemy.is_frozen, "Enemy still frozen after 1s")
+	assert_true(is_equal_approx(enemy.freeze_timer, 2.0), "Freeze timer decremented to 2.0s")
+	assert_true(enemy.speed == 0.0, "Speed remains 0 while frozen")
+
+	# Re-hit while frozen -> refreshes duration
+	enemy.apply_frigid(1)
+	assert_true(enemy.freeze_timer == 3.0, "Re-hit refreshes freeze timer to 3.0s")
+
+	# Advance 3.1s -> freeze expires, slow applies
+	enemy._physics_process(3.1)
+	assert_true(not enemy.is_frozen, "Freeze expired after 3s")
+	assert_true(enemy.is_slowed, "Enemy is now slowed")
+	assert_true(is_equal_approx(enemy.speed, orig_spd * 0.97), "Speed permanently reduced by 3% to 97%")
+
+	# Hit with Level 10 -> freeze 3s, slow upgraded to 30%
+	enemy.apply_frigid(10)
+	assert_true(enemy.is_frozen, "Enemy re-frozen by second application")
+	enemy._physics_process(3.1)
+	assert_true(is_equal_approx(enemy.speed, orig_spd * 0.70), "Speed permanently reduced by 30% to 70%")
+
+	# Hit with Level 23 -> speed clamped to minimum 33%
+	enemy.apply_frigid(23)
+	enemy._physics_process(3.1)
+	assert_true(is_equal_approx(enemy.speed, orig_spd * 0.33), "Speed reduced to 33% (never below 33%)")
+
+	# Multiple hits do not stack exponentially
+	for i in range(5):
+		enemy.apply_frigid(23)
+		enemy._physics_process(3.1)
+	assert_true(is_equal_approx(enemy.speed, orig_spd * 0.33), "Multiple hits do not stack below 33% of original speed")
+
+	# Test with Boss
+	var boss: EnemyController = preload("res://scenes/battle/Enemy.tscn").instantiate()
+	add_child(boss)
+	boss.setup(10, true)
+	var boss_orig_spd: float = boss.speed
+	boss.apply_frigid(5)
+	assert_true(boss.is_frozen and boss.speed == 0.0, "Boss freezes when hit by Frigid")
+	boss._physics_process(3.1)
+	assert_true(is_equal_approx(boss.speed, boss_orig_spd * 0.85), "Boss slowed by 15% after freeze expires")
+
+	enemy.queue_free()
+	boss.queue_free()
+	print("   ✓ Frigid freeze duration, refresh, and non-stacking slow passed.")
+
+func test_fractal_special_effect() -> void:
+	print("29. Testing Fractal Current-HP Percentage Damage...")
+	# Verify math formulas
+	assert_true(is_equal_approx(BalanceConfig.calculate_fractal_percentage(1), 0.001), "Lvl 1 Fractal gives 0.1% HP damage")
+	assert_true(is_equal_approx(BalanceConfig.calculate_fractal_percentage(5), 0.005), "Lvl 5 Fractal gives 0.5% HP damage")
+	assert_true(is_equal_approx(BalanceConfig.calculate_fractal_percentage(10), 0.01), "Lvl 10 Fractal gives 1.0% HP damage")
+	assert_true(is_equal_approx(BalanceConfig.calculate_fractal_percentage(20), 0.02), "Lvl 20 Fractal gives 2.0% HP damage (cap)")
+	assert_true(is_equal_approx(BalanceConfig.calculate_fractal_percentage(25), 0.02), "Above cap stays at 2.0%")
+
+	var enemy: EnemyController = preload("res://scenes/battle/Enemy.tscn").instantiate()
+	add_child(enemy)
+	enemy.max_health = BigNumber.create(1.0, 6) # 1,000,000
+	enemy.health = BigNumber.create(1.0, 6)     # 1,000,000
+
+	# Shot 1: Base damage = 5,000, Fractal Lvl 10 (1.0% of current HP)
+	# Current HP = 1,000,000. Fractal bonus = 1,000,000 * 0.01 = 10,000
+	# Total hit damage = 5,000 + 10,000 = 15,000.
+	# Remaining HP = 1,000,000 - 15,000 = 985,000.
+	var proj1: ProjectileController = preload("res://scenes/battle/Projectile.tscn").instantiate()
+	add_child(proj1)
+	proj1.setup(BigNumber.create(5.0, 3), false, Vector2.UP, 1400.0, 0, false, 0.0, 0, 0.01, 0.0)
+	proj1._on_area_entered(enemy)
+
+	assert_true(is_equal_approx(enemy.health.mantissa, 9.85) and enemy.health.exponent == 5, "HP after 1st Fractal hit is 985,000")
+
+	# Shot 2: Base damage = 5,000, Fractal Lvl 10 (1.0% of current HP)
+	# Current HP = 985,000. Fractal bonus = 985,000 * 0.01 = 9,850.
+	# Total hit damage = 5,000 + 9,850 = 14,850.
+	# Remaining HP = 985,000 - 14,850 = 970,150.
+	var proj2: ProjectileController = preload("res://scenes/battle/Projectile.tscn").instantiate()
+	add_child(proj2)
+	proj2.setup(BigNumber.create(5.0, 3), false, Vector2.UP, 1400.0, 0, false, 0.0, 0, 0.01, 0.0)
+	proj2._on_area_entered(enemy)
+
+	assert_true(is_equal_approx(enemy.health.mantissa, 9.7015) and enemy.health.exponent == 5, "HP after 2nd Fractal hit recalculated from current HP (970,150)")
+
+	# Shot 3 on massive BigNumber HP (1.0e25) with Lvl 20 Fractal (2% HP)
+	enemy.max_health = BigNumber.create(1.0, 25)
+	enemy.health = BigNumber.create(1.0, 25)
+	var proj3: ProjectileController = preload("res://scenes/battle/Projectile.tscn").instantiate()
+	add_child(proj3)
+	proj3.setup(BigNumber.from_float(100.0), false, Vector2.UP, 1400.0, 0, false, 0.0, 0, 0.02, 0.0)
+	proj3._on_area_entered(enemy)
+
+	# 1.0e25 * 0.02 = 2.0e23 damage. 1.0e25 - 0.02e25 = 0.98e25 = 9.8e24!
+	assert_true(is_equal_approx(enemy.health.mantissa, 9.8) and enemy.health.exponent == 24, "Massive BigNumber HP correctly takes 2% current HP damage")
+
+	enemy.queue_free()
+	print("   ✓ Fractal current HP percentage damage and BigNumber scaling passed.")
+
+func test_fracture_special_effect() -> void:
+	print("30. Testing Fracture Instant Execution...")
+	StageManager.start_stage(1)
+	# Verify math formulas
+	assert_true(is_equal_approx(BalanceConfig.calculate_fracture_threshold(1), 0.02), "Lvl 1 Fracture executes <= 2% HP")
+	assert_true(is_equal_approx(BalanceConfig.calculate_fracture_threshold(5), 0.10), "Lvl 5 Fracture executes <= 10% HP")
+	assert_true(is_equal_approx(BalanceConfig.calculate_fracture_threshold(10), 0.20), "Lvl 10 Fracture executes <= 20% HP (cap)")
+	assert_true(is_equal_approx(BalanceConfig.calculate_fracture_threshold(15), 0.20), "Above cap stays at 20%")
+
+	var enemy: EnemyController = preload("res://scenes/battle/Enemy.tscn").instantiate()
+	add_child(enemy)
+	enemy.setup(1, false)
+	enemy.max_health = BigNumber.from_float(10000.0)
+	# Case 1: Enemy at 1,500 HP (15% > 10% threshold of Lvl 5 Fracture)
+	enemy.health = BigNumber.from_float(1500.0)
+
+	var proj1: ProjectileController = preload("res://scenes/battle/Projectile.tscn").instantiate()
+	add_child(proj1)
+	proj1.setup(BigNumber.from_float(100.0), false, Vector2.UP, 1400.0, 0, false, 0.0, 0, 0.0, 0.10)
+	proj1._on_area_entered(enemy)
+
+	assert_true(not enemy.is_dead, "Enemy above 10% threshold must NOT be executed")
+	assert_true(enemy.health.is_equal(BigNumber.from_float(1400.0)), "Normal damage applied when not executed")
+
+	# Case 2: Enemy at 950 HP (9.5% <= 10% threshold)
+	enemy.health = BigNumber.from_float(950.0)
+	var stage_kills_before := StageManager.enemies_defeated_in_stage
+	var proj2: ProjectileController = preload("res://scenes/battle/Projectile.tscn").instantiate()
+	add_child(proj2)
+	proj2.setup(BigNumber.from_float(10.0), false, Vector2.UP, 1400.0, 0, false, 0.0, 0, 0.0, 0.10)
+	proj2._on_area_entered(enemy)
+
+	assert_true(enemy.is_dead, "Enemy at or below 10% HP IS instantly executed")
+	assert_true(StageManager.enemies_defeated_in_stage == stage_kills_before + 1, "Executed enemy increments stage defeat count")
+
+	# Case 3: Boss Execution
+	var boss: EnemyController = preload("res://scenes/battle/Enemy.tscn").instantiate()
+	add_child(boss)
+	boss.setup(10, true)
+	boss.max_health = BigNumber.from_float(50000.0)
+	# 8,000 / 50,000 = 16% <= 20% (Lvl 10 Fracture threshold)
+	boss.health = BigNumber.from_float(8000.0)
+
+	var proj_boss: ProjectileController = preload("res://scenes/battle/Projectile.tscn").instantiate()
+	add_child(proj_boss)
+	proj_boss.setup(BigNumber.from_float(10.0), false, Vector2.UP, 1400.0, 0, false, 0.0, 0, 0.0, 0.20)
+	proj_boss._on_area_entered(boss)
+
+	assert_true(boss.is_dead, "Boss at 16% HP is executed by 20% Fracture threshold")
+
+	print("   ✓ Fracture threshold checks and instant execution passed.")
+
+func test_bullet_effects_interaction_pipeline() -> void:
+	print("31. Testing 3-Effect Combined Hit Interaction Order...")
+	var enemy: EnemyController = preload("res://scenes/battle/Enemy.tscn").instantiate()
+	add_child(enemy)
+	enemy.setup(1, false)
+	enemy.max_health = BigNumber.from_float(10000.0)
+	enemy.health = BigNumber.from_float(5000.0) # 50% HP
+	var orig_spd: float = enemy.speed
+
+	# Fire projectile with all 3 effects:
+	# - Fracture: 10% threshold (does NOT execute at 50% HP)
+	# - Fractal: 1.0% HP (deals 1% of 5,000 = 50 bonus damage)
+	# - Base damage: 450 (Total damage = 450 + 50 = 500)
+	# - Frigid: Lvl 5 (15% slow, 3s freeze)
+	var proj: ProjectileController = preload("res://scenes/battle/Projectile.tscn").instantiate()
+	add_child(proj)
+	proj.setup(BigNumber.from_float(450.0), false, Vector2.UP, 1400.0, 0, false, 0.0, 5, 0.01, 0.10)
+	proj._on_area_entered(enemy)
+
+	assert_true(not enemy.is_dead, "Enemy survived hit")
+	assert_true(enemy.health.is_equal(BigNumber.from_float(4500.0)), "Remaining HP: 5000 - (450 + 50) = 4500")
+	assert_true(enemy.is_frozen, "Surviving enemy was frozen by Frigid")
+	assert_true(enemy.speed == 0.0, "Frozen speed is 0")
+
+	# Let freeze expire
+	enemy._physics_process(3.1)
+	assert_true(is_equal_approx(enemy.speed, orig_spd * 0.85), "Slow applied after freeze expires")
+
+	# Now reduce enemy to 900 HP (9% <= 10% threshold)
+	enemy.health = BigNumber.from_float(900.0)
+	var proj_exec: ProjectileController = preload("res://scenes/battle/Projectile.tscn").instantiate()
+	add_child(proj_exec)
+	proj_exec.setup(BigNumber.from_float(100.0), false, Vector2.UP, 1400.0, 0, false, 0.0, 5, 0.01, 0.10)
+	proj_exec._on_area_entered(enemy)
+
+	assert_true(enemy.is_dead, "Fracture executed enemy immediately on hit")
+	print("   ✓ Combined 3-effect interaction order passed.")
+
+func test_bullet_effects_persistence_and_caps() -> void:
+	print("32. Testing Bullet Effects Persistence, Rebirth Survival & Caps...")
+	RebirthManager.rebirth_count = 5
+	CurrencyManager.add_rebirth_points(BigNumber.create(1.0, 10)) # Lots of RP
+
+	# Upgrade caps
+	for i in range(30):
+		RebirthManager.buy_permanent_upgrade("frigid")
+	assert_true(RebirthManager.get_perm_level("frigid") == BalanceConfig.FRIGID_MAX_LEVEL, "Frigid capped at max level 23")
+
+	for i in range(30):
+		RebirthManager.buy_permanent_upgrade("fractal")
+	assert_true(RebirthManager.get_perm_level("fractal") == BalanceConfig.FRACTAL_MAX_LEVEL, "Fractal capped at max level 20")
+
+	for i in range(20):
+		RebirthManager.buy_permanent_upgrade("fracture")
+	assert_true(RebirthManager.get_perm_level("fracture") == BalanceConfig.FRACTURE_MAX_LEVEL, "Fracture capped at max level 10")
+
+	# Cannot buy beyond cap
+	assert_true(not RebirthManager.buy_permanent_upgrade("frigid"), "Buying capped Frigid returns false")
+	assert_true(not RebirthManager.buy_permanent_upgrade("fractal"), "Buying capped Fractal returns false")
+	assert_true(not RebirthManager.buy_permanent_upgrade("fracture"), "Buying capped Fracture returns false")
+
+	# Test Save & Load persistence
+	var save_ok := SaveManager.save_game()
+	assert_true(save_ok, "Save game succeeded")
+
+	RebirthManager.permanent_upgrades["frigid"] = 0
+	RebirthManager.permanent_upgrades["fractal"] = 0
+	RebirthManager.permanent_upgrades["fracture"] = 0
+
+	var load_ok := SaveManager.load_game()
+	assert_true(load_ok, "Load game succeeded")
+	assert_true(RebirthManager.get_perm_level("frigid") == 23, "Frigid restored to 23")
+	assert_true(RebirthManager.get_perm_level("fractal") == 20, "Fractal restored to 20")
+	assert_true(RebirthManager.get_perm_level("fracture") == 10, "Fracture restored to 10")
+
+	# Perform Rebirth -> bullet effect levels must survive!
+	CurrencyManager.add_gold(RebirthManager.get_rebirth_gold_requirement())
+	var reb_ok := RebirthManager.perform_rebirth()
+	assert_true(reb_ok, "Rebirth performed")
+	assert_true(RebirthManager.rebirth_count >= 6, "Rebirth count increased")
+	assert_true(RebirthManager.get_perm_level("frigid") == 23, "Frigid survived rebirth")
+	assert_true(RebirthManager.get_perm_level("fractal") == 20, "Fractal survived rebirth")
+	assert_true(RebirthManager.get_perm_level("fracture") == 10, "Fracture survived rebirth")
+
+	print("   ✓ Bullet effects caps, save/load, and rebirth survival passed.")

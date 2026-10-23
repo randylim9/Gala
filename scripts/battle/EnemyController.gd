@@ -22,6 +22,13 @@ var flash_timer: float = 0.0
 var attack_timer: float = 1.5
 var is_dead: bool = false
 
+# --- Frigid Special Effect Status ---
+var original_speed: float = 175.0
+var freeze_timer: float = 0.0
+var is_frozen: bool = false
+var is_slowed: bool = false
+var frigid_slow_percentage: float = 0.0
+
 # --- Accumulated damage display ---
 # Instead of one floating number per hit, damage is summed over a short window
 # and shown as a single number, greatly reducing node churn at high fire-rates.
@@ -67,17 +74,48 @@ func setup(stage: int, p_is_boss: bool = false) -> void:
 		diamond_amount = BalanceConfig.BOSS_DIAMOND_AMOUNT
 		scale = Vector2(1.0, 1.0)
 
+	original_speed = speed
+
 	update_health_display()
+	queue_redraw()
+
+func apply_frigid(level: int) -> void:
+	if is_dead or level <= 0:
+		return
+
+	# Freeze lasts exactly 3.0 seconds independent of frame rate
+	# Re-hitting refreshes freeze duration
+	freeze_timer = BalanceConfig.FRIGID_FREEZE_DURATION
+	is_frozen = true
+	speed = 0.0
+
+	# Calculate permanent slow percentage: min(level * 3%, 67%)
+	var slow_pct: float = BalanceConfig.calculate_frigid_slow(level)
+	frigid_slow_percentage = maxf(frigid_slow_percentage, slow_pct)
+	is_slowed = true
+
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 
+	# Frigid Freeze and Slow processing
+	if is_frozen:
+		freeze_timer -= delta
+		speed = 0.0
+		if freeze_timer <= 0.0:
+			is_frozen = false
+			freeze_timer = 0.0
+			speed = original_speed * (1.0 - frigid_slow_percentage)
+			queue_redraw()
+	elif is_slowed:
+		speed = original_speed * (1.0 - frigid_slow_percentage)
+
 	global_position.y += speed * delta
 
-	# Boss attack cycle
-	if is_boss and global_position.y > 40.0:
+	# Boss attack cycle (paused while frozen)
+	if is_boss and not is_frozen and global_position.y > 40.0:
 		attack_timer -= delta
 		if attack_timer <= 0.0:
 			fire_boss_attack()
@@ -229,8 +267,21 @@ func spawn_damage_number(text: String, color: Color, scale_fact: float) -> void:
 
 func _draw() -> void:
 	var is_flashing := flash_timer > 0.0
-	var body_color := Color.WHITE if is_flashing else (Color(0.85, 0.15, 0.3) if is_boss else Color(0.9, 0.25, 0.45))
-	var inner_color := Color.WHITE if is_flashing else (Color(0.4, 0.05, 0.15) if is_boss else Color(0.5, 0.1, 0.25))
+	var body_color: Color
+	var inner_color: Color
+
+	if is_flashing:
+		body_color = Color.WHITE
+		inner_color = Color.WHITE
+	elif is_frozen:
+		body_color = Color(0.45, 0.88, 1.0) # icy cyan frost
+		inner_color = Color(0.12, 0.25, 0.5) # deep frost blue
+	elif is_slowed:
+		body_color = Color(0.55, 0.65, 0.95) if is_boss else Color(0.6, 0.72, 1.0) # frosted tint
+		inner_color = Color(0.25, 0.1, 0.3) if is_boss else Color(0.22, 0.2, 0.42)
+	else:
+		body_color = Color(0.85, 0.15, 0.3) if is_boss else Color(0.9, 0.25, 0.45)
+		inner_color = Color(0.4, 0.05, 0.15) if is_boss else Color(0.5, 0.1, 0.25)
 
 	if is_boss:
 		# Draw intimidating boss hexagon / dreadnought
@@ -245,7 +296,7 @@ func _draw() -> void:
 		draw_colored_polygon(points, inner_color)
 		draw_polyline(points, body_color, 4.0)
 		# Core glow
-		draw_circle(Vector2(0, 0), 12.0, Color(1.0, 0.8, 0.2) if not is_flashing else Color.WHITE)
+		draw_circle(Vector2(0, 0), 12.0, Color(1.0, 0.8, 0.2) if (not is_flashing and not is_frozen) else (Color(0.7, 0.95, 1.0) if is_frozen else Color.WHITE))
 	else:
 		# Triangle / stealth fighter
 		var points: PackedVector2Array = [
@@ -256,3 +307,10 @@ func _draw() -> void:
 		]
 		draw_colored_polygon(points, inner_color)
 		draw_polyline(points, body_color, 3.0)
+
+	# Frost overlay / Ice ring while frozen
+	if is_frozen:
+		var radius := 54.0 if is_boss else 30.0
+		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, Color(0.6, 0.95, 1.0, 0.9), 2.5)
+		draw_line(Vector2(0, -radius - 4), Vector2(0, radius + 4), Color(0.8, 1.0, 1.0, 0.7), 1.5)
+		draw_line(Vector2(-radius - 4, 0), Vector2(radius + 4, 0), Color(0.8, 1.0, 1.0, 0.7), 1.5)

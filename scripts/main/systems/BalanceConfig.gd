@@ -72,6 +72,50 @@ const REBIRTH_POINT_BASE: float = 1.0
 const OFFLINE_DURATION_CAP_SECONDS: float = 86400.0 # 24 hours
 const OFFLINE_EFFICIENCY: float = 0.85 # 85% of active farming rate
 
+# --- Bullet Special Effects Balance ---
+# Unlocks at 5 completed rebirths. Permanent across all subsequent rebirths.
+const BULLET_EFFECTS_MIN_REBIRTHS: int = 5
+
+# 1. Frigid: Freeze for 3s, then permanent slow up to 67% (cap at lvl 23)
+const FRIGID_BASE_COST: float = 10.0
+const FRIGID_COST_MULT: float = 1.75
+const FRIGID_MAX_LEVEL: int = 23
+const FRIGID_FREEZE_DURATION: float = 3.0
+const FRIGID_SLOW_PER_LEVEL: float = 0.03
+const FRIGID_MAX_SLOW: float = 0.67
+
+# 2. Fractal: Bonus damage = % of Enemy Current HP up to 2.0% (cap at lvl 20)
+const FRACTAL_BASE_COST: float = 15.0
+const FRACTAL_COST_MULT: float = 1.85
+const FRACTAL_MAX_LEVEL: int = 20
+const FRACTAL_PERCENT_PER_LEVEL: float = 0.001 # 0.1%
+const FRACTAL_MAX_PERCENT: float = 0.02       # 2.0%
+
+# 3. Fracture: Instant execution if Current HP <= % of Max HP up to 20% (cap at lvl 10)
+const FRACTURE_BASE_COST: float = 20.0
+const FRACTURE_COST_MULT: float = 2.1
+const FRACTURE_MAX_LEVEL: int = 10
+const FRACTURE_THRESHOLD_PER_LEVEL: float = 0.02 # 2%
+const FRACTURE_MAX_THRESHOLD: float = 0.20       # 20%
+
+## Helper formula for Frigid slow percentage
+static func calculate_frigid_slow(level: int) -> float:
+	if level <= 0:
+		return 0.0
+	return minf(float(level) * FRIGID_SLOW_PER_LEVEL, FRIGID_MAX_SLOW)
+
+## Helper formula for Fractal bonus damage percentage of current HP
+static func calculate_fractal_percentage(level: int) -> float:
+	if level <= 0:
+		return 0.0
+	return minf(float(level) * FRACTAL_PERCENT_PER_LEVEL, FRACTAL_MAX_PERCENT)
+
+## Helper formula for Fracture execution threshold percentage of max HP
+static func calculate_fracture_threshold(level: int) -> float:
+	if level <= 0:
+		return 0.0
+	return minf(float(level) * FRACTURE_THRESHOLD_PER_LEVEL, FRACTURE_MAX_THRESHOLD)
+
 # Helper calculation methods using BigNumber
 static func get_enemy_health(stage: int, is_boss: bool = false) -> BigNumber:
 	var base_health := BigNumber.from_float(BASE_ENEMY_HEALTH * ENEMY_HEALTH_STAGE_SCALE)

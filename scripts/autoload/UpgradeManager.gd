@@ -360,6 +360,38 @@ func get_homing_strength() -> float:
 	# Steering rate in radians per second: 1.8 rad/s at lvl 1, up to 4.6 rad/s at lvl 5
 	return 1.8 + float(lvl - 1) * 0.7
 
+# --- Bullet Special Effects Delegation ---
+
+func get_frigid_level() -> int:
+	if is_instance_valid(RebirthManager):
+		return RebirthManager.get_frigid_level()
+	return 0
+
+func get_frigid_slow_percentage() -> float:
+	if is_instance_valid(RebirthManager):
+		return RebirthManager.get_frigid_slow_percentage()
+	return 0.0
+
+func get_fractal_level() -> int:
+	if is_instance_valid(RebirthManager):
+		return RebirthManager.get_fractal_level()
+	return 0
+
+func get_fractal_percentage() -> float:
+	if is_instance_valid(RebirthManager):
+		return RebirthManager.get_fractal_percentage()
+	return 0.0
+
+func get_fracture_level() -> int:
+	if is_instance_valid(RebirthManager):
+		return RebirthManager.get_fracture_level()
+	return 0
+
+func get_fracture_threshold() -> float:
+	if is_instance_valid(RebirthManager):
+		return RebirthManager.get_fracture_threshold()
+	return 0.0
+
 func reset_for_rebirth() -> void:
 	for key in upgrade_levels.keys():
 		upgrade_levels[key] = 0

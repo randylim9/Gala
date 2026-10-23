@@ -24,7 +24,10 @@ var permanent_upgrades: Dictionary = {
 	"perm_speed": 0,
 	"perm_crit": 0,
 	"perm_boss_damage": 0,
-	"perm_offline": 0
+	"perm_offline": 0,
+	"frigid": 0,
+	"fractal": 0,
+	"fracture": 0
 }
 
 var permanent_configs: Dictionary = {
@@ -75,6 +78,36 @@ var permanent_configs: Dictionary = {
 		"base_cost": 1.0,
 		"cost_mult": 1.85,
 		"max_level": -1
+	}
+}
+
+var bullet_effect_configs: Dictionary = {
+	"frigid": {
+		"name": "Frigid",
+		"icon": "❄️",
+		"desc": "Freeze enemies for 3 seconds and permanently reduce their movement speed. Each level increases the slow effect, up to 67%.",
+		"base_cost": BalanceConfig.FRIGID_BASE_COST,
+		"cost_mult": BalanceConfig.FRIGID_COST_MULT,
+		"max_level": BalanceConfig.FRIGID_MAX_LEVEL,
+		"is_bullet_effect": true
+	},
+	"fractal": {
+		"name": "Fractal",
+		"icon": "💠",
+		"desc": "Each bullet hit deals additional damage based on the enemy's current HP. Damage scales with level, up to 2% of current HP per hit.",
+		"base_cost": BalanceConfig.FRACTAL_BASE_COST,
+		"cost_mult": BalanceConfig.FRACTAL_COST_MULT,
+		"max_level": BalanceConfig.FRACTAL_MAX_LEVEL,
+		"is_bullet_effect": true
+	},
+	"fracture": {
+		"name": "Fracture",
+		"icon": "💥",
+		"desc": "Execute enemies when their remaining HP falls within the execution threshold. The threshold increases with level, up to 20% of maximum HP.",
+		"base_cost": BalanceConfig.FRACTURE_BASE_COST,
+		"cost_mult": BalanceConfig.FRACTURE_COST_MULT,
+		"max_level": BalanceConfig.FRACTURE_MAX_LEVEL,
+		"is_bullet_effect": true
 	}
 }
 
@@ -131,11 +164,18 @@ func perform_rebirth() -> bool:
 
 # --- Permanent Upgrades ---
 
+func get_perm_config(id: String) -> Dictionary:
+	if permanent_configs.has(id):
+		return permanent_configs[id]
+	if bullet_effect_configs.has(id):
+		return bullet_effect_configs[id]
+	return {}
+
 func get_perm_level(id: String) -> int:
 	return permanent_upgrades.get(id, 0)
 
 func get_perm_cost(id: String) -> BigNumber:
-	var cfg: Dictionary = permanent_configs.get(id, {})
+	var cfg := get_perm_config(id)
 	if cfg.is_empty():
 		return BigNumber.zero()
 	var lvl: int = get_perm_level(id)
@@ -144,9 +184,14 @@ func get_perm_cost(id: String) -> BigNumber:
 	return base.mul(mult)
 
 func buy_permanent_upgrade(id: String) -> bool:
-	var cfg: Dictionary = permanent_configs.get(id, {})
+	var cfg := get_perm_config(id)
 	if cfg.is_empty():
 		return false
+
+	# Enforce 5 completed rebirths requirement for Bullet Special Effects
+	if cfg.get("is_bullet_effect", false):
+		if not is_bullet_effects_unlocked():
+			return false
 
 	var cur_lvl: int = get_perm_level(id)
 	var max_lvl: int = cfg.get("max_level", -1)
@@ -162,6 +207,35 @@ func buy_permanent_upgrade(id: String) -> bool:
 	UpgradeManager.stats_updated.emit()
 	AudioManager.play_sfx("upgrade")
 	return true
+
+# --- Bullet Special Effects Logic & Formulas ---
+
+func is_bullet_effects_unlocked() -> bool:
+	return rebirth_count >= BalanceConfig.BULLET_EFFECTS_MIN_REBIRTHS
+
+func get_frigid_level() -> int:
+	return get_perm_level("frigid")
+
+func get_frigid_slow_percentage() -> float:
+	if not is_bullet_effects_unlocked():
+		return 0.0
+	return BalanceConfig.calculate_frigid_slow(get_frigid_level())
+
+func get_fractal_level() -> int:
+	return get_perm_level("fractal")
+
+func get_fractal_percentage() -> float:
+	if not is_bullet_effects_unlocked():
+		return 0.0
+	return BalanceConfig.calculate_fractal_percentage(get_fractal_level())
+
+func get_fracture_level() -> int:
+	return get_perm_level("fracture")
+
+func get_fracture_threshold() -> float:
+	if not is_bullet_effects_unlocked():
+		return 0.0
+	return BalanceConfig.calculate_fracture_threshold(get_fracture_level())
 
 # --- Permanent Multipliers ---
 

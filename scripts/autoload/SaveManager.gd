@@ -140,11 +140,22 @@ func load_game() -> bool:
 	# Restore rebirth data
 	var reb_dict: Dictionary = data.get("rebirth", {})
 	if reb_dict.has("rebirth_count"):
-		RebirthManager.rebirth_count = int(reb_dict["rebirth_count"])
+		RebirthManager.rebirth_count = maxi(0, int(reb_dict["rebirth_count"]))
 	if reb_dict.has("permanent_upgrades"):
 		var perm_saved: Dictionary = reb_dict["permanent_upgrades"]
-		for k in perm_saved.keys():
-			RebirthManager.permanent_upgrades[k] = int(perm_saved[k])
+		for k in RebirthManager.permanent_upgrades.keys():
+			if perm_saved.has(k):
+				var lvl: int = int(perm_saved[k])
+				var cfg := RebirthManager.get_perm_config(k)
+				var max_lvl: int = cfg.get("max_level", -1)
+				if max_lvl > 0:
+					lvl = clampi(lvl, 0, max_lvl)
+				else:
+					lvl = maxi(0, lvl)
+				RebirthManager.permanent_upgrades[k] = lvl
+			else:
+				# Loading an older save without these fields initializes the new levels to zero
+				RebirthManager.permanent_upgrades[k] = 0
 
 	# Restore standard upgrades
 	var upg_dict: Dictionary = data.get("upgrades", {})

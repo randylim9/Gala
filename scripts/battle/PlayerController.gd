@@ -147,6 +147,11 @@ func fire_projectiles() -> void:
 	var start_angle: float = -deg_to_rad(90.0) - (float(count - 1) * spread_angle_step * 0.5)
 	var homing: float = UpgradeManager.get_homing_strength()
 
+	# Rebirth Bullet Special Effects
+	var frigid_lvl: int = UpgradeManager.get_frigid_level()
+	var fractal_pct: float = UpgradeManager.get_fractal_percentage()
+	var fracture_th: float = UpgradeManager.get_fracture_threshold()
+
 	for i in range(count):
 		var angle: float = start_angle + (float(i) * spread_angle_step)
 		var dir := Vector2(cos(angle), sin(angle))
@@ -154,7 +159,7 @@ func fire_projectiles() -> void:
 		var proj: ProjectileController = projectile_scene.instantiate()
 		get_parent().add_child(proj)
 		proj.global_position = spawn_pos + Vector2(float(i - (count - 1) / 2.0) * 5.0, 0)
-		proj.setup(damage, is_crit, dir, 1400.0, UpgradeManager.get_pierce_count(), UpgradeManager.get_explosive_level() > 0, homing)
+		proj.setup(damage, is_crit, dir, 1400.0, UpgradeManager.get_pierce_count(), UpgradeManager.get_explosive_level() > 0, homing, frigid_lvl, fractal_pct, fracture_th)
 
 	AudioManager.play_sfx("shoot")
 

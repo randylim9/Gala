@@ -115,9 +115,11 @@ func populate_perm_upgrade_cards() -> void:
 func create_bullet_effects_lock_card() -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.name = "BulletEffectsLockCard"
-	panel.custom_minimum_size = Vector2(0, 110)
+	panel.custom_minimum_size = Vector2(0, 130)
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 
 	var margin := MarginContainer.new()
+	margin.mouse_filter = Control.MOUSE_FILTER_PASS
 	margin.add_theme_constant_override("margin_left", 16)
 	margin.add_theme_constant_override("margin_top", 14)
 	margin.add_theme_constant_override("margin_right", 16)
@@ -125,17 +127,19 @@ func create_bullet_effects_lock_card() -> PanelContainer:
 	panel.add_child(margin)
 
 	var hbox := HBoxContainer.new()
+	hbox.mouse_filter = Control.MOUSE_FILTER_PASS
 	hbox.add_theme_constant_override("separation", 16)
 	margin.add_child(hbox)
 
 	var lock_icon := Label.new()
 	lock_icon.text = "🔒"
-	lock_icon.add_theme_font_size_override("font_size", 38)
+	lock_icon.add_theme_font_size_override("font_size", 42)
 	lock_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lock_icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hbox.add_child(lock_icon)
 
 	var vbox := VBoxContainer.new()
+	vbox.mouse_filter = Control.MOUSE_FILTER_PASS
 	vbox.size_flags_horizontal = SIZE_EXPAND_FILL
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	vbox.add_theme_constant_override("separation", 4)
@@ -143,21 +147,21 @@ func create_bullet_effects_lock_card() -> PanelContainer:
 
 	var title_lbl := Label.new()
 	title_lbl.text = "BULLET SPECIAL EFFECTS LOCKED"
-	title_lbl.add_theme_font_size_override("font_size", 21)
+	title_lbl.add_theme_font_size_override("font_size", 24)
 	title_lbl.add_theme_color_override("font_color", Color(0.9, 0.75, 0.5))
 	vbox.add_child(title_lbl)
 
 	var req_lbl := Label.new()
 	req_lbl.name = "ReqLabel"
 	req_lbl.text = "Unlocks at 5 Rebirths"
-	req_lbl.add_theme_font_size_override("font_size", 17)
+	req_lbl.add_theme_font_size_override("font_size", 19)
 	req_lbl.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35))
 	vbox.add_child(req_lbl)
 
 	var sub_lbl := Label.new()
 	sub_lbl.name = "ProgressLabel"
 	sub_lbl.text = "Current Rebirths: %d / %d completed" % [RebirthManager.rebirth_count, BalanceConfig.BULLET_EFFECTS_MIN_REBIRTHS]
-	sub_lbl.add_theme_font_size_override("font_size", 14)
+	sub_lbl.add_theme_font_size_override("font_size", 16)
 	sub_lbl.modulate = Color(0.7, 0.75, 0.85)
 	vbox.add_child(sub_lbl)
 
@@ -172,11 +176,13 @@ func create_perm_card(id: String, is_special: bool = false) -> PanelContainer:
 	var can_afford := CurrencyManager.can_afford_rebirth_points(cost)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(0, 110 if is_special else 96)
+	panel.custom_minimum_size = Vector2(0, 130 if is_special else 116)
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	panel.set_meta("perm_id", id)
 	panel.set_meta("is_special", is_special)
 
 	var margin := MarginContainer.new()
+	margin.mouse_filter = Control.MOUSE_FILTER_PASS
 	margin.add_theme_constant_override("margin_left", 14)
 	margin.add_theme_constant_override("margin_top", 10)
 	margin.add_theme_constant_override("margin_right", 14)
@@ -184,15 +190,17 @@ func create_perm_card(id: String, is_special: bool = false) -> PanelContainer:
 	panel.add_child(margin)
 
 	var hbox := HBoxContainer.new()
+	hbox.mouse_filter = Control.MOUSE_FILTER_PASS
 	hbox.add_theme_constant_override("separation", 14)
 	margin.add_child(hbox)
 
 	# Icon
 	var icon_box := PanelContainer.new()
-	icon_box.custom_minimum_size = Vector2(64, 64)
+	icon_box.mouse_filter = Control.MOUSE_FILTER_PASS
+	icon_box.custom_minimum_size = Vector2(76, 76)
 	var icon_lbl := Label.new()
 	icon_lbl.text = cfg.get("icon", "✨")
-	icon_lbl.add_theme_font_size_override("font_size", 30)
+	icon_lbl.add_theme_font_size_override("font_size", 36)
 	icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	icon_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	icon_box.add_child(icon_lbl)
@@ -200,22 +208,23 @@ func create_perm_card(id: String, is_special: bool = false) -> PanelContainer:
 
 	# Info
 	var vbox := VBoxContainer.new()
+	vbox.mouse_filter = Control.MOUSE_FILTER_PASS
 	vbox.size_flags_horizontal = SIZE_EXPAND_FILL
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 3)
+	vbox.add_theme_constant_override("separation", 4)
 	hbox.add_child(vbox)
 
 	var title_lbl := Label.new()
 	title_lbl.name = "TitleLabel"
 	var lvl_str := "MAX LEVEL" if is_maxed else (str(cur_lvl) + ("/" + str(max_lvl) if max_lvl > 0 else ""))
 	title_lbl.text = "%s  (LV. %s)" % [cfg.get("name", "Upgrade"), lvl_str]
-	title_lbl.add_theme_font_size_override("font_size", 22)
+	title_lbl.add_theme_font_size_override("font_size", 24)
 	vbox.add_child(title_lbl)
 
 	var desc_lbl := Label.new()
 	desc_lbl.name = "DescLabel"
 	desc_lbl.text = cfg.get("desc", "")
-	desc_lbl.add_theme_font_size_override("font_size", 14 if is_special else 15)
+	desc_lbl.add_theme_font_size_override("font_size", 16 if is_special else 17)
 	desc_lbl.modulate = Color(0.7, 0.75, 0.85)
 	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(desc_lbl)
@@ -225,15 +234,15 @@ func create_perm_card(id: String, is_special: bool = false) -> PanelContainer:
 		var stats_lbl := Label.new()
 		stats_lbl.name = "StatsLabel"
 		stats_lbl.text = get_special_effect_readout(id, cur_lvl, max_lvl)
-		stats_lbl.add_theme_font_size_override("font_size", 13)
+		stats_lbl.add_theme_font_size_override("font_size", 15)
 		stats_lbl.modulate = Color(0.4, 0.9, 1.0)
 		vbox.add_child(stats_lbl)
 
 	# Buy Button
 	var buy_btn := Button.new()
 	buy_btn.name = "BuyButton"
-	buy_btn.custom_minimum_size = Vector2(200, 68)
-	buy_btn.add_theme_font_size_override("font_size", 18)
+	buy_btn.custom_minimum_size = Vector2(230, 80)
+	buy_btn.add_theme_font_size_override("font_size", 20)
 
 	if is_maxed:
 		buy_btn.text = "MAX LEVEL" if is_special else "MAXED"

@@ -51,16 +51,18 @@ corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
 [node name="UpgradeCard" type="PanelContainer"]
-custom_minimum_size = Vector2(1000, 110)
+custom_minimum_size = Vector2(1000, 126)
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 110.0
+offset_bottom = 126.0
 grow_horizontal = 2
+mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 script = ExtResource("1_card")
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 2
+mouse_filter = 1
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 16
@@ -68,17 +70,20 @@ theme_override_constants/margin_bottom = 12
 
 [node name="HBox" type="HBoxContainer" parent="Margin"]
 layout_mode = 2
+mouse_filter = 1
 theme_override_constants/separation = 16
 
 [node name="IconBadge" type="PanelContainer" parent="Margin/HBox"]
-custom_minimum_size = Vector2(72, 72)
+custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
 
 [node name="IconLabel" type="Label" parent="Margin/HBox/IconBadge"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 34
+mouse_filter = 1
+theme_override_font_sizes/font_size = 38
 text = "⚔"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -86,23 +91,27 @@ vertical_alignment = 1
 [node name="InfoBox" type="VBoxContainer" parent="Margin/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 1
 theme_override_constants/separation = 4
 alignment = 1
 
 [node name="TitleHBox" type="HBoxContainer" parent="Margin/HBox/InfoBox"]
 layout_mode = 2
+mouse_filter = 1
 theme_override_constants/separation = 12
 
 [node name="NameLabel" type="Label" parent="Margin/HBox/InfoBox/TitleHBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+mouse_filter = 1
+theme_override_font_sizes/font_size = 26
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 text = "Bullet Damage"
 
 [node name="LevelLabel" type="Label" parent="Margin/HBox/InfoBox/TitleHBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+mouse_filter = 1
+theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
@@ -110,21 +119,23 @@ text = "LV. 0"
 
 [node name="DescLabel" type="Label" parent="Margin/HBox/InfoBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+mouse_filter = 1
+theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
 text = "+15% Damage per level"
 
 [node name="PreviewLabel" type="Label" parent="Margin/HBox/InfoBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+mouse_filter = 1
+theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.4, 0.9, 0.6, 1)
 text = "Upgrade: LV.0 ➔ LV.1"
 
 [node name="BuyButton" type="Button" parent="Margin/HBox"]
-custom_minimum_size = Vector2(230, 76)
+custom_minimum_size = Vector2(240, 84)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
 text = "+1 LVL

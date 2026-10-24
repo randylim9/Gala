@@ -103,7 +103,7 @@ func play_sfx(sound_name: String) -> void:
 # --- Procedural Sound Synthesis ---
 
 func _generate_all_sounds() -> void:
-	sound_cache["shoot"] = _synth_sweep(950.0, 280.0, 0.075, "saw", 0.35)
+	sound_cache["shoot"] = _synth_sweep(950.0, 280.0, 0.075, "saw", 0.08)
 	sound_cache["hit"] = _synth_noise(0.045, 0.3)
 	sound_cache["crit"] = _synth_dual_ping(1400.0, 1850.0, 0.11, 0.45)
 	sound_cache["explosion"] = _synth_explosion(0.26, 0.45)
@@ -113,7 +113,7 @@ func _generate_all_sounds() -> void:
 	sound_cache["breach"] = _synth_sweep(240.0, 75.0, 0.32, "square", 0.5)
 	sound_cache["boss"] = _synth_boss_alarm(0.55, 0.5)
 	sound_cache["click"] = _synth_sweep(1200.0, 600.0, 0.02, "sine", 0.25)
-	sound_cache["bgm_ambient"] = _synth_ambient_loop(3.5, 0.2)
+	sound_cache["bgm_ambient"] = _synth_ambient_loop(3.5, 0.0001)
 
 func _create_stream(bytes: PackedByteArray, loop: bool = false) -> AudioStreamWAV:
 	var stream := AudioStreamWAV.new()

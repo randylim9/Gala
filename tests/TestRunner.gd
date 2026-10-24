@@ -332,10 +332,12 @@ func test_mobile_export_and_project_settings() -> void:
 	var stretch_mode = ProjectSettings.get_setting("display/window/stretch/mode")
 	var stretch_aspect = ProjectSettings.get_setting("display/window/stretch/aspect")
 	assert_true(stretch_mode == "canvas_items", "Stretch mode set to canvas_items")
-	assert_true(stretch_aspect == "keep", "Stretch aspect set to keep for stable portrait scaling")
+	assert_true(stretch_aspect == "expand", "Stretch aspect set to expand for tall mobile screen compensation")
 
 	var touch_emulated = ProjectSettings.get_setting("input_devices/pointing/emulate_touch_from_mouse")
 	assert_true(touch_emulated, "Mouse-to-touch emulation enabled for mobile dev testing")
+	var mouse_emulated = ProjectSettings.get_setting("input_devices/pointing/emulate_mouse_from_touch")
+	assert_true(mouse_emulated, "Touch-to-mouse emulation enabled for mobile touch interactions")
 
 	assert_true(FileAccess.file_exists("res://export_presets.cfg"), "export_presets.cfg must exist")
 	var f := FileAccess.open("res://export_presets.cfg", FileAccess.READ)
@@ -704,12 +706,41 @@ func test_expandable_menu_and_focus_battle() -> void:
 	assert_true(main.is_expanded, "Menu sheet should be expanded")
 	main.set_expanded(true, false) # instant without tween for testing
 	assert_true(main.menu_sheet.offset_top == 360.0, "Menu sheet offset_top should be 360 when expanded")
+	assert_true(main.backdrop_dismiss.visible, "Backdrop dismiss must be visible when expanded")
 
-	# Test tapping handle to collapse
-	main.toggle_expanded()
-	assert_true(not main.is_expanded, "Menu sheet should be collapsed")
+	# Test tapping backdrop dismiss to collapse
+	var backdrop_touch := InputEventScreenTouch.new()
+	backdrop_touch.pressed = true
+	backdrop_touch.position = Vector2(540, 200)
+	main._on_backdrop_dismiss_gui_input(backdrop_touch)
 	main.set_expanded(false, false)
+	assert_true(not main.is_expanded, "Tapping backdrop must collapse menu sheet")
+	assert_true(not main.backdrop_dismiss.visible, "Backdrop dismiss must be hidden when collapsed")
 	assert_true(main.menu_sheet.offset_top == 1344.0, "Menu sheet offset_top should be 1344 when collapsed")
+
+	# Test mobile touch dragging down from expanded position
+	main.set_expanded(true, false)
+	assert_true(main.drag_handle.custom_minimum_size.y >= 70.0, "Drag handle touch area height >= 70px for mobile fingers")
+	var touch_down := InputEventScreenTouch.new()
+	touch_down.pressed = true
+	touch_down.position = Vector2(540, 30) # local to drag handle
+	main._on_drag_handle_gui_input(touch_down)
+	assert_true(main.is_dragging_sheet, "Sheet dragging should start on touch handle")
+
+	# Move finger downwards by 600px
+	var screen_drag := InputEventScreenDrag.new()
+	screen_drag.position = Vector2(540, main.drag_start_mouse_y + 600.0)
+	main._input(screen_drag)
+	assert_true(main.menu_sheet.offset_top > 800.0, "Dragging down on mobile moves sheet downwards")
+
+	# Release finger
+	var touch_up := InputEventScreenTouch.new()
+	touch_up.pressed = false
+	touch_up.position = screen_drag.position
+	main._input(touch_up)
+	main.set_expanded(false, false)
+	assert_true(not main.is_expanded, "Releasing finger past midpoint snaps sheet to collapsed")
+	assert_true(main.menu_sheet.offset_top == 1344.0, "Menu sheet fully collapsed after dragging down")
 
 	# Expand again
 	main.set_expanded(true, false)

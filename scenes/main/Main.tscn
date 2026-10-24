@@ -18,10 +18,10 @@ corner_radius_top_right = 16
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill"]
 bg_color = Color(0.4, 0.7, 1, 0.8)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -41,6 +41,17 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="BackdropDismiss" type="Control" parent="."]
+visible = false
+z_index = 15
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
 [node name="MenuSheet" type="Panel" parent="."]
 z_index = 20
 layout_mode = 1
@@ -54,24 +65,24 @@ grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_sheet")
 
 [node name="DragHandle" type="Control" parent="MenuSheet"]
-custom_minimum_size = Vector2(1080, 44)
+custom_minimum_size = Vector2(1080, 80)
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 44.0
+offset_bottom = 80.0
 grow_horizontal = 2
 mouse_filter = 0
 
 [node name="DragPill" type="Panel" parent="MenuSheet/DragHandle"]
-custom_minimum_size = Vector2(90, 6)
+custom_minimum_size = Vector2(240, 10)
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -45.0
-offset_top = 8.0
-offset_right = 45.0
-offset_bottom = 14.0
+offset_left = -120.0
+offset_top = 12.0
+offset_right = 120.0
+offset_bottom = 22.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
@@ -82,11 +93,11 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -24.0
+offset_top = -36.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 18
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 text = "▲ DRAG UP TO EXTEND MENU ▲"
@@ -98,7 +109,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 44.0
+offset_top = 80.0
 grow_horizontal = 2
 grow_vertical = 2
 

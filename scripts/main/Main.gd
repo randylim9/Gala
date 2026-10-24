@@ -7,6 +7,7 @@ const MIN_TOP_Y: float = 360.0
 const MAX_TOP_Y: float = 1344.0
 
 @onready var battle_area: BattleArea = $BattleArea
+@onready var backdrop_dismiss: Control = $BackdropDismiss
 @onready var menu_sheet: Control = $MenuSheet
 @onready var drag_handle: Control = $MenuSheet/DragHandle
 @onready var drag_label: Label = $MenuSheet/DragHandle/DragLabel
@@ -27,25 +28,35 @@ var current_tween: Tween = null
 func _ready() -> void:
 	bottom_navigation.tab_changed.connect(_on_tab_changed)
 	drag_handle.gui_input.connect(_on_drag_handle_gui_input)
+	backdrop_dismiss.gui_input.connect(_on_backdrop_dismiss_gui_input)
 	GameManager.focus_battle_toggled.connect(_on_focus_battle_toggled)
 
 	# Initial layout setup
 	menu_sheet.offset_top = MAX_TOP_Y
 	menu_sheet.offset_bottom = -110.0
+	backdrop_dismiss.visible = false
 	switch_tab("battle")
 	update_drag_handle_visuals()
 
 func _input(event: InputEvent) -> void:
-	# Global safety release listener so fast dragging never gets stuck
-	if is_dragging_sheet:
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-			is_dragging_sheet = false
-			var midpoint := (MIN_TOP_Y + MAX_TOP_Y) * 0.5
-			set_expanded(menu_sheet.offset_top < midpoint, true)
-		elif event is InputEventScreenTouch and not event.pressed:
-			is_dragging_sheet = false
-			var midpoint := (MIN_TOP_Y + MAX_TOP_Y) * 0.5
-			set_expanded(menu_sheet.offset_top < midpoint, true)
+	if not is_dragging_sheet:
+		return
+
+	if event is InputEventMouseMotion:
+		_process_drag(event.global_position.y)
+		get_viewport().set_input_as_handled()
+
+	elif event is InputEventScreenDrag:
+		_process_drag(event.position.y)
+		get_viewport().set_input_as_handled()
+
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_end_drag(event.global_position.y)
+		get_viewport().set_input_as_handled()
+
+	elif event is InputEventScreenTouch and not event.pressed:
+		_end_drag(event.position.y)
+		get_viewport().set_input_as_handled()
 
 func _on_tab_changed(tab_name: String) -> void:
 	switch_tab(tab_name)
@@ -63,59 +74,55 @@ func _on_focus_battle_toggled(enabled: bool) -> void:
 	update_drag_handle_visuals()
 
 func _on_drag_handle_gui_input(event: InputEvent) -> void:
-	# If Focus Battle is ON, user cannot drag or expand the menu
 	if GameManager.focus_battle_enabled:
 		return
 
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			if event.pressed:
-				is_dragging_sheet = true
-				drag_start_mouse_y = event.global_position.y
-				drag_start_offset_top = menu_sheet.offset_top
-				if current_tween and current_tween.is_valid():
-					current_tween.kill()
-			else:
-				if is_dragging_sheet:
-					is_dragging_sheet = false
-					var total_drag := absf(event.global_position.y - drag_start_mouse_y)
-					if total_drag < 12.0:
-						# Considered a tap -> toggle state
-						toggle_expanded()
-					else:
-						# Snap to closest state
-						var midpoint := (MIN_TOP_Y + MAX_TOP_Y) * 0.5
-						var should_expand := menu_sheet.offset_top < midpoint
-						set_expanded(should_expand, true)
-
-	elif event is InputEventMouseMotion:
-		if is_dragging_sheet:
-			var delta_y: float = (event as InputEventMouseMotion).global_position.y - drag_start_mouse_y
-			menu_sheet.offset_top = clampf(drag_start_offset_top + delta_y, MIN_TOP_Y, MAX_TOP_Y)
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_start_drag(event.global_position.y)
+		else:
+			if is_dragging_sheet:
+				_end_drag(event.global_position.y)
 
 	elif event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
+		# In _gui_input, touch.position is local to this Control node.
+		# drag_handle.global_position is canvas-space which equals viewport-space in a full-screen UI.
+		# InputEventScreenDrag.position in _input() is also viewport-space, so the coordinate spaces match.
+		var viewport_y: float = drag_handle.global_position.y + touch.position.y
 		if touch.pressed:
-			is_dragging_sheet = true
-			drag_start_mouse_y = touch.position.y
-			drag_start_offset_top = menu_sheet.offset_top
-			if current_tween and current_tween.is_valid():
-				current_tween.kill()
+			_start_drag(viewport_y)
 		else:
 			if is_dragging_sheet:
-				is_dragging_sheet = false
-				var total_drag: float = absf(touch.position.y - drag_start_mouse_y)
-				if total_drag < 12.0:
-					toggle_expanded()
-				else:
-					var midpoint: float = (MIN_TOP_Y + MAX_TOP_Y) * 0.5
-					set_expanded(menu_sheet.offset_top < midpoint, true)
+				_end_drag(viewport_y)
 
-	elif event is InputEventScreenDrag:
-		if is_dragging_sheet:
-			var drag := event as InputEventScreenDrag
-			var delta_y: float = drag.position.y - drag_start_mouse_y
-			menu_sheet.offset_top = clampf(drag_start_offset_top + delta_y, MIN_TOP_Y, MAX_TOP_Y)
+func _on_backdrop_dismiss_gui_input(event: InputEvent) -> void:
+	if not is_expanded:
+		return
+	if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed) or (event is InputEventScreenTouch and event.pressed):
+		set_expanded(false, true)
+		get_viewport().set_input_as_handled()
+
+func _start_drag(global_y: float) -> void:
+	is_dragging_sheet = true
+	drag_start_mouse_y = global_y
+	drag_start_offset_top = menu_sheet.offset_top
+	if current_tween and current_tween.is_valid():
+		current_tween.kill()
+
+func _process_drag(global_y: float) -> void:
+	var delta_y: float = global_y - drag_start_mouse_y
+	menu_sheet.offset_top = clampf(drag_start_offset_top + delta_y, MIN_TOP_Y, MAX_TOP_Y)
+
+func _end_drag(global_y: float) -> void:
+	is_dragging_sheet = false
+	var total_drag := absf(global_y - drag_start_mouse_y)
+	if total_drag < 12.0:
+		toggle_expanded()
+	else:
+		var midpoint := (MIN_TOP_Y + MAX_TOP_Y) * 0.5
+		var should_expand := menu_sheet.offset_top < midpoint
+		set_expanded(should_expand, true)
 
 func toggle_expanded() -> void:
 	if GameManager.focus_battle_enabled:
@@ -127,6 +134,8 @@ func set_expanded(p_expanded: bool, animate: bool = true) -> void:
 		return
 
 	is_expanded = p_expanded
+	if backdrop_dismiss:
+		backdrop_dismiss.visible = is_expanded
 	var target_top_y := MIN_TOP_Y if is_expanded else MAX_TOP_Y
 
 	if animate:

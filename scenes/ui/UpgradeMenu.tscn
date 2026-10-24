@@ -1,6 +1,7 @@
-[gd_scene load_steps=6 format=3 uid="uid://c13upgrademenu"]
+[gd_scene load_steps=7 format=3 uid="uid://c13upgrademenu"]
 
 [ext_resource type="Script" path="res://scripts/ui/UpgradeMenu.gd" id="1_umenu"]
+[ext_resource type="Script" path="res://scripts/ui/TouchScrollContainer.gd" id="2_tscroll"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
 bg_color = Color(0.06, 0.07, 0.11, 1)
@@ -101,14 +102,14 @@ theme_override_constants/separation = 10
 
 [node name="Icon" type="Label" parent="Margin/VBox/Header/CurrencyHBox/GoldBox/Margin/HBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 28
 theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
 text = "🟡"
 
 [node name="GoldLabel" type="Label" parent="Margin/VBox/Header/CurrencyHBox/GoldBox/Margin/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 30
 theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
@@ -133,14 +134,14 @@ theme_override_constants/separation = 10
 
 [node name="Icon" type="Label" parent="Margin/VBox/Header/CurrencyHBox/DiamondBox/Margin/HBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 28
 theme_override_colors/font_color = Color(0.2, 0.8, 1, 1)
 text = "💎"
 
 [node name="DiamondLabel" type="Label" parent="Margin/VBox/Header/CurrencyHBox/DiamondBox/Margin/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 30
 theme_override_colors/font_color = Color(0.6, 0.9, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
@@ -153,7 +154,7 @@ theme_override_constants/separation = 12
 
 [node name="Label" type="Label" parent="Margin/VBox/ControlsHBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.65, 0.7, 0.85, 1)
 text = "BUY QTY:"
 
@@ -163,34 +164,34 @@ size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
 [node name="Btn1x" type="Button" parent="Margin/VBox/ControlsHBox/MultiplierHBox"]
-custom_minimum_size = Vector2(90, 48)
+custom_minimum_size = Vector2(90, 54)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxFlat_mult_btn")
 text = "1x"
 
 [node name="Btn10x" type="Button" parent="Margin/VBox/ControlsHBox/MultiplierHBox"]
-custom_minimum_size = Vector2(90, 48)
+custom_minimum_size = Vector2(90, 54)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxFlat_mult_btn")
 text = "10x"
 
 [node name="Btn100x" type="Button" parent="Margin/VBox/ControlsHBox/MultiplierHBox"]
-custom_minimum_size = Vector2(90, 48)
+custom_minimum_size = Vector2(90, 54)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxFlat_mult_btn")
 text = "100x"
 
 [node name="BtnMax" type="Button" parent="Margin/VBox/ControlsHBox/MultiplierHBox"]
-custom_minimum_size = Vector2(110, 48)
+custom_minimum_size = Vector2(110, 54)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxFlat_mult_btn")
 text = "MAX"
 
@@ -199,43 +200,46 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="BtnAll" type="Button" parent="Margin/VBox/CategoryHBox"]
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_cat_btn")
 text = "ALL"
 
 [node name="BtnCombat" type="Button" parent="Margin/VBox/CategoryHBox"]
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_cat_btn")
 text = "COMBAT"
 
 [node name="BtnUtility" type="Button" parent="Margin/VBox/CategoryHBox"]
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_cat_btn")
 text = "UTILITY"
 
 [node name="BtnSpecial" type="Button" parent="Margin/VBox/CategoryHBox"]
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_cat_btn")
 text = "SPECIAL"
 
 [node name="Scroll" type="ScrollContainer" parent="Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 1
 horizontal_scroll_mode = 0
+script = ExtResource("2_tscroll")
 
 [node name="CardsContainer" type="VBoxContainer" parent="Margin/VBox/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 1
 theme_override_constants/separation = 10

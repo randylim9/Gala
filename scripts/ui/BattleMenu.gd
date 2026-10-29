@@ -14,6 +14,7 @@ extends Control
 @onready var stat_speed_label: Label = $Margin/VBox/StatsGrid/SpeedVal
 @onready var stat_crit_label: Label = $Margin/VBox/StatsGrid/CritVal
 @onready var stat_gold_label: Label = $Margin/VBox/StatsGrid/GoldVal
+@onready var stat_ult_charge_label: Label = $Margin/VBox/StatsGrid/UltChargeVal
 
 var stage_popup_scene: PackedScene = preload("res://scenes/ui/StageSelectionPopup.tscn")
 var stage_popup_instance: StageSelectionPopup = null
@@ -86,10 +87,22 @@ func update_stats_display() -> void:
 	if not stat_damage_label:
 		return
 	stat_damage_label.text = UpgradeManager.get_player_damage().to_formatted_string()
-	stat_speed_label.text = "%.1f/s" % UpgradeManager.get_attack_speed()
+	if UpgradeManager.is_attack_speed_capped():
+		stat_speed_label.text = "%.1f/s (MAX)" % UpgradeManager.get_attack_speed()
+	else:
+		stat_speed_label.text = "%.1f/s" % UpgradeManager.get_attack_speed()
+
 	var sc_chance: float = UpgradeManager.get_super_crit_chance()
 	if sc_chance > 0.0:
 		stat_crit_label.text = "%.0f%% (x%.1f) +%.0f%%SC" % [UpgradeManager.get_crit_chance() * 100.0, UpgradeManager.get_crit_multiplier(), sc_chance * 100.0]
 	else:
 		stat_crit_label.text = "%.0f%% (x%.1f)" % [UpgradeManager.get_crit_chance() * 100.0, UpgradeManager.get_crit_multiplier()]
 	stat_gold_label.text = "x%.2f" % UpgradeManager.get_gold_multiplier()
+
+	if stat_ult_charge_label:
+		var ult_mult := UpgradeManager.get_ultimate_charge_multiplier()
+		stat_ult_charge_label.text = "x%.2f" % ult_mult
+		if ult_mult > 1.0:
+			stat_ult_charge_label.modulate = Color(1.0, 0.85, 0.2)
+		else:
+			stat_ult_charge_label.modulate = Color(0.85, 0.65, 1.0)

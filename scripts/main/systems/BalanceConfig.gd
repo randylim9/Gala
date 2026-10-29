@@ -8,6 +8,8 @@ extends RefCounted
 # --- Player Combat Defaults ---
 const BASE_PLAYER_DAMAGE: float = 10.0
 const BASE_ATTACK_SPEED: float = 2.5 # shots per second
+const MAX_ATTACK_SPEED: float = 22.0 # Hard cap for shots per second
+const ATTACK_SPEED_EXCESS_CONVERSION_RATIO: float = 0.01 # 1:100 ratio: 100% excess attack speed = 1% ultimate charge multiplier
 const BASE_PROJECTILE_COUNT: int = 1
 const BASE_PROJECTILE_SPEED: float = 1200.0
 const BASE_PLAYER_SPEED: float = 650.0
@@ -81,7 +83,7 @@ const SUPER_CRIT_MAX_LEVEL: int = 25
 const SUPER_CRIT_DAMAGE_MULTIPLIER: float = 2.0 # Multiplies already-calculated critical damage by 2x
 
 # --- Modular Ultimate Ability System ---
-const ULTIMATE_SHOTS_REQUIRED: int = 100        # 100 valid player shots for 100% charge
+const ULTIMATE_SHOTS_REQUIRED: int = 1000        # 100 valid player shots for 100% charge
 const RAY_BEAM_DURATION: float = 10.0           # 10 seconds duration
 const RAY_BEAM_TICK_INTERVAL: float = 0.1       # Damage tick every 0.1 seconds
 const RAY_BEAM_DAMAGE_MULT: float = 10.0        # Each tick deals 10x Player DPS

@@ -100,6 +100,7 @@ func _ready() -> void:
 	test_super_critical_mechanics()
 	test_zero_hp_enemy_immediate_death()
 	test_modular_ultimate_ray_beam()
+	test_attack_speed_cap_and_ultimate_charge_conversion()
 
 	print("========================================")
 	print("--- ALL MILESTONES & FEATURE TESTS PASSED! ---")
@@ -1410,3 +1411,65 @@ func test_modular_ultimate_ray_beam() -> void:
 
 	battle_area.queue_free()
 	print("   ✓ Modular Ultimate Ability, Ray Beam & charge persistence passed.")
+
+func test_attack_speed_cap_and_ultimate_charge_conversion() -> void:
+	print("36. Testing Attack Speed Cap & Ultimate Charge Multiplier Conversion...")
+	# Verify baseline config
+	assert_true(BalanceConfig.MAX_ATTACK_SPEED == 22.0, "Attack speed hard cap is 22.0")
+	assert_true(BalanceConfig.ATTACK_SPEED_EXCESS_CONVERSION_RATIO == 0.01, "1:100 ratio: 100% excess = 1% multiplier")
+
+	# Baseline: level 0
+	UpgradeManager.upgrade_levels["attack_speed"] = 0
+	RebirthManager.permanent_upgrades["perm_speed"] = 0
+	assert_true(UpgradeManager.get_attack_speed() == 2.5, "Base attack speed is 2.5")
+	assert_true(not UpgradeManager.is_attack_speed_capped(), "Not capped at level 0")
+	assert_true(UpgradeManager.get_excess_attack_speed_percentage() == 0.0, "0% excess at baseline")
+	assert_true(UpgradeManager.get_ultimate_charge_multiplier() == 1.0, "1.0x charge multiplier at baseline")
+
+	# Below cap: level 10 (2.5 * (1 + 0.70) = 4.25)
+	UpgradeManager.upgrade_levels["attack_speed"] = 10
+	assert_true(is_equal_approx(UpgradeManager.get_attack_speed(), 4.25), "Attack speed scales normally below cap")
+	assert_true(not UpgradeManager.is_attack_speed_capped(), "Not capped at 4.25")
+	assert_true(UpgradeManager.get_ultimate_charge_multiplier() == 1.0, "Multiplier remains 1.0 below cap")
+
+	# Exceed cap: Set raw speed to 24.5 (which is cap 22.0 + 2.5 = 100% excess of base speed 2.5)
+	# 2.5 * (1 + lvl * 0.07) = 24.5 => 1 + lvl * 0.07 = 9.8 => lvl * 0.07 = 8.8 => lvl = 8.8 / 0.07 = 125.714
+	# Let's set lvl to 126: raw = 2.5 * (1 + 126 * 0.07) = 2.5 * 9.82 = 24.55
+	# Excess = 24.55 - 22.0 = 2.55 => excess % = (2.55 / 2.5) * 100 = 102%
+	# Or let's test with exact raw formula directly:
+	# At lvl = 126:
+	UpgradeManager.upgrade_levels["attack_speed"] = 126
+	assert_true(UpgradeManager.is_attack_speed_capped(), "Attack speed is capped at high level")
+	assert_true(UpgradeManager.get_attack_speed() == 22.0, "Attack speed strictly capped to 22.0/s")
+	var raw_spd := UpgradeManager.get_raw_attack_speed()
+	assert_true(raw_spd > 22.0, "Raw attack speed exceeds cap")
+
+	# Verify excess percentage formula
+	var expected_excess_pct := ((raw_spd - 22.0) / 2.5) * 100.0
+	assert_true(is_equal_approx(UpgradeManager.get_excess_attack_speed_percentage(), expected_excess_pct), "Excess percentage matches formula")
+
+	# Verify 1:100 conversion ratio
+	var expected_mult := 1.0 + (expected_excess_pct / 100.0) * 0.01
+	assert_true(is_equal_approx(UpgradeManager.get_ultimate_charge_multiplier(), expected_mult), "Charge multiplier converts with 1:100 ratio")
+
+	# Test charge accumulation with multiplier
+	UltimateManager.set_charge(0.0)
+	UltimateManager.add_shot_charge()
+	var expected_charge_gain := 1.0 * expected_mult
+	assert_true(is_equal_approx(UltimateManager.get_charge(), expected_charge_gain), "Shot charge incorporates ultimate charge multiplier")
+
+	# Test Battle Menu stat display
+	var battle_menu: BattleMenu = preload("res://scenes/ui/BattleMenu.tscn").instantiate()
+	add_child(battle_menu)
+	battle_menu.update_stats_display()
+
+	assert_true(battle_menu.stat_ult_charge_label != null, "stat_ult_charge_label exists in BattleMenu")
+	assert_true(battle_menu.stat_ult_charge_label.text.begins_with("x"), "Ultimate charge multiplier formatted with prefix 'x'")
+	assert_true(battle_menu.stat_speed_label.text.contains("MAX"), "Fire rate label shows (MAX) indicator when capped")
+
+	battle_menu.queue_free()
+
+	# Clean up
+	UpgradeManager.upgrade_levels["attack_speed"] = 0
+	UltimateManager.set_charge(0.0)
+	print("   ✓ Attack speed cap, 1:100 excess conversion & Battle Menu stat display passed.")

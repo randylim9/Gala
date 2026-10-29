@@ -27,7 +27,11 @@ func add_shot_charge() -> void:
 	if is_ultimate_active() or is_ready():
 		return
 
-	var increment: float = 100.0 / float(maxi(1, shots_required))
+	var mult: float = 1.0
+	if Engine.has_singleton("UpgradeManager") or is_instance_valid(UpgradeManager):
+		mult = UpgradeManager.get_ultimate_charge_multiplier()
+
+	var increment: float = (100.0 / float(maxi(1, shots_required))) * mult
 	set_charge(charge_percent + increment)
 
 func set_charge(val: float) -> void:

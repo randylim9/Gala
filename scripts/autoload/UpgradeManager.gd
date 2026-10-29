@@ -44,11 +44,11 @@ var upgrade_configs: Dictionary = {
 		"name": "Attack Speed",
 		"category": "combat",
 		"icon": "⚡",
-		"desc": "+7% Firing frequency per level", # was +5%
+		"desc": "+7% Firing frequency per level (Excess converts to Ult Charge)",
 		"base_cost": 25.0,
 		"cost_mult": 1.15,
 		"currency": "gold",
-		"max_level": 80       # was 100 – cap reachable sooner
+		"max_level": -1       # Uncapped: excess converts to ultimate charge multiplier
 	},
 	"projectile_count": {
 		"name": "Extra Bullets",
@@ -303,14 +303,34 @@ func get_player_damage() -> BigNumber:
 		dmg = dmg.mul_float(RebirthManager.get_perm_damage_multiplier())
 	return dmg
 
-func get_attack_speed() -> float:
+func get_raw_attack_speed() -> float:
 	var base := BalanceConfig.BASE_ATTACK_SPEED
 	var lvl := get_level("attack_speed")
-	var spd: float = base * (1.0 + lvl * 0.07)  # was 0.05
-	spd = minf(18.0, spd)                         # soft cap at 18/s (was 15→20 chain)
+	var spd: float = base * (1.0 + lvl * 0.07)
 	if is_instance_valid(RebirthManager):
 		spd *= RebirthManager.get_perm_attack_speed_multiplier()
-	return minf(22.0, spd)                         # hard cap at 22/s
+	return spd
+
+func get_attack_speed() -> float:
+	return minf(BalanceConfig.MAX_ATTACK_SPEED, get_raw_attack_speed())
+
+func is_attack_speed_capped() -> bool:
+	return get_raw_attack_speed() >= BalanceConfig.MAX_ATTACK_SPEED
+
+func get_excess_attack_speed_percentage() -> float:
+	var raw := get_raw_attack_speed()
+	var cap := BalanceConfig.MAX_ATTACK_SPEED
+	if raw <= cap:
+		return 0.0
+	# Excess attack speed relative to base attack speed as a percentage (100% = +2.5 shots/s above cap)
+	return ((raw - cap) / BalanceConfig.BASE_ATTACK_SPEED) * 100.0
+
+func get_ultimate_charge_multiplier() -> float:
+	var excess_pct := get_excess_attack_speed_percentage()
+	if excess_pct <= 0.0:
+		return 1.0
+	# 1:100 ratio: 100% excess attack speed gives 1% (0.01) ultimate charge multiplier
+	return 1.0 + (excess_pct / 100.0) * BalanceConfig.ATTACK_SPEED_EXCESS_CONVERSION_RATIO
 
 func get_projectile_count() -> int:
 	var base := BalanceConfig.BASE_PROJECTILE_COUNT

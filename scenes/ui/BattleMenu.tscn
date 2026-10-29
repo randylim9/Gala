@@ -218,3 +218,16 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.3, 1, 0.5, 1)
 text = "x1.00"
+
+[node name="UltChargeTitle" type="Label" parent="Margin/VBox/StatsGrid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
+text = "Ult Charge:"
+
+[node name="UltChargeVal" type="Label" parent="Margin/VBox/StatsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.85, 0.65, 1, 1)
+text = "x1.00"

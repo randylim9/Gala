@@ -87,5 +87,9 @@ func update_stats_display() -> void:
 		return
 	stat_damage_label.text = UpgradeManager.get_player_damage().to_formatted_string()
 	stat_speed_label.text = "%.1f/s" % UpgradeManager.get_attack_speed()
-	stat_crit_label.text = "%.0f%% (x%.1f)" % [UpgradeManager.get_crit_chance() * 100.0, UpgradeManager.get_crit_multiplier()]
+	var sc_chance: float = UpgradeManager.get_super_crit_chance()
+	if sc_chance > 0.0:
+		stat_crit_label.text = "%.0f%% (x%.1f) +%.0f%%SC" % [UpgradeManager.get_crit_chance() * 100.0, UpgradeManager.get_crit_multiplier(), sc_chance * 100.0]
+	else:
+		stat_crit_label.text = "%.0f%% (x%.1f)" % [UpgradeManager.get_crit_chance() * 100.0, UpgradeManager.get_crit_multiplier()]
 	stat_gold_label.text = "x%.2f" % UpgradeManager.get_gold_multiplier()

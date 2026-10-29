@@ -30,6 +30,11 @@ func normalize() -> void:
 
 	var abs_m: float = abs(mantissa)
 
+	if abs_m < 1e-9 or exponent <= -7:
+		mantissa = 0.0
+		exponent = 0
+		return
+
 	# Fast step using log10 if far from [1.0, 10.0)
 	if abs_m >= 10.0 or abs_m < 1.0:
 		var exp_shift: int = int(floor(log(abs_m) / log(10.0)))
@@ -45,8 +50,8 @@ func normalize() -> void:
 		mantissa *= 10.0
 		exponent -= 1
 
-	# Round very tiny mantissa differences near 0
-	if abs(mantissa) < 1e-12:
+	# Round very tiny mantissa or negative exponent differences near 0
+	if abs(mantissa) < 1e-9 or exponent <= -7:
 		mantissa = 0.0
 		exponent = 0
 
@@ -164,15 +169,24 @@ func sub(other: BigNumber) -> BigNumber:
 
 	return BigNumber.new(new_mantissa, new_exponent)
 
+func subtract(other: BigNumber) -> BigNumber:
+	return sub(other)
+
 func mul(other: BigNumber) -> BigNumber:
 	if is_zero() or other.is_zero():
 		return BigNumber.zero()
 	return BigNumber.new(mantissa * other.mantissa, exponent + other.exponent)
 
+func multiply(other: BigNumber) -> BigNumber:
+	return mul(other)
+
 func mul_float(factor: float) -> BigNumber:
 	if factor == 0.0 or is_zero():
 		return BigNumber.zero()
 	return BigNumber.new(mantissa * factor, exponent)
+
+func multiply_float(factor: float) -> BigNumber:
+	return mul_float(factor)
 
 func div(other: BigNumber) -> BigNumber:
 	if other.is_zero():

@@ -56,10 +56,12 @@ func save_game() -> bool:
 		"settings": {
 			"auto_targeting": GameManager.auto_targeting_enabled,
 			"auto_rebirth": GameManager.auto_rebirth_enabled,
-			"focus_battle": GameManager.focus_battle_enabled,
 			"sfx_enabled": AudioManager.sfx_enabled,
 			"music_enabled": AudioManager.music_enabled,
 			"haptics_enabled": AudioManager.haptics_enabled
+		},
+		"ultimate": {
+			"charge": UltimateManager.get_charge() if (Engine.has_singleton("UltimateManager") or is_instance_valid(UltimateManager)) else 0.0
 		}
 	}
 
@@ -143,6 +145,10 @@ func load_game() -> bool:
 		RebirthManager.rebirth_count = maxi(0, int(reb_dict["rebirth_count"]))
 	if reb_dict.has("permanent_upgrades"):
 		var perm_saved: Dictionary = reb_dict["permanent_upgrades"]
+		if perm_saved.has("perm_crit") and not perm_saved.has("super_crit"):
+			# Safely migrate legacy critical upgrade to Super Critical
+			perm_saved["super_crit"] = perm_saved["perm_crit"]
+
 		for k in RebirthManager.permanent_upgrades.keys():
 			if perm_saved.has(k):
 				var lvl: int = int(perm_saved[k])
@@ -171,14 +177,19 @@ func load_game() -> bool:
 		GameManager.set_auto_targeting(bool(set_dict["auto_targeting"]))
 	if set_dict.has("auto_rebirth"):
 		GameManager.set_auto_rebirth(bool(set_dict["auto_rebirth"]))
-	if set_dict.has("focus_battle"):
-		GameManager.set_focus_battle(bool(set_dict["focus_battle"]))
+	# Legacy "focus_battle" setting is safely ignored if present
 	if set_dict.has("sfx_enabled"):
 		AudioManager.set_sfx_enabled(bool(set_dict["sfx_enabled"]))
 	if set_dict.has("music_enabled"):
 		AudioManager.set_music_enabled(bool(set_dict["music_enabled"]))
 	if set_dict.has("haptics_enabled"):
 		AudioManager.set_haptics_enabled(bool(set_dict["haptics_enabled"]))
+
+	# Restore ultimate ability charge
+	if data.has("ultimate") and (Engine.has_singleton("UltimateManager") or is_instance_valid(UltimateManager)):
+		var ult_data: Dictionary = data["ultimate"]
+		var saved_charge: float = clampf(float(ult_data.get("charge", 0.0)), 0.0, 100.0)
+		UltimateManager.set_charge(saved_charge)
 
 	game_loaded.emit()
 	return true

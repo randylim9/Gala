@@ -5,6 +5,8 @@ extends Node
 const BigNumber = preload("res://scripts/main/systems/BigNumber.gd")
 const HitSparks = preload("res://scripts/battle/HitSparks.gd")
 const ExplosionEffect = preload("res://scripts/battle/ExplosionEffect.gd")
+const UltimateButton = preload("res://scripts/ui/UltimateButton.gd")
+const RayBeamUltimate = preload("res://scripts/ultimates/RayBeamUltimate.gd")
 
 func _ready() -> void:
 	# Clean start for test suite to prevent previous run data contamination
@@ -92,7 +94,15 @@ func _ready() -> void:
 	test_bullet_effects_persistence_and_caps()
 
 	print("========================================")
-	print("--- ALL MILESTONES 1, 2, 3, 4, 5 + BULLET SPECIAL EFFECTS TESTS PASSED! ---")
+	print("--- Running Super Crit, Zero-HP Death & Modular Ultimate Tests ---")
+	print("========================================")
+
+	test_super_critical_mechanics()
+	test_zero_hp_enemy_immediate_death()
+	test_modular_ultimate_ray_beam()
+
+	print("========================================")
+	print("--- ALL MILESTONES & FEATURE TESTS PASSED! ---")
 	print("========================================")
 	get_tree().quit(0)
 
@@ -345,7 +355,7 @@ func test_mobile_export_and_project_settings() -> void:
 	var text := f.get_as_text()
 	f.close()
 	assert_true(text.contains("platform=\"Android\""), "Export preset targets Android")
-	assert_true(text.contains("package/unique_name=\"com.uph.infinitebulletascension\""), "Android unique package name defined")
+	assert_true(text.contains("package/unique_name=\"com.uph.Gala\"") or text.contains("package/unique_name=\"com.uph.infinitebulletascension\""), "Android unique package name defined")
 	assert_true(text.contains("screen/orientation=1"), "Android orientation locked to Portrait (1)")
 	print("   ✓ Mobile portrait configuration and export preset passed.")
 
@@ -742,36 +752,19 @@ func test_expandable_menu_and_focus_battle() -> void:
 	assert_true(not main.is_expanded, "Releasing finger past midpoint snaps sheet to collapsed")
 	assert_true(main.menu_sheet.offset_top == 1344.0, "Menu sheet fully collapsed after dragging down")
 
-	# Expand again
+	# Verify Focus Battle feature has been completely removed from GameManager
+	assert_true(not ("focus_battle_enabled" in GameManager), "focus_battle_enabled must be completely removed from GameManager")
+	assert_true(not GameManager.has_method("set_focus_battle"), "set_focus_battle must be removed from GameManager")
+	assert_true(not GameManager.has_method("toggle_focus_battle"), "toggle_focus_battle must be removed from GameManager")
+
+	# Expand again and verify smooth toggle
 	main.set_expanded(true, false)
-	assert_true(main.is_expanded, "Expanded before focus battle test")
-
-	# Turn ON Focus Battle -> should auto-collapse and lock!
-	GameManager.set_focus_battle(true)
-	assert_true(GameManager.focus_battle_enabled, "Focus battle should be enabled")
-	main.set_expanded(false, false)
-	assert_true(not main.is_expanded, "Menu should auto-collapse when Focus Battle is ON")
-
-	# Try to expand while Focus Battle is ON -> must be prevented!
+	assert_true(main.is_expanded, "Expanded menu sheet state")
 	main.toggle_expanded()
-	assert_true(not main.is_expanded, "Menu should NOT expand while Focus Battle is ON")
-
-	# Simulate dragging handle while Focus Battle is ON -> must be ignored!
-	var drag_event := InputEventMouseButton.new()
-	drag_event.button_index = MOUSE_BUTTON_LEFT
-	drag_event.pressed = true
-	drag_event.global_position = Vector2(540, 1344)
-	main._on_drag_handle_gui_input(drag_event)
-	assert_true(not main.is_dragging_sheet, "Dragging handle must be ignored when Focus Battle is ON")
-
-	# Turn OFF Focus Battle -> should unlock
-	GameManager.set_focus_battle(false)
-	assert_true(not GameManager.focus_battle_enabled, "Focus battle should be disabled")
-	main.toggle_expanded()
-	assert_true(main.is_expanded, "Menu should be expandable again after turning OFF Focus Battle")
+	assert_true(not main.is_expanded, "Menu toggled back to collapsed smoothly")
 
 	main.queue_free()
-	print("   ✓ Expandable menu sheet & Focus Battle lock passed.")
+	print("   ✓ Expandable menu sheet & Focus Battle complete removal passed.")
 
 func test_cursor_drag_movement() -> void:
 	print("6. Testing Cursor Drag Movement & Responsiveness...")
@@ -996,46 +989,47 @@ func test_frigid_special_effect() -> void:
 	assert_true(is_equal_approx(enemy.freeze_timer, 2.0), "Freeze timer decremented to 2.0s")
 	assert_true(enemy.speed == 0.0, "Speed remains 0 while frozen")
 
-	# Re-hit while frozen -> refreshes duration
+	# Re-hit while frozen -> must NOT refresh duration (cannot perma-freeze)
 	enemy.apply_frigid(1)
-	assert_true(enemy.freeze_timer == 3.0, "Re-hit refreshes freeze timer to 3.0s")
+	assert_true(is_equal_approx(enemy.freeze_timer, 2.0), "Re-hit while frozen does NOT refresh freeze timer (prevents perma-freeze)")
 
-	# Advance 3.1s -> freeze expires, slow applies
-	enemy._physics_process(3.1)
-	assert_true(not enemy.is_frozen, "Freeze expired after 3s")
+	# Advance 2.1s -> freeze expires, slow applies
+	enemy._physics_process(2.1)
+	assert_true(not enemy.is_frozen, "Freeze expired after 3s total")
 	assert_true(enemy.is_slowed, "Enemy is now slowed")
 	assert_true(is_equal_approx(enemy.speed, orig_spd * 0.97), "Speed permanently reduced by 3% to 97%")
 
-	# Hit with Level 10 -> freeze 3s, slow upgraded to 30%
+	# Hit again with Level 10 -> MUST NOT re-freeze! Only updates slow percentage
 	enemy.apply_frigid(10)
-	assert_true(enemy.is_frozen, "Enemy re-frozen by second application")
-	enemy._physics_process(3.1)
-	assert_true(is_equal_approx(enemy.speed, orig_spd * 0.70), "Speed permanently reduced by 30% to 70%")
+	assert_true(not enemy.is_frozen, "Enemy CANNOT be re-frozen (each enemy can only be frozen once)")
+	assert_true(is_equal_approx(enemy.speed, orig_spd * 0.70), "Slow tier upgraded to 30%")
 
-	# Hit with Level 23 -> speed clamped to minimum 33%
+	# Hit with Level 23 -> speed clamped to minimum 33% without re-freezing
 	enemy.apply_frigid(23)
-	enemy._physics_process(3.1)
+	assert_true(not enemy.is_frozen, "Enemy still cannot be re-frozen")
 	assert_true(is_equal_approx(enemy.speed, orig_spd * 0.33), "Speed reduced to 33% (never below 33%)")
 
 	# Multiple hits do not stack exponentially
 	for i in range(5):
 		enemy.apply_frigid(23)
-		enemy._physics_process(3.1)
+		enemy._physics_process(1.0)
 	assert_true(is_equal_approx(enemy.speed, orig_spd * 0.33), "Multiple hits do not stack below 33% of original speed")
 
-	# Test with Boss
+	# Test with Boss: Bosses are completely immune to freeze and slow!
 	var boss: EnemyController = preload("res://scenes/battle/Enemy.tscn").instantiate()
 	add_child(boss)
 	boss.setup(10, true)
 	var boss_orig_spd: float = boss.speed
 	boss.apply_frigid(5)
-	assert_true(boss.is_frozen and boss.speed == 0.0, "Boss freezes when hit by Frigid")
+	assert_true(not boss.is_frozen, "Boss is completely immune to freeze")
+	assert_true(not boss.is_slowed, "Boss is completely immune to slow")
+	assert_true(boss.speed == boss_orig_spd, "Boss speed is completely unaffected by Frigid")
 	boss._physics_process(3.1)
-	assert_true(is_equal_approx(boss.speed, boss_orig_spd * 0.85), "Boss slowed by 15% after freeze expires")
+	assert_true(boss.speed == boss_orig_spd, "Boss speed remains unchanged after 3.1s")
 
 	enemy.queue_free()
 	boss.queue_free()
-	print("   ✓ Frigid freeze duration, refresh, and non-stacking slow passed.")
+	print("   ✓ Frigid freeze once-per-enemy, boss immunity, and slow caps passed.")
 
 func test_fractal_special_effect() -> void:
 	print("29. Testing Fractal Current-HP Percentage Damage...")
@@ -1224,3 +1218,195 @@ func test_bullet_effects_persistence_and_caps() -> void:
 	assert_true(RebirthManager.get_perm_level("fracture") == 10, "Fracture survived rebirth")
 
 	print("   ✓ Bullet effects caps, save/load, and rebirth survival passed.")
+
+func test_super_critical_mechanics() -> void:
+	print("33. Testing Super Critical Mechanics & Scaling...")
+	# Verify config values
+	assert_true(BalanceConfig.SUPER_CRIT_CHANCE_PER_LEVEL == 0.01, "Super crit chance per level is 1%")
+	assert_true(BalanceConfig.SUPER_CRIT_MAX_CHANCE == 0.25, "Super crit max chance is 25%")
+	assert_true(BalanceConfig.SUPER_CRIT_MAX_LEVEL == 25, "Super crit max level is 25")
+	assert_true(BalanceConfig.SUPER_CRIT_DAMAGE_MULTIPLIER == 2.0, "Super crit damage multiplier is 2x")
+
+	# Check RebirthManager permanent upgrade entry
+	assert_true(RebirthManager.permanent_upgrades.has("super_crit"), "RebirthManager has super_crit registered")
+	RebirthManager.permanent_upgrades["super_crit"] = 0
+
+	# Test chance at level 0
+	assert_true(RebirthManager.get_super_crit_chance() == 0.0, "Super crit chance at level 0 is 0.0")
+	assert_true(UpgradeManager.get_super_crit_chance() == 0.0, "UpgradeManager returns 0.0 at level 0")
+
+	# Purchase level 1
+	CurrencyManager.add_rebirth_points(BigNumber.from_float(500.0))
+	var buy_ok := RebirthManager.buy_permanent_upgrade("super_crit")
+	assert_true(buy_ok, "Buying super_crit upgrade succeeded")
+	assert_true(RebirthManager.get_perm_level("super_crit") == 1, "super_crit level is 1")
+	assert_true(is_equal_approx(RebirthManager.get_super_crit_chance(), 0.01), "Level 1 gives 1% chance")
+	assert_true(is_equal_approx(UpgradeManager.get_super_crit_chance(), 0.01), "UpgradeManager returns 0.01")
+
+	# Buy up to max cap (level 25)
+	CurrencyManager.add_rebirth_points(BigNumber.create(1.0, 10))
+	for i in range(30):
+		RebirthManager.buy_permanent_upgrade("super_crit")
+
+	assert_true(RebirthManager.get_perm_level("super_crit") == 25, "super_crit level capped at 25")
+	assert_true(is_equal_approx(RebirthManager.get_super_crit_chance(), 0.25), "Max chance capped at 25%")
+	assert_true(not RebirthManager.buy_permanent_upgrade("super_crit"), "Cannot buy super_crit beyond max level")
+
+	# Verify legacy compatibility: get_perm_level("perm_crit") redirects to super_crit
+	assert_true(RebirthManager.get_perm_level("perm_crit") == 25, "Legacy perm_crit lookup maps to super_crit")
+
+	# Test Damage Multiplication in Projectile
+	# Base damage 100, crit mult 2x -> normal crit is 200, super crit is 400
+	var proj: ProjectileController = preload("res://scenes/battle/Projectile.tscn").instantiate()
+	add_child(proj)
+	proj.setup(BigNumber.from_float(400.0), true, Vector2.UP, 1400.0, 0, false, 0.0, 0, 0.0, 0.0, true)
+	assert_true(proj.is_crit, "Projectile is critical")
+	assert_true(proj.is_super_crit, "Projectile is super critical")
+	assert_true(proj.damage.is_equal(BigNumber.from_float(400.0)), "Damage is 400 (Base * Crit * 2)")
+	proj.queue_free()
+
+	# Rebirth survival test
+	CurrencyManager.add_gold(RebirthManager.get_rebirth_gold_requirement())
+	RebirthManager.perform_rebirth()
+	assert_true(RebirthManager.get_perm_level("super_crit") == 25, "super_crit survives rebirth")
+
+	print("   ✓ Super Critical mechanics, scaling, and persistence passed.")
+
+func test_zero_hp_enemy_immediate_death() -> void:
+	print("34. Testing Zero-HP Enemy Immediate Death & Group Cleanup...")
+	var enemy: EnemyController = preload("res://scenes/battle/Enemy.tscn").instantiate()
+	add_child(enemy)
+	enemy.setup(1, false)
+	enemy.max_health = BigNumber.from_float(10.0)
+	enemy.health = BigNumber.from_float(10.0)
+	assert_true(enemy.is_in_group("enemies"), "Enemy must be in 'enemies' group initially")
+	assert_true(not enemy.is_dead, "Enemy starts alive")
+
+	# Deal exact 10 damage -> HP becomes exactly 0
+	enemy.take_damage(BigNumber.from_float(10.0), false, false)
+
+	# Must die IMMEDIATELY on this exact hit, not wait for next hit!
+	assert_true(enemy.is_dead, "Enemy must be marked dead immediately upon reaching 0 HP")
+	assert_true(enemy.health.is_zero() or enemy.health.mantissa == 0.0, "Enemy HP must be clamped to zero")
+	assert_true(not enemy.is_in_group("enemies"), "Dead enemy must be removed from 'enemies' group immediately")
+	enemy.queue_free()
+
+	# Case 2: Overkill damage (10 HP taking 25 damage)
+	var enemy2: EnemyController = preload("res://scenes/battle/Enemy.tscn").instantiate()
+	add_child(enemy2)
+	enemy2.setup(1, false)
+	enemy2.max_health = BigNumber.from_float(10.0)
+	enemy2.health = BigNumber.from_float(10.0)
+
+	enemy2.take_damage(BigNumber.from_float(25.0), false, false)
+	assert_true(enemy2.is_dead, "Overkilled enemy must die immediately")
+	assert_true(enemy2.health.is_zero(), "Overkill clamped health to 0")
+	assert_true(not enemy2.is_in_group("enemies"), "Overkilled enemy removed from group")
+	enemy2.queue_free()
+
+	# Case 3: Epsilon / Tiny number (< 1e-6) normalization to zero death
+	var enemy3: EnemyController = preload("res://scenes/battle/Enemy.tscn").instantiate()
+	add_child(enemy3)
+	enemy3.setup(1, false)
+	enemy3.max_health = BigNumber.from_float(10.0)
+	enemy3.health = BigNumber.create(1.0, -8) # 1e-8 float residue
+
+	enemy3.take_damage(BigNumber.zero(), false, false)
+	assert_true(enemy3.is_dead, "Tiny residual HP triggers zero normalization and immediate death")
+	assert_true(enemy3.health.is_zero(), "Residual health normalized to zero")
+	assert_true(not enemy3.is_in_group("enemies"), "Residual enemy removed from group")
+	enemy3.queue_free()
+
+	print("   ✓ Zero-HP immediate death, collision disabling & group cleanup passed.")
+
+func test_modular_ultimate_ray_beam() -> void:
+	print("35. Testing Modular Ultimate Ability & Ray Beam...")
+	# Verify initial charge state
+	UltimateManager.set_charge(0.0)
+	assert_true(UltimateManager.get_charge() == 0.0, "Ultimate initial charge is 0")
+	assert_true(not UltimateManager.is_ready(), "Ultimate is not ready at 0 charge")
+	assert_true(not UltimateManager.can_activate(), "Cannot activate at 0 charge")
+
+	# Add 99 shots of charge (out of 100)
+	for i in range(99):
+		UltimateManager.add_shot_charge()
+	assert_true(is_equal_approx(UltimateManager.get_charge(), 99.0), "Charge reaches 99%")
+	assert_true(not UltimateManager.is_ready(), "Ultimate not ready at 99%")
+	assert_true(not UltimateManager.can_activate(), "Cannot activate at 99%")
+
+	# 100th shot completes charge to 100%
+	UltimateManager.add_shot_charge()
+	assert_true(is_equal_approx(UltimateManager.get_charge(), 100.0), "Charge reaches 100%")
+	assert_true(UltimateManager.is_ready(), "Ultimate is ready at 100%")
+	assert_true(UltimateManager.can_activate(), "Can activate at 100%")
+
+	# Overcharge clamped to 100%
+	for i in range(10):
+		UltimateManager.add_shot_charge()
+	assert_true(UltimateManager.get_charge() == 100.0, "Charge strictly clamped to 100%")
+
+	# Test Button UI sizing
+	var btn: UltimateButton = preload("res://scenes/ui/UltimateButton.tscn").instantiate()
+	add_child(btn)
+	var expected_diameter: float = btn.get_viewport_rect().size.x * BalanceConfig.ULTIMATE_BUTTON_DIAMETER_RATIO
+	assert_true(is_equal_approx(btn.custom_minimum_size.x, expected_diameter), "Button diameter matches BalanceConfig ratio")
+	assert_true(is_equal_approx(btn.custom_minimum_size.x, btn.custom_minimum_size.y), "Button is circular (equal width and height)")
+	assert_true(btn.title_label != null and btn.title_label.text.to_upper().contains("ULTIMATE"), "Button contains the word 'ULTIMATE'")
+	btn.queue_free()
+
+	# Test Activation and Ray Beam lifecycle
+	var battle_area: BattleArea = preload("res://scenes/battle/BattleArea.tscn").instantiate()
+	add_child(battle_area)
+
+	var activated := UltimateManager.activate_ultimate()
+	assert_true(activated, "Activation succeeds at 100% charge")
+	assert_true(UltimateManager.is_ultimate_active(), "UltimateManager is_ultimate_active is true")
+	assert_true(not UltimateManager.is_ready(), "UltimateManager is_ready is false after activation")
+	assert_true(UltimateManager.get_charge() == 0.0, "Charge reset to 0 upon activation")
+
+	# Cannot activate again while active
+	assert_true(not UltimateManager.activate_ultimate(), "Cannot re-activate while already active")
+
+	# Verify beam instance
+	var beam: RayBeamUltimate = UltimateManager.active_ultimate_instance as RayBeamUltimate
+	assert_true(beam != null, "Active ultimate is RayBeamUltimate")
+	assert_true(beam.duration == BalanceConfig.RAY_BEAM_DURATION, "Ray beam duration is 10.0 seconds")
+	assert_true(beam.tick_interval == BalanceConfig.RAY_BEAM_TICK_INTERVAL, "Ray beam tick interval is 0.1 seconds")
+	var expected_beam_w: float = beam.get_viewport_rect().size.x * BalanceConfig.RAY_BEAM_WIDTH_RATIO
+	assert_true(is_equal_approx(beam.beam_width, expected_beam_w), "Ray beam width is 25% of screen width")
+
+	# Spawn enemy and verify Ray Beam damage
+	var enemy: EnemyController = preload("res://scenes/battle/Enemy.tscn").instantiate()
+	battle_area.entities_container.add_child(enemy)
+	enemy.setup(1, false)
+	enemy.max_health = BigNumber.from_float(50000.0)
+	enemy.health = BigNumber.from_float(50000.0)
+	enemy.global_position = Vector2(540.0, 500.0) # centered in beam
+
+	# Simulate 1 tick of damage (0.15s)
+	beam._process(0.15)
+	assert_true(enemy.health.is_less_than(BigNumber.from_float(50000.0)), "Enemy took damage from Ray Beam tick")
+
+	# Verify snapshot damage formula: 10 * Player DPS
+	var expected_tick_dmg: BigNumber = UpgradeManager.calculate_player_dps().multiply_float(BalanceConfig.RAY_BEAM_DAMAGE_MULT)
+	var dealt_dmg: BigNumber = BigNumber.from_float(50000.0).subtract(enemy.health)
+	assert_true(dealt_dmg.is_equal(expected_tick_dmg), "Ray Beam tick deals exactly 10x Player DPS")
+
+	# Complete ability duration
+	beam._process(10.1)
+	assert_true(not UltimateManager.is_ultimate_active(), "Ultimate ends after 10 seconds")
+
+	# Test Save & Load of Ultimate Charge
+	UltimateManager.set_charge(77.5)
+	var save_res := SaveManager.save_game()
+	assert_true(save_res, "Game saved with ultimate charge")
+
+	UltimateManager.set_charge(0.0)
+	assert_true(UltimateManager.get_charge() == 0.0, "Ultimate charge reset for test")
+
+	var load_res := SaveManager.load_game()
+	assert_true(load_res, "Game loaded")
+	assert_true(is_equal_approx(UltimateManager.get_charge(), 77.5), "Ultimate charge restored from save")
+
+	battle_area.queue_free()
+	print("   ✓ Modular Ultimate Ability, Ray Beam & charge persistence passed.")

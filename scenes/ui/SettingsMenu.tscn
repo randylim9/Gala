@@ -65,7 +65,7 @@ theme_override_constants/separation = 12
 
 [node name="HeaderTitle" type="Label" parent="Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 30
 theme_override_colors/font_color = Color(0.7, 0.85, 1, 1)
 text = "SETTINGS & AUTOMATION"
 horizontal_alignment = 1
@@ -97,20 +97,20 @@ theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.85, 0.9, 1, 1)
 text = "AUDIO CONTROLS"
 
 [node name="SfxBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox"]
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 text = "SOUND EFFECTS: ON"
 
 [node name="MusicBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox"]
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 text = "BACKGROUND MUSIC: ON"
 
 [node name="AutomationBox" type="PanelContainer" parent="Margin/VBox/Scroll/ContentVBox"]
@@ -130,20 +130,20 @@ theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Margin/VBox/Scroll/ContentVBox/AutomationBox/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.85, 0.9, 1, 1)
 text = "AUTOMATION POLICY"
 
 [node name="AutoAimBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/AutomationBox/Margin/VBox"]
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 text = "AUTO AIM: OFF"
 
 [node name="AutoRebirthBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/AutomationBox/Margin/VBox"]
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 text = "AUTO REBIRTH: OFF"
 
 [node name="DataBox" type="PanelContainer" parent="Margin/VBox/Scroll/ContentVBox"]
@@ -163,28 +163,28 @@ theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.85, 0.9, 1, 1)
 text = "GAME DATA & PROGRESSION"
 
 [node name="SaveNowBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 text = "💾 SAVE PROGRESS NOW"
 
 [node name="SaveFeedbackLabel" type="Label" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.3, 1, 0.6, 1)
 text = "✓ Game Saved Successfully!"
 horizontal_alignment = 1
 
 [node name="ResetDataBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
 text = "⚠️ RESET DATA (START OVER)"
 
@@ -204,9 +204,9 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="ExitBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/ExitBox/Margin/VBox"]
-custom_minimum_size = Vector2(0, 60)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
 text = "🚪 EXIT GAME"
 
@@ -230,17 +230,17 @@ grow_vertical = 2
 color = Color(0, 0, 0, 0.75)
 
 [node name="Dialog" type="PanelContainer" parent="ConfirmOverlay"]
-custom_minimum_size = Vector2(800, 360)
+custom_minimum_size = Vector2(840, 380)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -400.0
-offset_top = -180.0
-offset_right = 400.0
-offset_bottom = 180.0
+offset_left = -420.0
+offset_top = -190.0
+offset_right = 420.0
+offset_bottom = 190.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_dialog")
@@ -258,7 +258,7 @@ theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="ConfirmOverlay/Dialog/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 30
 theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
 text = "RESET ALL PROGRESS?"
 horizontal_alignment = 1
@@ -266,7 +266,7 @@ horizontal_alignment = 1
 [node name="Desc" type="Label" parent="ConfirmOverlay/Dialog/Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 21
 theme_override_colors/font_color = Color(0.85, 0.88, 0.95, 1)
 text = "This will permanently wipe your Gold, Diamonds, Standard Upgrades, Permanent Ascension perks, and Stage history.
 
@@ -278,16 +278,16 @@ layout_mode = 2
 theme_override_constants/separation = 20
 
 [node name="BtnCancel" type="Button" parent="ConfirmOverlay/Dialog/Margin/VBox/HBox"]
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 text = "CANCEL"
 
 [node name="BtnYes" type="Button" parent="ConfirmOverlay/Dialog/Margin/VBox/HBox"]
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(1, 0.3, 0.3, 1)
 text = "⚠️ RESET EVERYTHING ⚠️"

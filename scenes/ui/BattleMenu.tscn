@@ -1,6 +1,7 @@
-[gd_scene load_steps=5 format=3 uid="uid://c12battlemenu"]
+[gd_scene load_steps=6 format=3 uid="uid://c12battlemenu"]
 
 [ext_resource type="Script" path="res://scripts/ui/BattleMenu.gd" id="1_bmenu"]
+[ext_resource type="PackedScene" uid="uid://bultbtnscene" path="res://scenes/ui/UltimateButton.tscn" id="2_ubtn"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
 bg_color = Color(0.06, 0.07, 0.11, 1)
@@ -99,6 +100,9 @@ theme_override_constants/outline_size = 4
 text = "0"
 vertical_alignment = 1
 
+[node name="UltimateButton" parent="Margin/VBox/CurrencyHBox" instance=ExtResource("2_ubtn")]
+layout_mode = 2
+
 [node name="DiamondBox" type="PanelContainer" parent="Margin/VBox/CurrencyHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -137,23 +141,23 @@ theme_override_constants/separation = 16
 alignment = 1
 
 [node name="PrevStageBtn" type="Button" parent="Margin/VBox/StageSelectHBox"]
-custom_minimum_size = Vector2(180, 60)
+custom_minimum_size = Vector2(180, 64)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("StyleBoxFlat_navbtn")
 text = "◀ PREV"
 
 [node name="StageNumBtn" type="Button" parent="Margin/VBox/StageSelectHBox"]
-custom_minimum_size = Vector2(300, 64)
+custom_minimum_size = Vector2(300, 68)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 28
 theme_override_styles/normal = SubResource("StyleBoxFlat_navbtn")
 text = "STAGE 1 🗺"
 
 [node name="NextStageBtn" type="Button" parent="Margin/VBox/StageSelectHBox"]
-custom_minimum_size = Vector2(180, 60)
+custom_minimum_size = Vector2(180, 64)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("StyleBoxFlat_navbtn")
 text = "NEXT ▶"
 
@@ -165,52 +169,52 @@ columns = 4
 
 [node name="DamageTitle" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
 text = "Bullet Dmg:"
 
 [node name="DamageVal" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(1, 0.6, 0.3, 1)
 text = "10"
 
 [node name="SpeedTitle" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
 text = "Fire Rate:"
 
 [node name="SpeedVal" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
 text = "2.5/s"
 
 [node name="CritTitle" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
 text = "Crit Rate:"
 
 [node name="CritVal" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(1, 0.9, 0.2, 1)
 text = "5% (x1.5)"
 
 [node name="GoldTitle" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
 text = "Gold Bonus:"
 
 [node name="GoldVal" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 theme_override_colors/font_color = Color(0.3, 1, 0.5, 1)
 text = "x1.00"

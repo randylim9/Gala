@@ -136,9 +136,18 @@ func fire_projectiles() -> void:
 	var damage: BigNumber = UpgradeManager.get_player_damage()
 	var crit_chance: float = UpgradeManager.get_crit_chance()
 	var is_crit: bool = (randf() < crit_chance)
+	var is_super_crit: bool = false
 
 	if is_crit:
 		damage = damage.mul_float(UpgradeManager.get_crit_multiplier())
+		var super_crit_chance: float = UpgradeManager.get_super_crit_chance()
+		if super_crit_chance > 0.0 and randf() < super_crit_chance:
+			is_super_crit = true
+			damage = damage.mul_float(BalanceConfig.SUPER_CRIT_DAMAGE_MULTIPLIER)
+
+	# Charge ultimate ability (exactly 1 increment per player firing action)
+	if Engine.has_singleton("UltimateManager") or is_instance_valid(UltimateManager):
+		UltimateManager.add_shot_charge()
 
 	var spawn_pos: Vector2 = muzzle.global_position if muzzle else global_position
 
@@ -159,7 +168,7 @@ func fire_projectiles() -> void:
 		var proj: ProjectileController = projectile_scene.instantiate()
 		get_parent().add_child(proj)
 		proj.global_position = spawn_pos + Vector2(float(i - (count - 1) / 2.0) * 5.0, 0)
-		proj.setup(damage, is_crit, dir, 1400.0, UpgradeManager.get_pierce_count(), UpgradeManager.get_explosive_level() > 0, homing, frigid_lvl, fractal_pct, fracture_th)
+		proj.setup(damage, is_crit, dir, 1400.0, UpgradeManager.get_pierce_count(), UpgradeManager.get_explosive_level() > 0, homing, frigid_lvl, fractal_pct, fracture_th, is_super_crit)
 
 	AudioManager.play_sfx("shoot")
 

@@ -72,6 +72,22 @@ const REBIRTH_POINT_BASE: float = 1.0
 const OFFLINE_DURATION_CAP_SECONDS: float = 86400.0 # 24 hours
 const OFFLINE_EFFICIENCY: float = 0.85 # 85% of active farming rate
 
+# --- Super Critical Permanent Upgrade ---
+const SUPER_CRIT_BASE_COST: float = 15.0
+const SUPER_CRIT_COST_MULT: float = 1.45
+const SUPER_CRIT_CHANCE_PER_LEVEL: float = 0.01 # 1% chance per level
+const SUPER_CRIT_MAX_CHANCE: float = 0.25      # 25% max chance
+const SUPER_CRIT_MAX_LEVEL: int = 25
+const SUPER_CRIT_DAMAGE_MULTIPLIER: float = 2.0 # Multiplies already-calculated critical damage by 2x
+
+# --- Modular Ultimate Ability System ---
+const ULTIMATE_SHOTS_REQUIRED: int = 100        # 100 valid player shots for 100% charge
+const RAY_BEAM_DURATION: float = 10.0           # 10 seconds duration
+const RAY_BEAM_TICK_INTERVAL: float = 0.1       # Damage tick every 0.1 seconds
+const RAY_BEAM_DAMAGE_MULT: float = 10.0        # Each tick deals 10x Player DPS
+const RAY_BEAM_WIDTH_RATIO: float = 0.25        # 25% of viewport width
+const ULTIMATE_BUTTON_DIAMETER_RATIO: float = 0.12 # Compact circular button (~130px) that does not overlap drag handle
+
 # --- Bullet Special Effects Balance ---
 # Unlocks at 5 completed rebirths. Permanent across all subsequent rebirths.
 const BULLET_EFFECTS_MIN_REBIRTHS: int = 5

@@ -78,7 +78,7 @@ horizontal_alignment = 1
 
 [node name="HighestLabel" type="Label" parent="Panel/Margin/VBox/Header"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.7, 0.78, 0.9, 1)
 text = "Highest Stage Cleared: Stage 0"
 horizontal_alignment = 1
@@ -95,7 +95,7 @@ theme_override_constants/v_separation = 12
 columns = 4
 
 [node name="CloseButton" type="Button" parent="Panel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 60)
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 26
 text = "✖ CLOSE"

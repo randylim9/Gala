@@ -30,29 +30,29 @@ theme_override_constants/separation = 12
 alignment = 1
 
 [node name="BtnBattle" type="Button" parent="HBox"]
-custom_minimum_size = Vector2(240, 80)
+custom_minimum_size = Vector2(245, 84)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 30
 text = "⚔ BATTLE"
 
 [node name="BtnUpgrade" type="Button" parent="HBox"]
-custom_minimum_size = Vector2(240, 80)
+custom_minimum_size = Vector2(245, 84)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 30
 text = "⚡ UPGRADE"
 
 [node name="BtnRebirth" type="Button" parent="HBox"]
-custom_minimum_size = Vector2(240, 80)
+custom_minimum_size = Vector2(245, 84)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 30
 text = "🔄 REBIRTH"
 
 [node name="BtnSettings" type="Button" parent="HBox"]
-custom_minimum_size = Vector2(240, 80)
+custom_minimum_size = Vector2(245, 84)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 30
 text = "⚙ SETTINGS"

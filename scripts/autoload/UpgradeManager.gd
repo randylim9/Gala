@@ -322,10 +322,26 @@ func get_player_speed() -> float:
 
 func get_crit_chance() -> float:
 	var base := BalanceConfig.BASE_CRIT_CHANCE
-	var chance: float = base + get_level("crit_chance") * 0.02   # was 0.015
-	if is_instance_valid(RebirthManager):
-		chance += RebirthManager.get_perm_crit_bonus()
+	var chance: float = base + get_level("crit_chance") * 0.02
 	return minf(0.95, chance)
+
+func get_super_crit_chance() -> float:
+	if is_instance_valid(RebirthManager):
+		return RebirthManager.get_super_crit_chance()
+	return 0.0
+
+func calculate_player_dps() -> BigNumber:
+	var base_dmg := get_player_damage()
+	var attack_spd := get_attack_speed()
+	var proj_count := float(get_projectile_count())
+	var crit_ch := get_crit_chance()
+	var crit_mult := get_crit_multiplier()
+	var super_crit_ch := get_super_crit_chance()
+
+	var effective_crit_mult: float = (1.0 - super_crit_ch) * crit_mult + super_crit_ch * (crit_mult * BalanceConfig.SUPER_CRIT_DAMAGE_MULTIPLIER)
+	var avg_hit_mult: float = (1.0 - crit_ch) * 1.0 + crit_ch * effective_crit_mult
+	var sustained_dps := base_dmg.mul_float(avg_hit_mult * attack_spd * proj_count)
+	return sustained_dps
 
 func get_crit_multiplier() -> float:
 	var base := BalanceConfig.BASE_CRIT_MULTIPLIER

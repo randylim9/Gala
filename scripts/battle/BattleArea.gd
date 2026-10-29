@@ -7,7 +7,6 @@ extends Control
 @onready var progress_bar: ProgressBar = $TopBar/StageInfoContainer/ProgressBar
 @onready var progress_label: Label = $TopBar/StageInfoContainer/ProgressBar/ProgressLabel
 @onready var auto_button: Button = $TopBar/ButtonsColumn/AutoButton
-@onready var focus_battle_button: Button = $TopBar/ButtonsColumn/FocusBattleButton
 @onready var speed_up_button: Button = $TopBar/ButtonsColumn/SpeedUpButton
 @onready var toast_notification: PanelContainer = $ToastNotification
 @onready var toast_label: Label = $ToastNotification/ToastLabel
@@ -43,10 +42,8 @@ func _ready() -> void:
 	StageManager.stage_progress_changed.connect(_on_stage_progress_changed)
 	# Connect top toggle buttons
 	auto_button.toggled.connect(_on_auto_button_toggled)
-	focus_battle_button.toggled.connect(_on_focus_battle_button_toggled)
 	speed_up_button.toggled.connect(_on_speed_up_button_toggled)
 	GameManager.auto_targeting_toggled.connect(_on_auto_targeting_toggled_by_manager)
-	GameManager.focus_battle_toggled.connect(_on_focus_battle_toggled_by_manager)
 	GameManager.speed_up_toggled.connect(_on_speed_up_toggled_by_manager)
 
 	# Setup player
@@ -56,7 +53,6 @@ func _ready() -> void:
 	# Start initial stage
 	StageManager.start_stage(StageManager.current_stage)
 	update_auto_button_visuals()
-	update_focus_button_visuals()
 	update_speed_up_button_visuals()
 
 func setup_player() -> void:
@@ -211,19 +207,10 @@ func _on_auto_button_toggled(button_pressed: bool) -> void:
 	GameManager.set_auto_targeting(button_pressed)
 	update_auto_button_visuals()
 
-func _on_focus_battle_button_toggled(button_pressed: bool) -> void:
-	GameManager.set_focus_battle(button_pressed)
-	update_focus_button_visuals()
-
 func _on_auto_targeting_toggled_by_manager(enabled: bool) -> void:
 	if auto_button.button_pressed != enabled:
 		auto_button.button_pressed = enabled
 	update_auto_button_visuals()
-
-func _on_focus_battle_toggled_by_manager(enabled: bool) -> void:
-	if focus_battle_button.button_pressed != enabled:
-		focus_battle_button.button_pressed = enabled
-	update_focus_button_visuals()
 
 func _gui_input(event: InputEvent) -> void:
 	if player_instance and is_instance_valid(player_instance):
@@ -233,11 +220,6 @@ func update_auto_button_visuals() -> void:
 	var enabled := GameManager.auto_targeting_enabled
 	auto_button.text = "AUTO: ON" if enabled else "AUTO: OFF"
 	auto_button.modulate = Color(0.2, 1.0, 0.5) if enabled else Color(0.7, 0.7, 0.7)
-
-func update_focus_button_visuals() -> void:
-	var enabled := GameManager.focus_battle_enabled
-	focus_battle_button.text = "FOCUS: ON" if enabled else "FOCUS: OFF"
-	focus_battle_button.modulate = Color(1.0, 0.8, 0.2) if enabled else Color(0.7, 0.7, 0.7)
 
 func _on_speed_up_button_toggled(button_pressed: bool) -> void:
 	# Guard: only allow enabling on eligible stages

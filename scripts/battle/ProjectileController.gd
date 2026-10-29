@@ -7,6 +7,7 @@ extends Area2D
 
 var damage: BigNumber = BigNumber.from_float(10.0)
 var is_crit: bool = false
+var is_super_crit: bool = false
 var speed: float = 1400.0
 var direction: Vector2 = Vector2.UP
 var pierce_remaining: int = 0
@@ -27,9 +28,10 @@ func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 	# _draw is called once by Godot after _ready automatically; no queue_redraw needed here.
 
-func setup(p_damage: BigNumber, p_is_crit: bool, p_dir: Vector2, p_speed: float = 1400.0, p_pierce: int = 0, p_explosive: bool = false, p_homing: float = 0.0, p_frigid_lvl: int = -1, p_fractal_pct: float = -1.0, p_fracture_th: float = -1.0) -> void:
+func setup(p_damage: BigNumber, p_is_crit: bool, p_dir: Vector2, p_speed: float = 1400.0, p_pierce: int = 0, p_explosive: bool = false, p_homing: float = 0.0, p_frigid_lvl: int = -1, p_fractal_pct: float = -1.0, p_fracture_th: float = -1.0, p_is_super_crit: bool = false) -> void:
 	damage = p_damage
 	is_crit = p_is_crit
+	is_super_crit = p_is_super_crit
 	direction = p_dir.normalized()
 	speed = p_speed
 	pierce_remaining = p_pierce
@@ -158,7 +160,9 @@ func trigger_explosion(hit_enemy: Area2D) -> void:
 
 func _draw() -> void:
 	var color_outer: Color
-	if is_crit:
+	if is_super_crit:
+		color_outer = Color(1.0, 0.15, 0.25, 0.75) # blazing crimson red
+	elif is_crit:
 		color_outer = Color(1.0, 0.85, 0.2, 0.45)
 	elif frigid_level > 0:
 		color_outer = Color(0.35, 0.9, 1.0, 0.5) # frosty cyan glow
@@ -170,7 +174,9 @@ func _draw() -> void:
 		color_outer = Color(0.2, 0.8, 1.0, 0.4)
 
 	var color_core: Color
-	if is_crit:
+	if is_super_crit:
+		color_core = Color(1.0, 0.85, 0.9, 1.0)
+	elif is_crit:
 		color_core = Color(1.0, 0.95, 0.5, 1.0)
 	elif frigid_level > 0:
 		color_core = Color(0.85, 0.98, 1.0, 1.0)
@@ -181,8 +187,8 @@ func _draw() -> void:
 	else:
 		color_core = Color(0.8, 0.95, 1.0, 1.0)
 
-	var width := 8.0 if (is_crit or pierce_remaining > 0) else 6.0
-	var length := 32.0 if (is_crit or pierce_remaining > 0) else 24.0
+	var width := 10.0 if is_super_crit else (8.0 if (is_crit or pierce_remaining > 0) else 6.0)
+	var length := 38.0 if is_super_crit else (32.0 if (is_crit or pierce_remaining > 0) else 24.0)
 
 	# Outer glow
 	draw_rect(Rect2(-width, -length * 0.5, width * 2.0, length), color_outer, true)

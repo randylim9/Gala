@@ -116,13 +116,13 @@ theme_override_constants/separation = 8
 
 [node name="StageLabel" type="Label" parent="TopBar/StageInfoContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 40
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 text = "STAGE 1"
 
 [node name="ProgressBar" type="ProgressBar" parent="TopBar/StageInfoContainer"]
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_pbar_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_pbar_fill")
@@ -137,7 +137,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 text = "Enemies: 3 / 10"
@@ -150,25 +150,17 @@ theme_override_constants/separation = 8
 alignment = 1
 
 [node name="AutoButton" type="Button" parent="TopBar/ButtonsColumn"]
-custom_minimum_size = Vector2(180, 54)
+custom_minimum_size = Vector2(190, 58)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 toggle_mode = true
 text = "AUTO: OFF"
 
-[node name="FocusBattleButton" type="Button" parent="TopBar/ButtonsColumn"]
-custom_minimum_size = Vector2(180, 54)
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
-toggle_mode = true
-text = "FOCUS: OFF"
-
 [node name="SpeedUpButton" type="Button" parent="TopBar/ButtonsColumn"]
-custom_minimum_size = Vector2(180, 54)
+custom_minimum_size = Vector2(190, 58)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 toggle_mode = true
 text = "SPEED: 1×"
@@ -210,7 +202,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 22
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 5
 text = "15.0K / 15.0K HP"

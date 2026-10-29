@@ -26,7 +26,10 @@ func display_earnings(duration_sec: float, gold: BigNumber, farm_stage: int, mul
 	else:
 		time_str = "%d Minutes" % maxi(1, minutes)
 
-	duration_label.text = "You were offline for %s" % time_str
+	if duration_sec >= BalanceConfig.OFFLINE_DURATION_CAP_SECONDS:
+		duration_label.text = "Offline for %s (Capped at 24h)" % time_str
+	else:
+		duration_label.text = "You were offline for %s" % time_str
 	stage_label.text = "Automated Farming on Stage %d" % farm_stage
 	gold_label.text = "+%s GOLD" % gold.to_formatted_string()
 	multiplier_label.text = mult_text

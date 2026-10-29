@@ -37,7 +37,7 @@ func populate_stages() -> void:
 
 	for stage_num in range(1, max_unlocked + 1):
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(170, 75)
+		btn.custom_minimum_size = Vector2(190, 85)
 		var is_boss: bool = (stage_num % BalanceConfig.BOSS_STAGE_INTERVAL == 0)
 
 		var text := ""
@@ -50,7 +50,7 @@ func populate_stages() -> void:
 			text += "\n[ACTIVE]"
 
 		btn.text = text
-		btn.add_theme_font_size_override("font_size", 18)
+		btn.add_theme_font_size_override("font_size", 21)
 
 		if is_boss:
 			btn.modulate = Color(1.0, 0.4, 0.4)

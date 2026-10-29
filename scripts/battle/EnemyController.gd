@@ -27,6 +27,7 @@ var original_speed: float = 175.0
 var freeze_timer: float = 0.0
 var is_frozen: bool = false
 var is_slowed: bool = false
+var has_been_frozen: bool = false
 var frigid_slow_percentage: float = 0.0
 
 # --- Accumulated damage display ---
@@ -58,6 +59,12 @@ func _ready() -> void:
 	# itself once max_health and health are correctly set.
 
 func setup(stage: int, p_is_boss: bool = false) -> void:
+	is_dead = false
+	if not is_in_group("enemies"):
+		add_to_group("enemies")
+	monitoring = true
+	monitorable = true
+
 	is_boss = p_is_boss
 	max_health = BalanceConfig.get_enemy_health(stage, is_boss)
 	health = max_health.copy()
@@ -76,23 +83,34 @@ func setup(stage: int, p_is_boss: bool = false) -> void:
 
 	original_speed = speed
 
+	# Reset Frigid status
+	freeze_timer = 0.0
+	is_frozen = false
+	is_slowed = false
+	has_been_frozen = false
+	frigid_slow_percentage = 0.0
+
 	update_health_display()
 	queue_redraw()
 
 func apply_frigid(level: int) -> void:
-	if is_dead or level <= 0:
+	# Bosses are immune to freeze and slow
+	if is_dead or level <= 0 or is_boss:
 		return
-
-	# Freeze lasts exactly 3.0 seconds independent of frame rate
-	# Re-hitting refreshes freeze duration
-	freeze_timer = BalanceConfig.FRIGID_FREEZE_DURATION
-	is_frozen = true
-	speed = 0.0
 
 	# Calculate permanent slow percentage: min(level * 3%, 67%)
 	var slow_pct: float = BalanceConfig.calculate_frigid_slow(level)
 	frigid_slow_percentage = maxf(frigid_slow_percentage, slow_pct)
 	is_slowed = true
+
+	# Each enemy can only be frozen ONCE in its lifetime to prevent perma-freeze
+	if not has_been_frozen:
+		has_been_frozen = true
+		freeze_timer = BalanceConfig.FRIGID_FREEZE_DURATION
+		is_frozen = true
+		speed = 0.0
+	elif not is_frozen:
+		speed = original_speed * (1.0 - frigid_slow_percentage)
 
 	queue_redraw()
 
@@ -152,17 +170,27 @@ func fire_boss_attack() -> void:
 		var dir := Vector2.DOWN.rotated(ang)
 		p.setup(dir, 480.0)
 
-func take_damage(amount: BigNumber, is_crit: bool) -> void:
+func take_damage(amount: BigNumber, is_crit: bool = false, is_super_crit: bool = false) -> void:
 	if is_dead:
 		return
 
 	health = health.sub(amount)
+
+	# Check zero/negative HP immediately and clamp
+	if health.is_zero() or health.is_negative() or health.is_less_equal(BigNumber.zero()) or health.exponent <= -6:
+		health = BigNumber.zero()
+		update_health_display()
+		if is_boss:
+			boss_health_changed.emit(health, max_health)
+		die()
+		return
+
 	flash_timer = 0.08
 	queue_redraw()
 	update_health_display()
 
 	# Audio feedback
-	AudioManager.play_sfx("crit" if is_crit else "hit")
+	AudioManager.play_sfx("crit" if (is_crit or is_super_crit) else "hit")
 
 	# Visual hit sparks — position must be set BEFORE add_child so _ready()
 	# fires (and starts emitting) with the correct world position already set.
@@ -170,20 +198,19 @@ func take_damage(amount: BigNumber, is_crit: bool) -> void:
 		var sparks: HitSparks = hit_sparks_scene.instantiate()
 		sparks.global_position = global_position
 		get_parent().add_child(sparks)
-		sparks.setup(Color(1.0, 0.45, 0.2) if is_crit else Color(1.0, 0.9, 0.3), 1.35 if is_crit else 1.0)
+		var spark_color := Color(1.0, 0.15, 0.3) if is_super_crit else (Color(1.0, 0.45, 0.2) if is_crit else Color(1.0, 0.9, 0.3))
+		var spark_scale := 1.7 if is_super_crit else (1.35 if is_crit else 1.0)
+		sparks.setup(spark_color, spark_scale)
 
 	if is_boss:
 		boss_health_changed.emit(health, max_health)
 
 	# Accumulate damage for deferred display instead of spawning one node per hit
 	pending_damage = pending_damage.add(amount)
-	if is_crit:
+	if is_super_crit or is_crit:
 		pending_is_crit = true
 	if damage_display_timer <= 0.0:
 		damage_display_timer = DAMAGE_DISPLAY_INTERVAL
-
-	if health.is_zero() or health.is_negative():
-		die()
 
 func _flush_damage_number() -> void:
 	## Emit the accumulated damage total as a single floating label, then reset.
@@ -201,6 +228,11 @@ func die() -> void:
 	if is_dead:
 		return
 	is_dead = true
+
+	# Immediately unregister from enemies group and disable collisions so no additional hits occur
+	remove_from_group("enemies")
+	set_deferred("monitoring", false)
+	set_deferred("monitorable", false)
 
 	# Audio and explosion feedback
 	AudioManager.play_sfx("boss" if is_boss else "explosion")

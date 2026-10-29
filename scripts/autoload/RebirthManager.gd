@@ -22,7 +22,7 @@ var permanent_upgrades: Dictionary = {
 	"perm_damage": 0,
 	"perm_gold": 0,
 	"perm_speed": 0,
-	"perm_crit": 0,
+	"super_crit": 0,
 	"perm_boss_damage": 0,
 	"perm_offline": 0,
 	"frigid": 0,
@@ -55,13 +55,13 @@ var permanent_configs: Dictionary = {
 		"cost_mult": 2.0,
 		"max_level": 40
 	},
-	"perm_crit": {
-		"name": "Fatal Precision",
-		"icon": "🎯",
-		"desc": "+3% Critical Chance per level",
+	"super_crit": {
+		"name": "Super Critical",
+		"icon": "💥",
+		"desc": "+1% Super Crit Chance (x2 Crit Dmg)",
 		"base_cost": 2.0,
-		"cost_mult": 2.0,
-		"max_level": 25
+		"cost_mult": 1.45,
+		"max_level": BalanceConfig.SUPER_CRIT_MAX_LEVEL
 	},
 	"perm_boss_damage": {
 		"name": "Titan Vanquisher",
@@ -172,6 +172,8 @@ func get_perm_config(id: String) -> Dictionary:
 	return {}
 
 func get_perm_level(id: String) -> int:
+	if id == "perm_crit":
+		return permanent_upgrades.get("super_crit", 0)
 	return permanent_upgrades.get(id, 0)
 
 func get_perm_cost(id: String) -> BigNumber:
@@ -248,8 +250,12 @@ func get_perm_gold_multiplier() -> float:
 func get_perm_attack_speed_multiplier() -> float:
 	return 1.0 + float(get_perm_level("perm_speed")) * 0.25
 
+func get_super_crit_chance() -> float:
+	var lvl := get_perm_level("super_crit")
+	return minf(BalanceConfig.SUPER_CRIT_MAX_CHANCE, float(lvl) * BalanceConfig.SUPER_CRIT_CHANCE_PER_LEVEL)
+
 func get_perm_crit_bonus() -> float:
-	return float(get_perm_level("perm_crit")) * 0.03
+	return 0.0
 
 func get_perm_boss_multiplier() -> float:
 	return 1.0 + float(get_perm_level("perm_boss_damage")) * 0.40

@@ -29,7 +29,6 @@ func _ready() -> void:
 	bottom_navigation.tab_changed.connect(_on_tab_changed)
 	drag_handle.gui_input.connect(_on_drag_handle_gui_input)
 	backdrop_dismiss.gui_input.connect(_on_backdrop_dismiss_gui_input)
-	GameManager.focus_battle_toggled.connect(_on_focus_battle_toggled)
 
 	# Initial layout setup
 	menu_sheet.offset_top = MAX_TOP_Y
@@ -67,16 +66,7 @@ func switch_tab(tab_name: String) -> void:
 	rebirth_menu.visible = (tab_name == "rebirth")
 	settings_menu.visible = (tab_name == "settings")
 
-func _on_focus_battle_toggled(enabled: bool) -> void:
-	if enabled and is_expanded:
-		# Collapse immediately when Focus Battle is activated
-		set_expanded(false, true)
-	update_drag_handle_visuals()
-
 func _on_drag_handle_gui_input(event: InputEvent) -> void:
-	if GameManager.focus_battle_enabled:
-		return
-
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			_start_drag(event.global_position.y)
@@ -125,14 +115,9 @@ func _end_drag(global_y: float) -> void:
 		set_expanded(should_expand, true)
 
 func toggle_expanded() -> void:
-	if GameManager.focus_battle_enabled:
-		return
 	set_expanded(not is_expanded, true)
 
 func set_expanded(p_expanded: bool, animate: bool = true) -> void:
-	if p_expanded and GameManager.focus_battle_enabled:
-		return
-
 	is_expanded = p_expanded
 	if backdrop_dismiss:
 		backdrop_dismiss.visible = is_expanded
@@ -154,16 +139,11 @@ func update_drag_handle_visuals() -> void:
 	if not drag_label or not drag_pill:
 		return
 
-	if GameManager.focus_battle_enabled:
-		drag_label.text = "🔒 FOCUS BATTLE ACTIVE (MENU LOCKED)"
-		drag_label.modulate = Color(1.0, 0.8, 0.3)
-		drag_pill.modulate = Color(0.8, 0.6, 0.2, 0.5)
+	if is_expanded:
+		drag_label.text = "▼ DRAG DOWN TO COLLAPSE ▼"
+		drag_label.modulate = Color(0.6, 0.8, 1.0)
+		drag_pill.modulate = Color(0.3, 0.7, 1.0, 0.8)
 	else:
-		if is_expanded:
-			drag_label.text = "▼ DRAG DOWN TO COLLAPSE ▼"
-			drag_label.modulate = Color(0.6, 0.8, 1.0)
-			drag_pill.modulate = Color(0.3, 0.7, 1.0, 0.8)
-		else:
-			drag_label.text = "▲ DRAG UP TO EXTEND MENU ▲"
-			drag_label.modulate = Color(0.7, 0.85, 1.0)
-			drag_pill.modulate = Color(0.4, 0.8, 1.0, 0.8)
+		drag_label.text = "▲ DRAG UP TO EXTEND MENU ▲"
+		drag_label.modulate = Color(0.7, 0.85, 1.0)
+		drag_pill.modulate = Color(0.4, 0.8, 1.0, 0.8)

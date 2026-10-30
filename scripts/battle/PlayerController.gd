@@ -173,36 +173,6 @@ func fire_projectiles() -> void:
 	AudioManager.play_sfx("shoot")
 
 func _draw() -> void:
-	# Sci-fi player ship: triangular dart with dual wings and cyan thruster
-	var ship_points: PackedVector2Array = [
-		Vector2(0, -32),
-		Vector2(28, 24),
-		Vector2(14, 16),
-		Vector2(0, 24),
-		Vector2(-14, 16),
-		Vector2(-28, 24)
-	]
-	var ship_color := Color(0.1, 0.45, 0.85)
-	var border_color := Color(0.3, 0.8, 1.0)
-
-	draw_colored_polygon(ship_points, ship_color)
-	draw_polyline(ship_points, border_color, 3.0)
-
-	# Cockpit crystal
-	var cockpit: PackedVector2Array = [
-		Vector2(0, -18),
-		Vector2(8, 0),
-		Vector2(0, 6),
-		Vector2(-8, 0)
-	]
-	draw_colored_polygon(cockpit, Color(0.8, 1.0, 1.0, 0.9))
-
-	# Thruster flames
-	var thruster_left: PackedVector2Array = [Vector2(-10, 22), Vector2(-6, 32), Vector2(-2, 22)]
-	var thruster_right: PackedVector2Array = [Vector2(2, 22), Vector2(6, 32), Vector2(10, 22)]
-	draw_colored_polygon(thruster_left, Color(0.0, 0.9, 1.0, 0.8))
-	draw_colored_polygon(thruster_right, Color(0.0, 0.9, 1.0, 0.8))
-
 	# Energy shield on hit
 	if hit_flash_timer > 0.0:
 		draw_circle(Vector2(0, 0), 38.0, Color(0.2, 0.8, 1.0, 0.45))

@@ -1,17 +1,23 @@
-[gd_scene load_steps=3 format=3 uid="uid://c9player"]
+[gd_scene format=3 uid="uid://daplayer"]
 
-[ext_resource type="Script" path="res://scripts/battle/PlayerController.gd" id="1_player"]
+[ext_resource type="Script" uid="uid://cto01l6rvxn2n" path="res://scripts/battle/PlayerController.gd" id="1_player"]
+[ext_resource type="Texture2D" uid="uid://qe6h60tymock" path="res://assets/ships/player_ship.png" id="2_ship"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 24.0
 
-[node name="Player" type="Area2D"]
+[node name="Player" type="Area2D" unique_id=2094560761]
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("1_player")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1851157394]
+show_behind_parent = true
+scale = Vector2(0.12, 0.12)
+texture = ExtResource("2_ship")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=652116584]
 shape = SubResource("CircleShape2D_1")
 
-[node name="Muzzle" type="Marker2D" parent="."]
+[node name="Muzzle" type="Marker2D" parent="." unique_id=11891905]
 position = Vector2(0, -36)

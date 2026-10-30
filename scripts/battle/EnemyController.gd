@@ -38,16 +38,14 @@ var pending_is_crit: bool = false      # true if any hit in the window was a cri
 var damage_display_timer: float = 0.0
 const DAMAGE_DISPLAY_INTERVAL: float = 0.18  # seconds between damage number flushes
 
+var _last_draw_state: int = -1  # 0=normal, 1=flash, 2=frozen, 3=slowed
+
 @onready var health_bar: ProgressBar = $HealthBar
 @onready var health_label: Label = $HealthBar/Label
 
 var damage_number_scene: PackedScene = preload("res://scenes/effects/DamageNumber.tscn")
 var enemy_projectile_scene: PackedScene = preload("res://scenes/battle/EnemyProjectile.tscn")
-var hit_sparks_scene: PackedScene = preload("res://scenes/effects/HitSparks.tscn")
 var explosion_scene: PackedScene = preload("res://scenes/effects/ExplosionEffect.tscn")
-
-const HitSparks = preload("res://scripts/battle/HitSparks.gd")
-const ExplosionEffect = preload("res://scripts/battle/ExplosionEffect.gd")
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -112,7 +110,7 @@ func apply_frigid(level: int) -> void:
 	elif not is_frozen:
 		speed = original_speed * (1.0 - frigid_slow_percentage)
 
-	queue_redraw()
+	_maybe_redraw()
 
 func _physics_process(delta: float) -> void:
 	if is_dead:
@@ -126,7 +124,7 @@ func _physics_process(delta: float) -> void:
 			is_frozen = false
 			freeze_timer = 0.0
 			speed = original_speed * (1.0 - frigid_slow_percentage)
-			queue_redraw()
+			_maybe_redraw()
 	elif is_slowed:
 		speed = original_speed * (1.0 - frigid_slow_percentage)
 
@@ -150,7 +148,7 @@ func _physics_process(delta: float) -> void:
 	if flash_timer > 0.0:
 		flash_timer -= delta
 		if flash_timer <= 0.0:
-			queue_redraw()
+			_maybe_redraw()
 
 	# Flush accumulated damage number on interval
 	if damage_display_timer > 0.0:
@@ -186,21 +184,17 @@ func take_damage(amount: BigNumber, is_crit: bool = false, is_super_crit: bool =
 		return
 
 	flash_timer = 0.08
-	queue_redraw()
+	_maybe_redraw()
 	update_health_display()
 
 	# Audio feedback
 	AudioManager.play_sfx("crit" if (is_crit or is_super_crit) else "hit")
 
-	# Visual hit sparks — position must be set BEFORE add_child so _ready()
-	# fires (and starts emitting) with the correct world position already set.
-	if hit_sparks_scene and get_parent():
-		var sparks: HitSparks = hit_sparks_scene.instantiate()
-		sparks.global_position = global_position
-		get_parent().add_child(sparks)
+	# Visual hit sparks — pooled version eliminates per-hit instantiation overhead.
+	if HitSparkPool.instance:
 		var spark_color := Color(1.0, 0.15, 0.3) if is_super_crit else (Color(1.0, 0.45, 0.2) if is_crit else Color(1.0, 0.9, 0.3))
 		var spark_scale := 1.7 if is_super_crit else (1.35 if is_crit else 1.0)
-		sparks.setup(spark_color, spark_scale)
+		HitSparkPool.instance.acquire(global_position, spark_color, spark_scale)
 
 	if is_boss:
 		boss_health_changed.emit(health, max_health)
@@ -238,7 +232,10 @@ func die() -> void:
 	AudioManager.play_sfx("boss" if is_boss else "explosion")
 	AudioManager.play_haptic(75 if is_boss else 35)
 
-	if explosion_scene and get_parent():
+	# Pooled explosion — avoids instantiation overhead on mobile
+	if ExplosionPool.instance:
+		ExplosionPool.instance.acquire(global_position, is_boss)
+	elif explosion_scene and get_parent():
 		var expl: ExplosionEffect = explosion_scene.instantiate()
 		expl.global_position = global_position
 		get_parent().add_child(expl)
@@ -290,12 +287,32 @@ func update_health_display() -> void:
 		health_label.text = health.clamp_zero().to_formatted_string()
 
 func spawn_damage_number(text: String, color: Color, scale_fact: float) -> void:
-	if not damage_number_scene:
+	# Pooled path — avoids instantiation overhead on mobile
+	if DamageNumberPool.instance:
+		var offset := Vector2(randf_range(-20, 20), randf_range(-30, 0))
+		DamageNumberPool.instance.acquire(global_position + offset, text, color, scale_fact)
+		return
+	# Fallback if pool not ready (e.g. in tests)
+	if not damage_number_scene or not get_parent():
 		return
 	var num: DamageNumber = damage_number_scene.instantiate()
 	num.global_position = global_position + Vector2(randf_range(-20, 20), randf_range(-30, 0))
 	get_parent().add_child(num)
 	num.setup(text, color, scale_fact)
+
+func _maybe_redraw() -> void:
+	var new_state: int
+	if flash_timer > 0.0:
+		new_state = 1
+	elif is_frozen:
+		new_state = 2
+	elif is_slowed:
+		new_state = 3
+	else:
+		new_state = 0
+	if new_state != _last_draw_state:
+		_last_draw_state = new_state
+		queue_redraw()
 
 func _draw() -> void:
 	var is_flashing := flash_timer > 0.0

@@ -50,6 +50,19 @@ func _ready() -> void:
 	setup_player()
 	original_entities_pos = entities_container.position
 
+	# Initialise effect object pools
+	var hsp := HitSparkPool.new()
+	hsp.name = "HitSparkPool"
+	entities_container.add_child(hsp)
+
+	var dnp := DamageNumberPool.new()
+	dnp.name = "DamageNumberPool"
+	entities_container.add_child(dnp)
+
+	var exp := ExplosionPool.new()
+	exp.name = "ExplosionPool"
+	entities_container.add_child(exp)
+
 	# Start initial stage
 	StageManager.start_stage(StageManager.current_stage)
 	update_auto_button_visuals()
@@ -126,6 +139,9 @@ func spawn_enemy(is_boss: bool) -> void:
 
 func clear_all_enemies_and_projectiles() -> void:
 	for child in entities_container.get_children():
+		# Skip pool nodes themselves — they persist across stages
+		if child is HitSparkPool or child is DamageNumberPool or child is ExplosionPool:
+			continue
 		if child is EnemyController or child is ProjectileController or child is DamageNumber or child is EnemyProjectile or child is CPUParticles2D:
 			child.queue_free()
 

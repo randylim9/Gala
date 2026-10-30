@@ -83,7 +83,7 @@ const SUPER_CRIT_MAX_LEVEL: int = 25
 const SUPER_CRIT_DAMAGE_MULTIPLIER: float = 2.0 # Multiplies already-calculated critical damage by 2x
 
 # --- Modular Ultimate Ability System ---
-const ULTIMATE_SHOTS_REQUIRED: int = 1000        # 100 valid player shots for 100% charge
+const ULTIMATE_SHOTS_REQUIRED: int = 100         # 100 valid player shots for 100% charge
 const RAY_BEAM_DURATION: float = 10.0           # 10 seconds duration
 const RAY_BEAM_TICK_INTERVAL: float = 0.1       # Damage tick every 0.1 seconds
 const RAY_BEAM_DAMAGE_MULT: float = 10.0        # Each tick deals 10x Player DPS

@@ -1,15 +1,21 @@
 class_name ExplosionEffect
 extends CPUParticles2D
 
-## Lightweight burst explosion for enemy defeats, with boss scaling and zero shader overhead.
+## Poolable burst explosion for enemy defeats.
+
+var active: bool = false
+var pool_owner = null  # ExplosionPool — typed as Variant to avoid circular dependency
+var _life_timer: float = 0.0
 
 func _ready() -> void:
-	emitting = true
-	var timer := get_tree().create_timer(lifetime + 0.05)
-	timer.timeout.connect(queue_free)
+	emitting = false
+	visible = false
+	active = false
+	set_process(false)
 
-func setup(is_boss: bool = false) -> void:
-	if is_boss:
+func fire(world_pos: Vector2, p_is_boss: bool) -> void:
+	global_position = world_pos
+	if p_is_boss:
 		amount = 36
 		lifetime = 0.55
 		initial_velocity_min = 250.0
@@ -25,3 +31,23 @@ func setup(is_boss: bool = false) -> void:
 		scale_amount_min = 3.0
 		scale_amount_max = 6.0
 		color = Color(1.0, 0.65, 0.2, 1.0)
+	_life_timer = lifetime + 0.05
+	active = true
+	visible = true
+	emitting = true
+	set_process(true)
+
+## Legacy shim for old non-pooled callers.
+func setup(p_is_boss: bool = false) -> void:
+	fire(global_position, p_is_boss)
+
+func _process(delta: float) -> void:
+	_life_timer -= delta
+	if _life_timer <= 0.0:
+		set_process(false)
+		if pool_owner:
+			pool_owner.release(self)
+		else:
+			visible = false
+			emitting = false
+			active = false

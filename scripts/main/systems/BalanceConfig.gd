@@ -108,6 +108,7 @@ const FRACTAL_COST_MULT: float = 1.85
 const FRACTAL_MAX_LEVEL: int = 20
 const FRACTAL_PERCENT_PER_LEVEL: float = 0.001 # 0.1%
 const FRACTAL_MAX_PERCENT: float = 0.02       # 2.0%
+const FRACTAL_BOSS_RATIO: float = 0.25        # Bosses take 1/4 of Fractal damage
 
 # 3. Fracture: Instant execution if Current HP <= % of Max HP up to 20% (cap at lvl 10)
 const FRACTURE_BASE_COST: float = 20.0

@@ -112,8 +112,21 @@ func apply_frigid(level: int) -> void:
 
 	_maybe_redraw()
 
+func _is_health_depleted() -> bool:
+	if health == null or health.is_zero() or health.is_negative() or health.is_less_equal(BigNumber.zero()):
+		return true
+	if health.exponent < 0:
+		return true
+	if health.exponent < 3 and health.to_float() < 0.05:
+		return true
+	return false
+
 func _physics_process(delta: float) -> void:
 	if is_dead:
+		return
+
+	if _is_health_depleted():
+		die()
 		return
 
 	# Frigid Freeze and Slow processing
@@ -175,7 +188,7 @@ func take_damage(amount: BigNumber, is_crit: bool = false, is_super_crit: bool =
 	health = health.sub(amount)
 
 	# Check zero/negative HP immediately and clamp
-	if health.is_zero() or health.is_negative() or health.is_less_equal(BigNumber.zero()) or health.exponent <= -6:
+	if _is_health_depleted():
 		health = BigNumber.zero()
 		update_health_display()
 		if is_boss:
@@ -222,6 +235,7 @@ func die() -> void:
 	if is_dead:
 		return
 	is_dead = true
+	health = BigNumber.zero()
 
 	# Immediately unregister from enemies group and disable collisions so no additional hits occur
 	remove_from_group("enemies")
@@ -267,8 +281,10 @@ func update_health_display() -> void:
 	if not health_bar:
 		return
 
-	if max_health.is_zero():
+	if max_health.is_zero() or _is_health_depleted():
 		health_bar.value = 0
+		if health_label:
+			health_label.text = "0"
 		return
 
 	var ratio: float = 0.0

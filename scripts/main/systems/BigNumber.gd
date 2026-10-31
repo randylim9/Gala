@@ -251,12 +251,14 @@ func to_float() -> float:
 # --- Formatting ---
 
 func to_formatted_string() -> String:
-	if is_zero():
+	if is_zero() or is_negative():
 		return "0"
 
 	var abs_exp := exponent
 	if abs_exp < 3:
 		var val := to_float()
+		if val < 0.05:
+			return "0"
 		if abs(val - round(val)) < 0.001:
 			return str(int(round(val)))
 		return "%.1f" % val

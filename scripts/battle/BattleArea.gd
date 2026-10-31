@@ -172,8 +172,9 @@ func _on_stage_started(stage_num: int, is_boss: bool) -> void:
 func _on_boss_health_changed(cur_hp: BigNumber, max_hp: BigNumber) -> void:
 	if not boss_hud or not boss_health_bar:
 		return
+	var is_depleted := (cur_hp == null or cur_hp.is_zero() or cur_hp.is_negative() or cur_hp.exponent < 0 or (cur_hp.exponent < 3 and cur_hp.to_float() < 0.05))
 	var ratio: float = 0.0
-	if not max_hp.is_zero() and cur_hp.is_greater_than(BigNumber.zero()):
+	if not max_hp.is_zero() and cur_hp.is_greater_than(BigNumber.zero()) and not is_depleted:
 		var exp_diff := max_hp.exponent - cur_hp.exponent
 		if exp_diff == 0:
 			ratio = clampf(cur_hp.mantissa / max_hp.mantissa, 0.0, 1.0)
@@ -183,7 +184,8 @@ func _on_boss_health_changed(cur_hp: BigNumber, max_hp: BigNumber) -> void:
 			ratio = 1.0
 
 	boss_health_bar.value = ratio * 100.0
-	boss_hp_label.text = "%s / %s HP" % [cur_hp.clamp_zero().to_formatted_string(), max_hp.to_formatted_string()]
+	var cur_str: String = "0" if is_depleted else cur_hp.clamp_zero().to_formatted_string()
+	boss_hp_label.text = "%s / %s HP" % [cur_str, max_hp.to_formatted_string()]
 
 func _on_boss_defeated_event(gold: BigNumber, diamonds: int) -> void:
 	boss_hud.visible = false

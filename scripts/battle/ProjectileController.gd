@@ -123,9 +123,11 @@ func _on_area_entered(area: Area2D) -> void:
 			return
 
 	# 4. Otherwise, calculate Fractal's bonus damage using the enemy's current HP before the hit.
+	# Bosses take 1/4 (25%) of Fractal percentage damage so they don't die too fast.
 	var fractal_damage := BigNumber.zero()
 	if fractal_pct > 0.0 and enemy.health.is_greater_than(BigNumber.zero()):
-		fractal_damage = enemy.health.mul_float(fractal_pct)
+		var fractal_effective_pct := fractal_pct * (BalanceConfig.FRACTAL_BOSS_RATIO if enemy.is_boss else 1.0)
+		fractal_damage = enemy.health.mul_float(fractal_effective_pct)
 
 	# 5. Apply normal projectile damage and Fractal bonus damage through the existing damage pipeline.
 	var actual_damage := damage

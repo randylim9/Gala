@@ -432,3 +432,30 @@ func reset_for_rebirth() -> void:
 	for key in upgrade_levels.keys():
 		upgrade_levels[key] = 0
 	stats_updated.emit()
+
+func refund_all_upgrades() -> Dictionary:
+	var refunded_gold := BigNumber.zero()
+	var refunded_diamonds := BigNumber.zero()
+
+	for id in upgrade_levels.keys():
+		var lvl: int = upgrade_levels[id]
+		if lvl > 0:
+			var cost := get_total_cost(id, 0, lvl)
+			var cfg: Dictionary = upgrade_configs.get(id, {})
+			if cfg.get("currency", "gold") == "diamond":
+				refunded_diamonds = refunded_diamonds.add(cost)
+			else:
+				refunded_gold = refunded_gold.add(cost)
+			upgrade_levels[id] = 0
+			upgrade_purchased.emit(id, 0)
+
+	if refunded_gold.is_greater_than(BigNumber.zero()):
+		CurrencyManager.add_gold(refunded_gold)
+	if refunded_diamonds.is_greater_than(BigNumber.zero()):
+		CurrencyManager.add_diamonds(refunded_diamonds)
+
+	stats_updated.emit()
+	return {
+		"gold": refunded_gold,
+		"diamonds": refunded_diamonds
+	}

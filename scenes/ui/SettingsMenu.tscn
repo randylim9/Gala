@@ -181,6 +181,21 @@ theme_override_colors/font_color = Color(0.3, 1, 0.6, 1)
 text = "✓ Game Saved Successfully!"
 horizontal_alignment = 1
 
+[node name="RefundUpgradeBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+text = "🔄 REFUND UPGRADE"
+
+[node name="RefundFeedbackLabel" type="Label" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.3, 1, 0.6, 1)
+text = "✓ Upgrades Refunded Successfully!"
+horizontal_alignment = 1
+
 [node name="ResetDataBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2

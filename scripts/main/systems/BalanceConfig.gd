@@ -83,7 +83,7 @@ const SUPER_CRIT_MAX_LEVEL: int = 25
 const SUPER_CRIT_DAMAGE_MULTIPLIER: float = 2.0 # Multiplies already-calculated critical damage by 2x
 
 # --- Modular Ultimate Ability System ---
-const ULTIMATE_SHOTS_REQUIRED: int = 1000        # 100 valid player shots for 100% charge
+const ULTIMATE_SHOTS_REQUIRED: int = 100         # 100 valid player shots for 100% charge
 const RAY_BEAM_DURATION: float = 10.0           # 10 seconds duration
 const RAY_BEAM_TICK_INTERVAL: float = 0.1       # Damage tick every 0.1 seconds
 const RAY_BEAM_DAMAGE_MULT: float = 10.0        # Each tick deals 10x Player DPS
@@ -108,6 +108,7 @@ const FRACTAL_COST_MULT: float = 1.85
 const FRACTAL_MAX_LEVEL: int = 20
 const FRACTAL_PERCENT_PER_LEVEL: float = 0.001 # 0.1%
 const FRACTAL_MAX_PERCENT: float = 0.02       # 2.0%
+const FRACTAL_BOSS_RATIO: float = 0.25        # Bosses take 1/4 of Fractal damage
 
 # 3. Fracture: Instant execution if Current HP <= % of Max HP up to 20% (cap at lvl 10)
 const FRACTURE_BASE_COST: float = 20.0

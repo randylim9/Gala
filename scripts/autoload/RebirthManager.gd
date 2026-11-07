@@ -94,7 +94,7 @@ var bullet_effect_configs: Dictionary = {
 	"fractal": {
 		"name": "Fractal",
 		"icon": "💠",
-		"desc": "Each bullet hit deals additional damage based on the enemy's current HP. Damage scales with level, up to 2% of current HP per hit.",
+		"desc": "Each bullet hit deals additional damage based on the enemy's current HP (bosses take 1/4 damage). Damage scales with level, up to 2% of current HP per hit.",
 		"base_cost": BalanceConfig.FRACTAL_BASE_COST,
 		"cost_mult": BalanceConfig.FRACTAL_COST_MULT,
 		"max_level": BalanceConfig.FRACTAL_MAX_LEVEL,
@@ -209,6 +209,36 @@ func buy_permanent_upgrade(id: String) -> bool:
 	UpgradeManager.stats_updated.emit()
 	AudioManager.play_sfx("upgrade")
 	return true
+
+func get_perm_total_cost(id: String, level: int) -> BigNumber:
+	if level <= 0:
+		return BigNumber.zero()
+	var cfg := get_perm_config(id)
+	if cfg.is_empty():
+		return BigNumber.zero()
+	var base_cost: float = cfg.get("base_cost", 1.0)
+	var r: float = cfg.get("cost_mult", 1.0)
+	var total := BigNumber.zero()
+	for i in range(level):
+		var cost := BigNumber.from_float(base_cost).mul(BigNumber.from_float(r).pow_int(i))
+		total = total.add(cost)
+	return total
+
+func refund_all_permanent_upgrades() -> BigNumber:
+	var refunded_rp := BigNumber.zero()
+	for id in permanent_upgrades.keys():
+		var lvl: int = permanent_upgrades[id]
+		if lvl > 0:
+			var cost := get_perm_total_cost(id, lvl)
+			refunded_rp = refunded_rp.add(cost)
+			permanent_upgrades[id] = 0
+			permanent_upgrade_purchased.emit(id, 0)
+
+	if refunded_rp.is_greater_than(BigNumber.zero()):
+		CurrencyManager.add_rebirth_points(refunded_rp)
+
+	UpgradeManager.stats_updated.emit()
+	return refunded_rp
 
 # --- Bullet Special Effects Logic & Formulas ---
 

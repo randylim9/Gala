@@ -11,6 +11,8 @@ extends Control
 
 @onready var save_now_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/SaveNowBtn
 @onready var save_feedback_label: Label = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/SaveFeedbackLabel
+@onready var refund_upgrade_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/RefundUpgradeBtn
+@onready var refund_feedback_label: Label = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/RefundFeedbackLabel
 @onready var reset_data_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/ResetDataBtn
 
 @onready var exit_game_btn: Button = $Margin/VBox/Scroll/ContentVBox/ExitBox/Margin/VBox/ExitBtn
@@ -25,6 +27,7 @@ func _ready() -> void:
 	auto_aim_btn.pressed.connect(_on_auto_aim_pressed)
 	auto_rebirth_btn.pressed.connect(_on_auto_rebirth_pressed)
 	save_now_btn.pressed.connect(_on_save_now_pressed)
+	refund_upgrade_btn.pressed.connect(_on_refund_upgrade_pressed)
 	reset_data_btn.pressed.connect(_on_reset_data_pressed)
 	exit_game_btn.pressed.connect(_on_exit_game_pressed)
 
@@ -33,6 +36,7 @@ func _ready() -> void:
 
 	confirm_overlay.visible = false
 	save_feedback_label.visible = false
+	refund_feedback_label.visible = false
 	update_all_visuals()
 
 func update_all_visuals() -> void:
@@ -78,6 +82,19 @@ func _on_save_now_pressed() -> void:
 	get_tree().create_timer(2.0).timeout.connect(func():
 		if is_instance_valid(save_feedback_label):
 			save_feedback_label.visible = false
+	)
+
+func _on_refund_upgrade_pressed() -> void:
+	AudioManager.play_sfx("upgrade")
+	UpgradeManager.refund_all_upgrades()
+	RebirthManager.refund_all_permanent_upgrades()
+	SaveManager.save_game()
+
+	refund_feedback_label.visible = true
+	refund_feedback_label.text = "✓ Upgrades Refunded Successfully!"
+	get_tree().create_timer(2.5).timeout.connect(func():
+		if is_instance_valid(refund_feedback_label):
+			refund_feedback_label.visible = false
 	)
 
 func _on_reset_data_pressed() -> void:

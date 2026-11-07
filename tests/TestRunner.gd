@@ -101,6 +101,7 @@ func _ready() -> void:
 	test_zero_hp_enemy_immediate_death()
 	test_modular_ultimate_ray_beam()
 	test_attack_speed_cap_and_ultimate_charge_conversion()
+	test_refund_upgrades()
 
 	print("========================================")
 	print("--- ALL MILESTONES & FEATURE TESTS PASSED! ---")
@@ -1079,6 +1080,22 @@ func test_fractal_special_effect() -> void:
 	# 1.0e25 * 0.02 = 2.0e23 damage. 1.0e25 - 0.02e25 = 0.98e25 = 9.8e24!
 	assert_true(is_equal_approx(enemy.health.mantissa, 9.8) and enemy.health.exponent == 24, "Massive BigNumber HP correctly takes 2% current HP damage")
 
+	# Boss Test: Bosses take 1/4 of Fractal current-HP percentage damage
+	var boss: EnemyController = preload("res://scenes/battle/Enemy.tscn").instantiate()
+	add_child(boss)
+	boss.setup(1, true)
+	boss.max_health = BigNumber.create(1.0, 6) # 1,000,000
+	boss.health = BigNumber.create(1.0, 6)
+	var proj_boss: ProjectileController = preload("res://scenes/battle/Projectile.tscn").instantiate()
+	add_child(proj_boss)
+	# Base damage = 5,000. Fractal = 2% HP (20,000).
+	# Boss takes 1/4 of Fractal damage = 5,000. Total damage = 5,000 base + 5,000 fractal = 10,000.
+	# Remaining HP = 1,000,000 - 10,000 = 990,000 (9.9e5).
+	proj_boss.setup(BigNumber.create(5.0, 3), false, Vector2.UP, 1400.0, 0, false, 0.0, 0, 0.02, 0.0)
+	proj_boss._on_area_entered(boss)
+	assert_true(is_equal_approx(boss.health.mantissa, 9.9) and boss.health.exponent == 5, "Boss takes 1/4 Fractal damage (990,000 HP remaining)")
+	boss.queue_free()
+
 	enemy.queue_free()
 	print("   ✓ Fractal current HP percentage damage and BigNumber scaling passed.")
 
@@ -1318,6 +1335,36 @@ func test_zero_hp_enemy_immediate_death() -> void:
 	assert_true(not enemy3.is_in_group("enemies"), "Residual enemy removed from group")
 	enemy3.queue_free()
 
+	# Case 4: Sub-0.05 HP float residue (e.g. 0.04 HP that previously formatted to "0.0")
+	var enemy4: EnemyController = preload("res://scenes/battle/Enemy.tscn").instantiate()
+	add_child(enemy4)
+	enemy4.setup(1, false)
+	enemy4.max_health = BigNumber.from_float(25.0)
+	enemy4.health = BigNumber.from_float(25.0)
+
+	# Take 24.96 damage leaving 0.04 HP
+	enemy4.take_damage(BigNumber.from_float(24.96), false, false)
+	assert_true(enemy4.is_dead, "Sub-0.05 residual HP triggers immediate death")
+	assert_true(enemy4.health.is_zero(), "Sub-0.05 residual health clamped to zero")
+	assert_true(not enemy4.is_in_group("enemies"), "Enemy removed from group")
+	enemy4.queue_free()
+
+	# Case 5: Boss depleted HP never shows "0.0"
+	var boss: EnemyController = preload("res://scenes/battle/Enemy.tscn").instantiate()
+	add_child(boss)
+	boss.setup(1, true)
+	boss.max_health = BigNumber.from_float(100.0)
+	boss.health = BigNumber.from_float(0.04)
+	assert_true(boss._is_health_depleted(), "Boss with 0.04 HP is recognized as depleted")
+	boss.take_damage(BigNumber.zero(), false, false)
+	assert_true(boss.is_dead, "Boss with 0.04 HP dies immediately on take_damage")
+	assert_true(boss.health.is_zero(), "Boss health clamped to 0")
+	boss.queue_free()
+
+	# Case 6: Verify to_formatted_string never outputs "0.0" for small numbers
+	var small_num := BigNumber.from_float(0.04)
+	assert_true(small_num.to_formatted_string() == "0", "Small numbers format to '0', never '0.0'")
+
 	print("   ✓ Zero-HP immediate death, collision disabling & group cleanup passed.")
 
 func test_modular_ultimate_ray_beam() -> void:
@@ -1473,3 +1520,99 @@ func test_attack_speed_cap_and_ultimate_charge_conversion() -> void:
 	UpgradeManager.upgrade_levels["attack_speed"] = 0
 	UltimateManager.set_charge(0.0)
 	print("   ✓ Attack speed cap, 1:100 excess conversion & Battle Menu stat display passed.")
+
+func test_refund_upgrades() -> void:
+	print("37. Testing Refund All Upgrades (Normal & Rebirth) & Settings Menu Button...")
+
+	# --- 1. Standard Upgrades Refund ---
+	UpgradeManager.reset_for_rebirth()
+	CurrencyManager.gold = BigNumber.from_float(100000.0)
+	CurrencyManager.diamonds = BigNumber.from_int(500)
+
+	var init_gold := CurrencyManager.gold.copy()
+	var init_dia := CurrencyManager.diamonds.copy()
+
+	# Buy several levels of gold and diamond upgrades
+	for i in range(5):
+		UpgradeManager.buy_upgrade("damage", 1)
+	for i in range(3):
+		UpgradeManager.buy_upgrade("attack_speed", 1)
+	for i in range(2):
+		UpgradeManager.buy_upgrade("boss_slayer", 1)
+
+	assert_true(UpgradeManager.get_level("damage") == 5, "Damage upgrade is lvl 5")
+	assert_true(UpgradeManager.get_level("attack_speed") == 3, "Attack speed is lvl 3")
+	assert_true(UpgradeManager.get_level("boss_slayer") == 2, "Boss slayer is lvl 2")
+
+	var gold_after_buys := CurrencyManager.gold.copy()
+	var dia_after_buys := CurrencyManager.diamonds.copy()
+	assert_true(gold_after_buys.is_less_than(init_gold), "Gold was spent on upgrades")
+	assert_true(dia_after_buys.is_less_than(init_dia), "Diamonds were spent on special upgrades")
+
+	var expected_gold_spent := init_gold.sub(gold_after_buys)
+	var expected_dia_spent := init_dia.sub(dia_after_buys)
+
+	# Execute standard upgrade refund
+	var refund_result: Dictionary = UpgradeManager.refund_all_upgrades()
+	assert_true(UpgradeManager.get_level("damage") == 0, "Damage level reset to 0 after refund")
+	assert_true(UpgradeManager.get_level("attack_speed") == 0, "Attack speed reset to 0 after refund")
+	assert_true(UpgradeManager.get_level("boss_slayer") == 0, "Boss slayer reset to 0 after refund")
+
+	# Verify full currency restoration
+	assert_true(is_equal_approx(CurrencyManager.gold.to_float(), init_gold.to_float()), "Full gold refund matches initial gold")
+	assert_true(is_equal_approx(CurrencyManager.diamonds.to_float(), init_dia.to_float()), "Full diamond refund matches initial diamonds")
+
+	# --- 2. Rebirth Permanent Upgrades Refund ---
+	for k in RebirthManager.permanent_upgrades.keys():
+		RebirthManager.permanent_upgrades[k] = 0
+	RebirthManager.rebirth_count = 5 # unlock bullet effects
+	CurrencyManager.rebirth_points = BigNumber.from_int(100)
+	var init_rp := CurrencyManager.rebirth_points.copy()
+
+	for i in range(3):
+		RebirthManager.buy_permanent_upgrade("perm_damage")
+	for i in range(2):
+		RebirthManager.buy_permanent_upgrade("super_crit")
+	for i in range(2):
+		RebirthManager.buy_permanent_upgrade("frigid")
+
+	assert_true(RebirthManager.get_perm_level("perm_damage") == 3, "perm_damage is lvl 3")
+	assert_true(RebirthManager.get_perm_level("super_crit") == 2, "super_crit is lvl 2")
+	assert_true(RebirthManager.get_perm_level("frigid") == 2, "frigid is lvl 2")
+
+	var rp_after_buys := CurrencyManager.rebirth_points.copy()
+	assert_true(rp_after_buys.is_less_than(init_rp), "RP was spent on permanent upgrades")
+
+	# Execute rebirth permanent upgrades refund
+	var rp_refunded: BigNumber = RebirthManager.refund_all_permanent_upgrades()
+	assert_true(RebirthManager.get_perm_level("perm_damage") == 0, "perm_damage level reset to 0")
+	assert_true(RebirthManager.get_perm_level("super_crit") == 0, "super_crit level reset to 0")
+	assert_true(RebirthManager.get_perm_level("frigid") == 0, "frigid level reset to 0")
+	assert_true(RebirthManager.rebirth_count == 5, "Rebirth count is preserved across upgrade refund")
+
+	# Verify full RP currency restoration
+	assert_true(is_equal_approx(CurrencyManager.rebirth_points.mantissa, init_rp.mantissa) and CurrencyManager.rebirth_points.exponent == init_rp.exponent, "Full RP refund matches initial RP balance")
+
+	# --- 3. Settings Menu UI & Button Verification ---
+	# Buy an upgrade in both categories again to test button press
+	UpgradeManager.buy_upgrade("damage", 2)
+	RebirthManager.buy_permanent_upgrade("perm_damage")
+	assert_true(UpgradeManager.get_level("damage") == 2, "Damage upgrade re-purchased")
+	assert_true(RebirthManager.get_perm_level("perm_damage") == 1, "perm_damage re-purchased")
+
+	var settings_menu: SettingsMenu = preload("res://scenes/ui/SettingsMenu.tscn").instantiate()
+	add_child(settings_menu)
+
+	assert_true(settings_menu.refund_upgrade_btn != null, "RefundUpgradeBtn exists in SettingsMenu DataBox")
+	assert_true(settings_menu.refund_upgrade_btn.text.to_upper().contains("REFUND UPGRADE"), "Refund button text contains REFUND UPGRADE")
+	assert_true(settings_menu.refund_feedback_label != null, "RefundFeedbackLabel exists")
+
+	# Trigger refund button action
+	settings_menu._on_refund_upgrade_pressed()
+
+	assert_true(UpgradeManager.get_level("damage") == 0, "Normal upgrade refunded via Settings button")
+	assert_true(RebirthManager.get_perm_level("perm_damage") == 0, "Rebirth upgrade refunded via Settings button")
+	assert_true(settings_menu.refund_feedback_label.visible, "Refund feedback label is displayed on press")
+
+	settings_menu.queue_free()
+	print("   ✓ Refund all upgrades (normal & rebirth) & settings menu button passed.")

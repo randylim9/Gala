@@ -257,6 +257,9 @@ func die() -> void:
 
 	# Calculate gold multiplier
 	var final_gold := gold_reward.mul_float(UpgradeManager.get_gold_multiplier())
+	if Engine.has_singleton("BuffManager") or is_instance_valid(BuffManager):
+		if BuffManager.is_buff_active(BuffData.BUFF_GOLD_2X):
+			final_gold = final_gold.mul_float(2.0)
 	CurrencyManager.add_gold(final_gold, global_position)
 	AudioManager.play_sfx("coin")
 	spawn_damage_number("+" + final_gold.to_formatted_string() + "G", Color(1.0, 0.85, 0.2), 1.15)
@@ -266,9 +269,12 @@ func die() -> void:
 	var dia_dropped: int = 0
 	if randf() < rolled_chance:
 		dia_dropped = diamond_amount
-		var dia_bn := BigNumber.from_int(diamond_amount)
+		if Engine.has_singleton("BuffManager") or is_instance_valid(BuffManager):
+			if BuffManager.is_buff_active(BuffData.BUFF_DIAMOND_2X):
+				dia_dropped *= 2
+		var dia_bn := BigNumber.from_int(dia_dropped)
 		CurrencyManager.add_diamonds(dia_bn, global_position + Vector2(0, -30))
-		spawn_damage_number("+" + str(diamond_amount) + " Dia", Color(0.3, 0.9, 1.0), 1.3)
+		spawn_damage_number("+" + str(dia_dropped) + " Dia", Color(0.3, 0.9, 1.0), 1.3)
 
 	if is_boss:
 		boss_defeated_event.emit(final_gold, dia_dropped)

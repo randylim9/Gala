@@ -190,6 +190,13 @@ theme_override_colors/font_color = Color(0.3, 1, 0.6, 1)
 text = "✓ Upgrades Refunded Successfully!"
 horizontal_alignment = 1
 
+[node name="DebugBubbleBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.4, 0.9, 1, 1)
+text = "🫧 SPAWN BUFF BUBBLE (DEBUG)"
+
 [node name="ResetDataBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2

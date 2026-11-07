@@ -135,15 +135,27 @@ func fire_projectiles() -> void:
 	var count: int = UpgradeManager.get_projectile_count()
 	var damage: BigNumber = UpgradeManager.get_player_damage()
 	var crit_chance: float = UpgradeManager.get_crit_chance()
-	var is_crit: bool = (randf() < crit_chance)
+
+	var is_super_crit_buff: bool = false
+	var is_crit_buff: bool = false
+	if Engine.has_singleton("BuffManager") or is_instance_valid(BuffManager):
+		is_super_crit_buff = BuffManager.is_buff_active(BuffData.BUFF_GUARANTEED_SUPER_CRIT)
+		is_crit_buff = BuffManager.is_buff_active(BuffData.BUFF_GUARANTEED_CRIT)
+
+	var is_crit: bool = is_super_crit_buff or is_crit_buff or (randf() < crit_chance)
 	var is_super_crit: bool = false
 
 	if is_crit:
 		damage = damage.mul_float(UpgradeManager.get_crit_multiplier())
 		var super_crit_chance: float = UpgradeManager.get_super_crit_chance()
-		if super_crit_chance > 0.0 and randf() < super_crit_chance:
+		if is_super_crit_buff or (super_crit_chance > 0.0 and randf() < super_crit_chance):
 			is_super_crit = true
 			damage = damage.mul_float(BalanceConfig.SUPER_CRIT_DAMAGE_MULTIPLIER)
+
+	# Apply 2x Damage buff after critical/super-critical calculation
+	if Engine.has_singleton("BuffManager") or is_instance_valid(BuffManager):
+		if BuffManager.is_buff_active(BuffData.BUFF_DAMAGE_2X):
+			damage = damage.mul_float(2.0)
 
 	# Charge ultimate ability (exactly 1 increment per player firing action)
 	if Engine.has_singleton("UltimateManager") or is_instance_valid(UltimateManager):

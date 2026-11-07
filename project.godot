@@ -26,6 +26,7 @@ RebirthManager="*res://scripts/autoload/RebirthManager.gd"
 SaveManager="*res://scripts/autoload/SaveManager.gd"
 OfflineProgressionManager="*res://scripts/autoload/OfflineProgressionManager.gd"
 UltimateManager="*res://scripts/ultimates/UltimateManager.gd"
+BuffManager="*res://scripts/buffs/BuffManager.gd"
 
 [display]
 

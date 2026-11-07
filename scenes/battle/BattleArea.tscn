@@ -1,6 +1,8 @@
-[gd_scene load_steps=7 format=3 uid="uid://c10battlearea"]
+[gd_scene load_steps=9 format=3 uid="uid://c10battlearea"]
 
 [ext_resource type="Script" path="res://scripts/battle/BattleArea.gd" id="1_battle"]
+[ext_resource type="PackedScene" uid="uid://cactivebuffdisplay01" path="res://scenes/ui/ActiveBuffDisplay.tscn" id="2_actbuff"]
+[ext_resource type="Script" path="res://scripts/ui/BuffBorderGlow.gd" id="3_glow"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
 bg_color = Color(0.04, 0.05, 0.09, 1)
@@ -95,6 +97,17 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
 
+[node name="BuffBorderGlow" type="Control" parent="."]
+z_index = 8
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_glow")
+
 [node name="EntitiesContainer" type="Node2D" parent="."]
 
 [node name="TopBar" type="HBoxContainer" parent="."]
@@ -143,6 +156,16 @@ theme_override_constants/outline_size = 4
 text = "Enemies: 3 / 10"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="DebugBubbleBtn" type="Button" parent="TopBar"]
+custom_minimum_size = Vector2(160, 58)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.4, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "🫧 SPAWN
+BUBBLE"
 
 [node name="ButtonsColumn" type="VBoxContainer" parent="TopBar"]
 layout_mode = 2
@@ -309,3 +332,11 @@ theme_override_constants/h_separation = 24
 text = "Feature unlocked on 2nd rebirth!"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ActiveBuffDisplay" parent="." instance=ExtResource("2_actbuff")]
+z_index = 10
+layout_mode = 1
+offset_left = 30.0
+offset_top = 270.0
+offset_right = -30.0
+offset_bottom = 334.0

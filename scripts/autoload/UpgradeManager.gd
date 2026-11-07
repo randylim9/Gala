@@ -361,6 +361,9 @@ func calculate_player_dps() -> BigNumber:
 	var effective_crit_mult: float = (1.0 - super_crit_ch) * crit_mult + super_crit_ch * (crit_mult * BalanceConfig.SUPER_CRIT_DAMAGE_MULTIPLIER)
 	var avg_hit_mult: float = (1.0 - crit_ch) * 1.0 + crit_ch * effective_crit_mult
 	var sustained_dps := base_dmg.mul_float(avg_hit_mult * attack_spd * proj_count)
+	if Engine.has_singleton("BuffManager") or is_instance_valid(BuffManager):
+		if BuffManager.is_buff_active(BuffData.BUFF_DAMAGE_2X):
+			sustained_dps = sustained_dps.mul_float(2.0)
 	return sustained_dps
 
 func get_crit_multiplier() -> float:

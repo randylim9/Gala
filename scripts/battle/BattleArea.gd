@@ -8,6 +8,7 @@ extends Control
 @onready var progress_label: Label = $TopBar/StageInfoContainer/ProgressBar/ProgressLabel
 @onready var auto_button: Button = $TopBar/ButtonsColumn/AutoButton
 @onready var speed_up_button: Button = $TopBar/ButtonsColumn/SpeedUpButton
+@onready var debug_bubble_btn: Button = $TopBar/DebugBubbleBtn
 @onready var toast_notification: PanelContainer = $ToastNotification
 @onready var toast_label: Label = $ToastNotification/ToastLabel
 
@@ -33,6 +34,10 @@ var enemies_spawned_in_wave: int = 0
 
 var shake_intensity: float = 0.0
 var original_entities_pos: Vector2 = Vector2.ZERO
+@onready var active_buff_display: ActiveBuffDisplay = $ActiveBuffDisplay
+@onready var buff_border_glow: BuffBorderGlow = $BuffBorderGlow
+var buff_bubble_spawner: BuffBubbleSpawner = null
+var buff_notification_scene: PackedScene = preload("res://scenes/ui/BuffNotification.tscn")
 
 func _ready() -> void:
 	# Connect stage signals
@@ -43,6 +48,7 @@ func _ready() -> void:
 	# Connect top toggle buttons
 	auto_button.toggled.connect(_on_auto_button_toggled)
 	speed_up_button.toggled.connect(_on_speed_up_button_toggled)
+	debug_bubble_btn.pressed.connect(_on_debug_bubble_pressed)
 	GameManager.auto_targeting_toggled.connect(_on_auto_targeting_toggled_by_manager)
 	GameManager.speed_up_toggled.connect(_on_speed_up_toggled_by_manager)
 
@@ -67,6 +73,13 @@ func _ready() -> void:
 	StageManager.start_stage(StageManager.current_stage)
 	update_auto_button_visuals()
 	update_speed_up_button_visuals()
+
+	# Setup buff bubble spawner
+	buff_bubble_spawner = BuffBubbleSpawner.new()
+	buff_bubble_spawner.name = "BuffBubbleSpawner"
+	buff_bubble_spawner.setup(self)
+	add_child(buff_bubble_spawner)
+	buff_bubble_spawner.bubble_collected.connect(_on_buff_bubble_collected)
 
 func setup_player() -> void:
 	if player_instance == null:
@@ -231,8 +244,22 @@ func _on_auto_targeting_toggled_by_manager(enabled: bool) -> void:
 	update_auto_button_visuals()
 
 func _gui_input(event: InputEvent) -> void:
+	if is_instance_valid(buff_bubble_spawner) and buff_bubble_spawner.has_active_bubble_at_pos(event.position):
+		return
 	if player_instance and is_instance_valid(player_instance):
 		player_instance.handle_input_event(event)
+
+func _on_debug_bubble_pressed() -> void:
+	AudioManager.play_sfx("click")
+	if is_instance_valid(buff_bubble_spawner):
+		buff_bubble_spawner.force_spawn()
+
+func _on_buff_bubble_collected(buff_id: String) -> void:
+	if buff_notification_scene:
+		var notif: BuffNotification = buff_notification_scene.instantiate()
+		add_child(notif)
+		notif.position = Vector2((size.x - notif.custom_minimum_size.x) * 0.5 if size.x > 0 else 300.0, 480.0)
+		notif.show_buff(buff_id)
 
 func update_auto_button_visuals() -> void:
 	var enabled := GameManager.auto_targeting_enabled

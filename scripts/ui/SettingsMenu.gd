@@ -6,7 +6,6 @@ extends Control
 @onready var sfx_toggle_btn: Button = $Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox/SfxBtn
 @onready var music_toggle_btn: Button = $Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox/MusicBtn
 
-@onready var auto_aim_btn: Button = $Margin/VBox/Scroll/ContentVBox/AutomationBox/Margin/VBox/AutoAimBtn
 @onready var auto_rebirth_btn: Button = $Margin/VBox/Scroll/ContentVBox/AutomationBox/Margin/VBox/AutoRebirthBtn
 
 @onready var save_now_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/SaveNowBtn
@@ -22,7 +21,6 @@ extends Control
 func _ready() -> void:
 	sfx_toggle_btn.pressed.connect(_on_sfx_toggle_pressed)
 	music_toggle_btn.pressed.connect(_on_music_toggle_pressed)
-	auto_aim_btn.pressed.connect(_on_auto_aim_pressed)
 	auto_rebirth_btn.pressed.connect(_on_auto_rebirth_pressed)
 	save_now_btn.pressed.connect(_on_save_now_pressed)
 	reset_data_btn.pressed.connect(_on_reset_data_pressed)
@@ -44,9 +42,6 @@ func update_all_visuals() -> void:
 	music_toggle_btn.modulate = Color(0.3, 1.0, 0.6) if AudioManager.music_enabled else Color(0.7, 0.7, 0.7)
 
 	# Automation
-	auto_aim_btn.text = "AUTO AIM: %s" % ("ON" if GameManager.auto_targeting_enabled else "OFF")
-	auto_aim_btn.modulate = Color(0.2, 0.9, 1.0) if GameManager.auto_targeting_enabled else Color(0.7, 0.7, 0.7)
-
 	auto_rebirth_btn.text = "AUTO REBIRTH: %s" % ("ON" if GameManager.auto_rebirth_enabled else "OFF")
 	auto_rebirth_btn.modulate = Color(1.0, 0.85, 0.3) if GameManager.auto_rebirth_enabled else Color(0.7, 0.7, 0.7)
 
@@ -58,11 +53,6 @@ func _on_sfx_toggle_pressed() -> void:
 func _on_music_toggle_pressed() -> void:
 	AudioManager.play_sfx("click")
 	AudioManager.set_music_enabled(not AudioManager.music_enabled)
-	update_all_visuals()
-
-func _on_auto_aim_pressed() -> void:
-	AudioManager.play_sfx("click")
-	GameManager.toggle_auto_targeting()
 	update_all_visuals()
 
 func _on_auto_rebirth_pressed() -> void:

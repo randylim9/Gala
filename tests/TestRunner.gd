@@ -256,6 +256,7 @@ func test_settings_and_audio_controls() -> void:
 	var settings_menu: SettingsMenu = preload("res://scenes/ui/SettingsMenu.tscn").instantiate()
 	add_child(settings_menu)
 	assert_true(settings_menu.is_inside_tree(), "Settings menu instantiated properly")
+	assert_true(settings_menu.find_child("AutoAimBtn", true, false) == null, "AutoAimBtn is removed from settings menu")
 	settings_menu.queue_free()
 	print("   ✓ Settings and audio controls passed.")
 

@@ -25,6 +25,41 @@ var drag_start_mouse_y: float = 0.0
 var drag_start_offset_top: float = MAX_TOP_Y
 var current_tween: Tween = null
 
+var tutorial_overlay: TutorialOverlay = null
+var _tutorial_prev_tab: String = "battle"
+var _tutorial_prev_expanded: bool = false
+
+## Chapters opened by the player visiting a tab keep that tab open afterwards.
+const TUTORIAL_KEEP_LAYOUT_CHAPTERS: Array[String] = ["upgrade_tab", "rebirth_tab"]
+
+## Targets on the battlefield; the expanded menu sheet would hide them.
+const TUTORIAL_BATTLE_AREA_TARGETS: Array[String] = [
+	"player", "defense_line", "bubble", "boss_hud", "stage_progress", "auto_button", "speed_button",
+]
+
+## UI elements the tutorial can spotlight, as paths relative to Main.
+const TUTORIAL_TARGET_PATHS: Dictionary = {
+	"stage_progress": "BattleArea/TopBar/StageInfoContainer",
+	"auto_button": "BattleArea/TopBar/ButtonsColumn/AutoButton",
+	"speed_button": "BattleArea/TopBar/ButtonsColumn/SpeedUpButton",
+	"boss_hud": "BattleArea/BossHud",
+	"currency": "MenuSheet/ContentArea/BattleMenu/Margin/VBox/CurrencyHBox",
+	"ultimate": "MenuSheet/ContentArea/BattleMenu/Margin/VBox/CurrencyHBox/UltimateButton",
+	"stage_nav": "MenuSheet/ContentArea/BattleMenu/Margin/VBox/StageSelectHBox",
+	"stats": "MenuSheet/ContentArea/BattleMenu/Margin/VBox/StatsGrid",
+	"drag_handle": "MenuSheet/DragHandle",
+	"upgrade_buy_qty": "MenuSheet/ContentArea/UpgradeMenu/Margin/VBox/ControlsHBox",
+	"upgrade_categories": "MenuSheet/ContentArea/UpgradeMenu/Margin/VBox/CategoryHBox",
+	"upgrade_list": "MenuSheet/ContentArea/UpgradeMenu/Margin/VBox/Scroll",
+	"rebirth_banner": "MenuSheet/ContentArea/RebirthMenu/Margin/VBox/PrestigeBanner",
+	"rebirth_button": "MenuSheet/ContentArea/RebirthMenu/Margin/VBox/PrestigeBanner/Margin/VBox/RebirthButton",
+	"rebirth_list": "MenuSheet/ContentArea/RebirthMenu/Margin/VBox/Scroll",
+	"auto_rebirth": "MenuSheet/ContentArea/SettingsMenu/Margin/VBox/Scroll/ContentVBox/AutomationBox",
+	"nav_upgrade": "BottomNavigation/HBox/BtnUpgrade",
+	"nav_rebirth": "BottomNavigation/HBox/BtnRebirth",
+	"offline_popup": "OfflineEarningsPopup/Panel",
+}
+
 func _ready() -> void:
 	bottom_navigation.tab_changed.connect(_on_tab_changed)
 	drag_handle.gui_input.connect(_on_drag_handle_gui_input)
@@ -36,6 +71,7 @@ func _ready() -> void:
 	backdrop_dismiss.visible = false
 	switch_tab("battle")
 	update_drag_handle_visuals()
+	_setup_tutorial()
 
 func _input(event: InputEvent) -> void:
 	if not is_dragging_sheet:
@@ -134,6 +170,89 @@ func set_expanded(p_expanded: bool, animate: bool = true) -> void:
 		menu_sheet.offset_top = target_top_y
 
 	update_drag_handle_visuals()
+
+# ── Tutorial host API (used by TutorialOverlay) ─────────────────────
+
+func _setup_tutorial() -> void:
+	# Own CanvasLayer so it sits above the menu sheet / nav / popups (which use z_index 20-60)
+	# for both drawing and input picking.
+	var layer := CanvasLayer.new()
+	layer.name = "TutorialLayer"
+	layer.layer = 100
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	tutorial_overlay = TutorialOverlay.new()
+	tutorial_overlay.host = self
+	layer.add_child(tutorial_overlay)
+
+	bottom_navigation.tab_changed.connect(TutorialManager.notify_tab_opened)
+	if is_instance_valid(battle_area.buff_bubble_spawner):
+		battle_area.buff_bubble_spawner.bubble_spawned.connect(func(_b): TutorialManager.notify_bubble_spawned())
+	TutorialManager.chapter_started.connect(_on_tutorial_chapter_started)
+	TutorialManager.chapter_finished.connect(_on_tutorial_chapter_finished)
+	TutorialManager.check_progress_unlocks()
+
+func can_show_tutorial(chapter_id: String) -> bool:
+	if is_dragging_sheet:
+		return false
+	var offline_popup := get_node_or_null("OfflineEarningsPopup") as Control
+	var offline_open := offline_popup != null and offline_popup.visible
+	if chapter_id == "offline":
+		return true
+	if offline_open:
+		return false  # let the player claim first
+	if chapter_id == "first_boss" and StageManager.is_boss_stage and not battle_area.boss_hud.visible:
+		return false  # wait for the boss to actually spawn
+	return true
+
+func prepare_tutorial_step(step: Dictionary) -> void:
+	if step.has("tab"):
+		bottom_navigation.select_tab(String(step["tab"]))
+	if step.has("expand"):
+		set_expanded(bool(step["expand"]), false)
+	elif is_expanded and String(step.get("target", "")) in TUTORIAL_BATTLE_AREA_TARGETS:
+		# The expanded sheet covers the battlefield, so pull it down to reveal the target.
+		set_expanded(false, false)
+
+func get_tutorial_target_rect(key: String) -> Rect2:
+	match key:
+		"player":
+			var p := battle_area.player_instance
+			if p and is_instance_valid(p):
+				var c := p.get_global_transform_with_canvas().origin
+				return Rect2(c - Vector2(90, 90), Vector2(180, 180))
+			return Rect2()
+		"defense_line":
+			return Rect2(0, 1290, size.x, 60)
+		"upgrade_first_card":
+			var cards := get_node_or_null("MenuSheet/ContentArea/UpgradeMenu/Margin/VBox/Scroll/CardsContainer")
+			if cards and cards.get_child_count() > 0 and (cards.get_child(0) as Control).is_visible_in_tree():
+				return (cards.get_child(0) as Control).get_global_rect()
+			return Rect2()
+		"bubble":
+			var spawner = battle_area.buff_bubble_spawner
+			if is_instance_valid(spawner) and spawner.has_active_bubble():
+				var b: Control = spawner.active_bubble
+				return b.get_global_rect().grow(16.0)
+			return Rect2()
+	var path: String = TUTORIAL_TARGET_PATHS.get(key, "")
+	if path == "":
+		return Rect2()
+	var node := get_node_or_null(path) as Control
+	if node == null or not node.is_visible_in_tree():
+		return Rect2()
+	# Clip to the visible part of the screen (scroll lists can extend past it).
+	return node.get_global_rect().intersection(Rect2(Vector2.ZERO, size))
+
+func _on_tutorial_chapter_started(_chapter_id: String) -> void:
+	_tutorial_prev_tab = bottom_navigation.current_tab
+	_tutorial_prev_expanded = is_expanded
+
+func _on_tutorial_chapter_finished(chapter_id: String, _skipped: bool) -> void:
+	if chapter_id in TUTORIAL_KEEP_LAYOUT_CHAPTERS:
+		return
+	bottom_navigation.select_tab(_tutorial_prev_tab)
+	set_expanded(_tutorial_prev_expanded, false)
 
 func update_drag_handle_visuals() -> void:
 	if not drag_label or not drag_pill:

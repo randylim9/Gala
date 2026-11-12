@@ -9,6 +9,9 @@ const UltimateButton = preload("res://scripts/ui/UltimateButton.gd")
 const RayBeamUltimate = preload("res://scripts/ultimates/RayBeamUltimate.gd")
 
 func _ready() -> void:
+	# Tutorials pause the tree; keep them off unless a test enables them explicitly
+	TutorialManager.enabled = false
+	TutorialManager.reset_progress()
 	# Clean start for test suite to prevent previous run data contamination
 	if FileAccess.file_exists("user://savegame.json"):
 		DirAccess.remove_absolute("user://savegame.json")
@@ -102,6 +105,7 @@ func _ready() -> void:
 	test_modular_ultimate_ray_beam()
 	test_attack_speed_cap_and_ultimate_charge_conversion()
 	test_refund_upgrades()
+	test_tutorial_system()
 
 	print("========================================")
 	print("--- ALL MILESTONES & FEATURE TESTS PASSED! ---")
@@ -1617,3 +1621,125 @@ func test_refund_upgrades() -> void:
 
 	settings_menu.queue_free()
 	print("   ✓ Refund all upgrades (normal & rebirth) & settings menu button passed.")
+
+func test_tutorial_system() -> void:
+	print("40. Testing Tutorial System (chapters, triggers, save & overlay)...")
+	const SPECIAL_TARGETS: Array[String] = ["player", "defense_line", "bubble", "upgrade_first_card"]
+	const TABS: Array[String] = ["battle", "upgrade", "rebirth", "settings"]
+
+	var main: Main = preload("res://scenes/main/Main.tscn").instantiate()
+	add_child(main)
+
+	# 1. Chapter data integrity: every target key resolves to a real node in Main
+	for id in TutorialData.CHAPTERS.keys():
+		var steps: Array = TutorialData.get_steps(id)
+		assert_true(steps.size() > 0, "Chapter %s must have steps" % id)
+		for step in steps:
+			assert_true(String(step.get("text", "")).length() > 0, "Every step in %s needs text" % id)
+			var target := String(step.get("target", ""))
+			if target != "" and not SPECIAL_TARGETS.has(target):
+				assert_true(Main.TUTORIAL_TARGET_PATHS.has(target), "Unknown tutorial target '%s' in %s" % [target, id])
+				assert_true(main.get_node_or_null(Main.TUTORIAL_TARGET_PATHS[target]) != null, "Target path for '%s' must exist" % target)
+			if step.has("tab"):
+				assert_true(TABS.has(String(step["tab"])), "Invalid tab in %s" % id)
+	assert_true(ResourceLoader.exists(TutorialData.PORTRAIT_PATH), "Placeholder portrait must exist")
+
+	# 2. Queue rules: no duplicates, intro first, completed chapters never re-queue
+	TutorialManager.enabled = true
+	TutorialManager.reset_progress()
+	assert_true(TutorialManager.request("first_bubble"), "first_bubble queues")
+	assert_true(TutorialManager.request("intro"), "intro queues")
+	assert_true(not TutorialManager.request("intro"), "intro must not queue twice")
+	assert_true(not TutorialManager.request("does_not_exist"), "Unknown chapter is rejected")
+	assert_true(TutorialManager.peek_next() == "intro", "Intro jumps to the front of the queue")
+	assert_true(TutorialManager.begin_next() == "intro", "begin_next returns intro")
+	TutorialManager.finish_active()
+	assert_true(TutorialManager.is_completed("intro"), "Finished chapter is marked completed")
+	assert_true(not TutorialManager.request("intro"), "Completed chapter cannot be requested again")
+
+	# 3. Unlock triggers
+	TutorialManager.reset_progress()
+	TutorialManager._check_rebirth_unlocks(5)
+	for id in ["first_rebirth", "speed_up_unlocked", "bullet_effects_unlocked"]:
+		assert_true(TutorialManager.queue.has(id), "Rebirth 5 should queue %s" % id)
+	TutorialManager.reset_progress()
+	TutorialManager._check_rebirth_unlocks(1)
+	assert_true(TutorialManager.queue.has("first_rebirth") and not TutorialManager.queue.has("speed_up_unlocked"), "Rebirth 1 only unlocks first_rebirth chapter")
+	TutorialManager.reset_progress()
+	TutorialManager.notify_tab_opened("upgrade")
+	StageManager.stage_failed.emit(1)
+	assert_true(TutorialManager.queue.has("upgrade_tab"), "Opening Upgrade tab queues its chapter")
+	assert_true(TutorialManager.queue.has("first_breach"), "Stage failure queues first_breach")
+
+	# 4. Save / load round trip + legacy migration
+	TutorialManager.reset_progress()
+	TutorialManager.completed["intro"] = true
+	TutorialManager.completed["upgrade_tab"] = true
+	SaveManager.save_game()
+	TutorialManager.reset_progress()
+	SaveManager.load_game()
+	assert_true(TutorialManager.is_completed("intro") and TutorialManager.is_completed("upgrade_tab"), "Tutorial progress survives save/load")
+	var prev_cleared := StageManager.highest_stage_cleared
+	StageManager.highest_stage_cleared = 3
+	TutorialManager.migrate_legacy_save()
+	assert_true(TutorialManager.is_completed("intro"), "Legacy saves with progress skip the intro")
+	StageManager.highest_stage_cleared = 0
+	var prev_rebirths := RebirthManager.rebirth_count
+	RebirthManager.rebirth_count = 0
+	TutorialManager.migrate_legacy_save()
+	assert_true(not TutorialManager.is_completed("intro"), "Brand-new legacy saves still get the intro")
+	StageManager.highest_stage_cleared = prev_cleared
+	RebirthManager.rebirth_count = prev_rebirths
+
+	# 5. Overlay: pauses, steps through, highlights, skips and restores layout
+	TutorialManager.reset_progress()
+	main.bottom_navigation.select_tab("settings")
+	TutorialManager.queue.clear()
+	TutorialManager.request("intro")
+	var overlay := main.tutorial_overlay
+	var offline_popup: Control = main.get_node("OfflineEarningsPopup")
+	offline_popup.visible = true
+	assert_true(not main.can_show_tutorial("intro"), "Intro waits while the offline popup is open")
+	assert_true(main.can_show_tutorial("offline"), "Offline chapter may show over its popup")
+	offline_popup.visible = false
+
+	overlay._try_start_next()
+	assert_true(overlay.visible and overlay.chapter_id == "intro", "Overlay starts the intro")
+	assert_true(get_tree().paused, "Game is paused while a tutorial is showing")
+	assert_true(main.bottom_navigation.current_tab == "battle", "Intro switches to the Battle tab")
+	assert_true(overlay.portrait.visible and overlay.portrait.texture != null, "Guide portrait is shown")
+	overlay.advance()
+	assert_true(overlay.step_index == 0 and overlay.is_typing_done(), "First tap finishes the typewriter text")
+	overlay.advance()
+	assert_true(overlay.step_index == 1, "Second tap advances to the next step")
+	overlay._update_target()
+	assert_true(overlay.target_rect.has_area(), "Player step spotlights the ship")
+	overlay.end_chapter(true)
+	assert_true(not overlay.visible and not get_tree().paused, "Skipping hides overlay and unpauses")
+	assert_true(TutorialManager.is_completed("intro"), "Skipped chapter counts as seen")
+	assert_true(main.bottom_navigation.current_tab == "settings", "Layout is restored after the chapter")
+
+	# 5b. Battlefield targets collapse an expanded menu sheet, then the layout is restored
+	main.bottom_navigation.select_tab("upgrade")
+	main.set_expanded(true, false)
+	TutorialManager.queue.clear()
+	TutorialManager.request("first_breach")
+	overlay._try_start_next()
+	assert_true(overlay.chapter_id == "first_breach", "Breach chapter starts")
+	assert_true(not main.is_expanded, "Expanded sheet is pulled down to reveal the defense line")
+	overlay._update_target()
+	assert_true(overlay.target_rect.has_area(), "Defense line is spotlighted")
+	overlay.end_chapter(false)
+	assert_true(main.is_expanded and main.bottom_navigation.current_tab == "upgrade", "Sheet & tab restored after breach chapter")
+	main.set_expanded(false, false)
+
+	# 6. Settings replay button re-queues the intro
+	var settings_menu: SettingsMenu = main.get_node("MenuSheet/ContentArea/SettingsMenu")
+	settings_menu._on_replay_tutorial_pressed()
+	assert_true(TutorialManager.peek_next() == "intro" and not TutorialManager.is_completed("intro"), "Replay Tutorial re-queues intro")
+
+	TutorialManager.enabled = false
+	TutorialManager.reset_progress()
+	get_tree().paused = false
+	main.queue_free()
+	print("   ✓ Tutorial chapters, triggers, persistence & overlay passed.")

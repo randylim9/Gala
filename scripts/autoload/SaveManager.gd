@@ -62,7 +62,8 @@ func save_game() -> bool:
 		},
 		"ultimate": {
 			"charge": UltimateManager.get_charge() if (Engine.has_singleton("UltimateManager") or is_instance_valid(UltimateManager)) else 0.0
-		}
+		},
+		"tutorial": TutorialManager.to_save_data()
 	}
 
 	var json_string := JSON.stringify(data, "  ")
@@ -109,6 +110,11 @@ func load_game() -> bool:
 
 	var data: Dictionary = parsed as Dictionary
 	last_save_timestamp = int(data.get("timestamp", 0))
+
+	# Restore tutorial progress first so chapters triggered while loading are filtered correctly
+	var has_tutorial_data: bool = data.has("tutorial") and data["tutorial"] is Dictionary
+	if has_tutorial_data:
+		TutorialManager.load_save_data(data["tutorial"])
 
 	# Restore currencies
 	var curr_dict: Dictionary = data.get("currency", {})
@@ -191,6 +197,9 @@ func load_game() -> bool:
 		var saved_charge: float = clampf(float(ult_data.get("charge", 0.0)), 0.0, 100.0)
 		UltimateManager.set_charge(saved_charge)
 
+	if not has_tutorial_data:
+		TutorialManager.migrate_legacy_save()
+
 	game_loaded.emit()
 	return true
 
@@ -211,4 +220,6 @@ func reset_all_data() -> void:
 		RebirthManager.permanent_upgrades[k] = 0
 
 	UpgradeManager.reset_for_rebirth()
+	TutorialManager.reset_progress()
+	TutorialManager.request("intro")
 	save_game()

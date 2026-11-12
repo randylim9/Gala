@@ -10,6 +10,7 @@ extends Control
 
 @onready var save_now_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/SaveNowBtn
 @onready var save_feedback_label: Label = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/SaveFeedbackLabel
+@onready var replay_tutorial_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/ReplayTutorialBtn
 @onready var refund_upgrade_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/RefundUpgradeBtn
 @onready var refund_feedback_label: Label = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/RefundFeedbackLabel
 @onready var debug_bubble_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/DebugBubbleBtn
@@ -26,6 +27,7 @@ func _ready() -> void:
 	music_toggle_btn.pressed.connect(_on_music_toggle_pressed)
 	auto_rebirth_btn.pressed.connect(_on_auto_rebirth_pressed)
 	save_now_btn.pressed.connect(_on_save_now_pressed)
+	replay_tutorial_btn.pressed.connect(_on_replay_tutorial_pressed)
 	refund_upgrade_btn.pressed.connect(_on_refund_upgrade_pressed)
 	debug_bubble_btn.pressed.connect(_on_debug_bubble_pressed)
 	reset_data_btn.pressed.connect(_on_reset_data_pressed)
@@ -94,6 +96,14 @@ func _on_debug_bubble_pressed() -> void:
 	var battle_area := get_tree().root.find_child("BattleArea", true, false)
 	if battle_area and is_instance_valid(battle_area.buff_bubble_spawner):
 		battle_area.buff_bubble_spawner.force_spawn()
+
+func _on_replay_tutorial_pressed() -> void:
+	AudioManager.play_sfx("click")
+	# Forget every seen chapter: the intro plays now, the rest re-appear as their features come up.
+	TutorialManager.reset_progress()
+	TutorialManager.request("intro")
+	TutorialManager.check_progress_unlocks()
+	SaveManager.save_game()
 
 func _on_reset_data_pressed() -> void:
 	AudioManager.play_sfx("click")

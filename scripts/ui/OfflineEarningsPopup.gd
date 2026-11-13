@@ -24,7 +24,7 @@ func display_earnings(duration_sec: float, gold: BigNumber, farm_stage: int, mul
 	if hours > 0:
 		time_str = "%dh %dm" % [hours, minutes]
 	else:
-		time_str = "%d Minutes" % maxi(1, minutes)
+		time_str = "%d Minute%s" % [maxi(1, minutes), "" if maxi(1, minutes) == 1 else "s"]
 
 	if duration_sec >= BalanceConfig.OFFLINE_DURATION_CAP_SECONDS:
 		duration_label.text = "Offline for %s (Capped at 24h)" % time_str
@@ -34,7 +34,11 @@ func display_earnings(duration_sec: float, gold: BigNumber, farm_stage: int, mul
 	gold_label.text = "+%s GOLD" % gold.to_formatted_string()
 	multiplier_label.text = mult_text
 	visible = true
+	AudioManager.play_sfx("popup")
+	UIFx.popup_in($Panel)
 
 func _on_claim_pressed() -> void:
+	AudioManager.play_sfx("claim")
+	AudioManager.play_haptic(60)
 	OfflineProgressionManager.claim_offline_gold()
 	visible = false

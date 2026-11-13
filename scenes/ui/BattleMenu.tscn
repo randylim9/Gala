@@ -1,34 +1,7 @@
-[gd_scene load_steps=6 format=3 uid="uid://c12battlemenu"]
+[gd_scene format=3 uid="uid://c12battlemenu"]
 
 [ext_resource type="Script" path="res://scripts/ui/BattleMenu.gd" id="1_bmenu"]
 [ext_resource type="PackedScene" uid="uid://bultbtnscene" path="res://scenes/ui/UltimateButton.tscn" id="2_ubtn"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
-bg_color = Color(0.06, 0.07, 0.11, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-bg_color = Color(0.1, 0.12, 0.18, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.18, 0.22, 0.35, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_navbtn"]
-bg_color = Color(0.16, 0.2, 0.3, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.25, 0.35, 0.55, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 
 [node name="BattleMenu" type="Control"]
 layout_mode = 3
@@ -46,7 +19,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+mouse_filter = 2
+theme_type_variation = &"ClearPanel"
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -56,29 +30,26 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 16
+theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_bottom = 8
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
 [node name="CurrencyHBox" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 
 [node name="GoldBox" type="PanelContainer" parent="Margin/VBox/CurrencyHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+size_flags_vertical = 4
+theme_type_variation = &"GoldCard"
 
 [node name="Margin" type="MarginContainer" parent="Margin/VBox/CurrencyHBox/GoldBox"]
 layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 12
 
 [node name="HBox" type="HBoxContainer" parent="Margin/VBox/CurrencyHBox/GoldBox/Margin"]
 layout_mode = 2
@@ -86,19 +57,17 @@ theme_override_constants/separation = 10
 
 [node name="Icon" type="Label" parent="Margin/VBox/CurrencyHBox/GoldBox/Margin/HBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
-theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_font_sizes/font_size = 30
 text = "🟡"
+vertical_alignment = 1
 
 [node name="GoldLabel" type="Label" parent="Margin/VBox/CurrencyHBox/GoldBox/Margin/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 30
-theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
+theme_type_variation = &"GoldValueLabel"
 text = "0"
 vertical_alignment = 1
+text_overrun_behavior = 3
 
 [node name="UltimateButton" parent="Margin/VBox/CurrencyHBox" instance=ExtResource("2_ubtn")]
 layout_mode = 2
@@ -106,14 +75,11 @@ layout_mode = 2
 [node name="DiamondBox" type="PanelContainer" parent="Margin/VBox/CurrencyHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+size_flags_vertical = 4
+theme_type_variation = &"DiamondCard"
 
 [node name="Margin" type="MarginContainer" parent="Margin/VBox/CurrencyHBox/DiamondBox"]
 layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 12
 
 [node name="HBox" type="HBoxContainer" parent="Margin/VBox/CurrencyHBox/DiamondBox/Margin"]
 layout_mode = 2
@@ -121,113 +87,108 @@ theme_override_constants/separation = 10
 
 [node name="Icon" type="Label" parent="Margin/VBox/CurrencyHBox/DiamondBox/Margin/HBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
-theme_override_colors/font_color = Color(0.2, 0.8, 1, 1)
+theme_override_font_sizes/font_size = 30
 text = "💎"
+vertical_alignment = 1
 
 [node name="DiamondLabel" type="Label" parent="Margin/VBox/CurrencyHBox/DiamondBox/Margin/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 30
-theme_override_colors/font_color = Color(0.6, 0.9, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
+theme_type_variation = &"DiamondValueLabel"
 text = "0"
 vertical_alignment = 1
+text_overrun_behavior = 3
 
 [node name="StageSelectHBox" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 alignment = 1
 
 [node name="PrevStageBtn" type="Button" parent="Margin/VBox/StageSelectHBox"]
-custom_minimum_size = Vector2(180, 64)
+custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
-theme_override_styles/normal = SubResource("StyleBoxFlat_navbtn")
+size_flags_horizontal = 3
+theme_type_variation = &"SecondaryButton"
 text = "◀ PREV"
 
 [node name="StageNumBtn" type="Button" parent="Margin/VBox/StageSelectHBox"]
-custom_minimum_size = Vector2(300, 68)
+custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 28
-theme_override_styles/normal = SubResource("StyleBoxFlat_navbtn")
 text = "STAGE 1 🗺"
 
 [node name="NextStageBtn" type="Button" parent="Margin/VBox/StageSelectHBox"]
-custom_minimum_size = Vector2(180, 64)
+custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
-theme_override_styles/normal = SubResource("StyleBoxFlat_navbtn")
+size_flags_horizontal = 3
+theme_type_variation = &"SecondaryButton"
 text = "NEXT ▶"
 
 [node name="StatsGrid" type="GridContainer" parent="Margin/VBox"]
 layout_mode = 2
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 10
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 4
 columns = 4
 
 [node name="DamageTitle" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
-text = "Bullet Dmg:"
+theme_type_variation = &"CaptionLabel"
+text = "Bullet Dmg"
 
 [node name="DamageVal" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(1, 0.6, 0.3, 1)
+theme_type_variation = &"ValueLabel"
+theme_override_colors/font_color = Color(1, 0.604, 0.235, 1)
 text = "10"
 
 [node name="SpeedTitle" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
-text = "Fire Rate:"
+theme_type_variation = &"CaptionLabel"
+text = "Fire Rate"
 
 [node name="SpeedVal" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_type_variation = &"ValueLabel"
+theme_override_colors/font_color = Color(0.22, 0.882, 1, 1)
 text = "2.5/s"
 
 [node name="CritTitle" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
-text = "Crit Rate:"
+theme_type_variation = &"CaptionLabel"
+text = "Crit Rate"
 
 [node name="CritVal" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(1, 0.9, 0.2, 1)
+theme_type_variation = &"ValueLabel"
+theme_override_colors/font_color = Color(1, 0.788, 0.251, 1)
 text = "5% (x1.5)"
 
 [node name="GoldTitle" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
-text = "Gold Bonus:"
+theme_type_variation = &"CaptionLabel"
+text = "Gold Bonus"
 
 [node name="GoldVal" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(0.3, 1, 0.5, 1)
+theme_type_variation = &"ValueLabel"
+theme_override_colors/font_color = Color(0.224, 0.949, 0.604, 1)
 text = "x1.00"
 
 [node name="UltChargeTitle" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
-text = "Ult Charge:"
+theme_type_variation = &"CaptionLabel"
+text = "Ult Charge"
 
 [node name="UltChargeVal" type="Label" parent="Margin/VBox/StatsGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(0.85, 0.65, 1, 1)
+theme_type_variation = &"ValueLabel"
+theme_override_colors/font_color = Color(0.765, 0.545, 1, 1)
 text = "x1.00"

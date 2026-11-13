@@ -21,17 +21,16 @@ func _ready() -> void:
 
 func select_tab(tab_name: String) -> void:
 	if current_tab == tab_name:
+		update_tab_highlights()  # re-press: toggle buttons must stay lit
 		return
 	current_tab = tab_name
 	update_tab_highlights()
-	AudioManager.play_sfx("click")
+	AudioManager.play_sfx("tab")
 	tab_changed.emit(current_tab)
 
+## Tabs are toggle buttons; the pressed state draws the glowing top bar (NavButton theme).
 func update_tab_highlights() -> void:
-	var active_color := Color(0.2, 0.8, 1.0)
-	var inactive_color := Color(0.55, 0.6, 0.7)
-
-	btn_battle.modulate = active_color if current_tab == "battle" else inactive_color
-	btn_upgrade.modulate = active_color if current_tab == "upgrade" else inactive_color
-	btn_rebirth.modulate = active_color if current_tab == "rebirth" else inactive_color
-	btn_settings.modulate = active_color if current_tab == "settings" else inactive_color
+	btn_battle.set_pressed_no_signal(current_tab == "battle")
+	btn_upgrade.set_pressed_no_signal(current_tab == "upgrade")
+	btn_rebirth.set_pressed_no_signal(current_tab == "rebirth")
+	btn_settings.set_pressed_no_signal(current_tab == "settings")

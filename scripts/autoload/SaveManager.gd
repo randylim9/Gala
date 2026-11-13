@@ -58,7 +58,10 @@ func save_game() -> bool:
 			"auto_rebirth": GameManager.auto_rebirth_enabled,
 			"sfx_enabled": AudioManager.sfx_enabled,
 			"music_enabled": AudioManager.music_enabled,
-			"haptics_enabled": AudioManager.haptics_enabled
+			"haptics_enabled": AudioManager.haptics_enabled,
+			"volume_master": AudioManager.master_volume,
+			"volume_music": AudioManager.music_volume,
+			"volume_sfx": AudioManager.sfx_volume
 		},
 		"ultimate": {
 			"charge": UltimateManager.get_charge() if (Engine.has_singleton("UltimateManager") or is_instance_valid(UltimateManager)) else 0.0
@@ -184,12 +187,24 @@ func load_game() -> bool:
 	if set_dict.has("auto_rebirth"):
 		GameManager.set_auto_rebirth(bool(set_dict["auto_rebirth"]))
 	# Legacy "focus_battle" setting is safely ignored if present
-	if set_dict.has("sfx_enabled"):
-		AudioManager.set_sfx_enabled(bool(set_dict["sfx_enabled"]))
-	if set_dict.has("music_enabled"):
-		AudioManager.set_music_enabled(bool(set_dict["music_enabled"]))
 	if set_dict.has("haptics_enabled"):
 		AudioManager.set_haptics_enabled(bool(set_dict["haptics_enabled"]))
+	for pair in [["volume_master", "Master"], ["volume_music", "Music"], ["volume_sfx", "SFX"]]:
+		if set_dict.has(pair[0]):
+			AudioManager.set_volume(pair[1], float(set_dict[pair[0]]))
+	if set_dict.has("volume_sfx"):
+		if set_dict.has("sfx_enabled"):
+			AudioManager.set_sfx_enabled(bool(set_dict["sfx_enabled"]))
+		if set_dict.has("music_enabled"):
+			AudioManager.set_music_enabled(bool(set_dict["music_enabled"]))
+	else:
+		# Older saves used SFX/Music ON-OFF buttons, now replaced by sliders (0% = mute).
+		# Turn an old "OFF" into volume 0 so the player can raise it again with the slider.
+		for pair in [["sfx_enabled", "SFX"], ["music_enabled", "Music"]]:
+			if set_dict.has(pair[0]) and not bool(set_dict[pair[0]]):
+				AudioManager.set_volume(pair[1], 0.0)
+		AudioManager.set_sfx_enabled(true)
+		AudioManager.set_music_enabled(true)
 
 	# Restore ultimate ability charge
 	if data.has("ultimate") and (Engine.has_singleton("UltimateManager") or is_instance_valid(UltimateManager)):

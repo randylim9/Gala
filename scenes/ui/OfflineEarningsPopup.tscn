@@ -1,33 +1,6 @@
-[gd_scene load_steps=5 format=3 uid="uid://bewmvypa6frst"]
+[gd_scene format=3 uid="uid://bewmvypa6frst"]
 
 [ext_resource type="Script" path="res://scripts/ui/OfflineEarningsPopup.gd" id="1_offpopup"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_overlay"]
-bg_color = Color(0, 0, 0, 0.75)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.08, 0.1, 0.16, 0.98)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.3, 0.65, 0.95, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_goldbox"]
-bg_color = Color(0.12, 0.14, 0.22, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.8, 0.25, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
 
 [node name="OfflineEarningsPopup" type="Control"]
 z_index = 60
@@ -46,70 +19,59 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_overlay")
+theme_type_variation = &"DimPanel"
 
 [node name="Panel" type="PanelContainer" parent="."]
-custom_minimum_size = Vector2(880, 560)
+custom_minimum_size = Vector2(900, 0)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -440.0
-offset_top = -280.0
-offset_right = 440.0
-offset_bottom = 280.0
+offset_left = -450.0
+offset_top = -300.0
+offset_right = 450.0
+offset_bottom = 300.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+theme_type_variation = &"DialogPanel"
 
 [node name="Margin" type="MarginContainer" parent="Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 28
 
 [node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 18
 alignment = 1
 
 [node name="Title" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 36
-theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 6
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(1, 0.788, 0.251, 1)
+theme_override_font_sizes/font_size = 34
 text = "WELCOME BACK, PILOT!"
 horizontal_alignment = 1
 
 [node name="DurationLabel" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.8, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 26
 text = "You were offline for 2h 15m"
 horizontal_alignment = 1
 
 [node name="StageLabel" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.65, 0.72, 0.85, 1)
+theme_type_variation = &"CaptionLabel"
 text = "Automated Farming on Stage 1"
 horizontal_alignment = 1
 
 [node name="GoldRewardBox" type="PanelContainer" parent="Panel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_goldbox")
+theme_type_variation = &"GoldCard"
 
 [node name="Margin" type="MarginContainer" parent="Panel/Margin/VBox/GoldRewardBox"]
 layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 10
 
 [node name="HBox" type="HBoxContainer" parent="Panel/Margin/VBox/GoldRewardBox/Margin"]
 layout_mode = 2
@@ -118,27 +80,29 @@ alignment = 1
 
 [node name="Icon" type="Label" parent="Panel/Margin/VBox/GoldRewardBox/Margin/HBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 40
 text = "🟡"
+vertical_alignment = 1
 
 [node name="GoldLabel" type="Label" parent="Panel/Margin/VBox/GoldRewardBox/Margin/HBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 36
-theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 6
+theme_type_variation = &"GoldValueLabel"
+theme_override_font_sizes/font_size = 42
 text = "+500K GOLD"
+vertical_alignment = 1
 
 [node name="MultiplierLabel" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-theme_override_colors/font_color = Color(0.5, 0.8, 0.65, 1)
+theme_type_variation = &"CaptionLabel"
+theme_override_colors/font_color = Color(0.224, 0.949, 0.604, 0.85)
 text = "Includes Active Multipliers & 85% Offline Efficiency"
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="ClaimButton" type="Button" parent="Panel/Margin/VBox"]
-custom_minimum_size = Vector2(0, 68)
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
-theme_override_colors/font_color = Color(1, 0.9, 0.3, 1)
+focus_mode = 0
+theme_type_variation = &"GoldButton"
+theme_override_font_sizes/font_size = 30
 text = "✨ CLAIM REWARDS ✨"

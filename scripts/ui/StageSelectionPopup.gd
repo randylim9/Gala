@@ -16,9 +16,20 @@ func _ready() -> void:
 func open() -> void:
 	visible = true
 	populate_stages()
+	UIFx.popup_in($Panel)
 
 func close() -> void:
 	visible = false
+
+## Esc / Android back button closes the popup.
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		close()
+		get_viewport().set_input_as_handled()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and visible:
+		close()
 
 func populate_stages() -> void:
 	if not grid_container:
@@ -37,7 +48,7 @@ func populate_stages() -> void:
 
 	for stage_num in range(1, max_unlocked + 1):
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(190, 85)
+		btn.custom_minimum_size = Vector2(0, 110)
 		var is_boss: bool = (stage_num % BalanceConfig.BOSS_STAGE_INTERVAL == 0)
 
 		var text := ""
@@ -50,14 +61,16 @@ func populate_stages() -> void:
 			text += "\n[ACTIVE]"
 
 		btn.text = text
-		btn.add_theme_font_size_override("font_size", 21)
-
-		if is_boss:
-			btn.modulate = Color(1.0, 0.4, 0.4)
-		elif stage_num == cur:
-			btn.modulate = Color(0.3, 1.0, 0.7)
+		btn.add_theme_font_size_override("font_size", 24)
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		# Active stage = green, boss = red, others = neutral glass.
+		if stage_num == cur:
+			btn.theme_type_variation = &"BuyButton"
+		elif is_boss:
+			btn.theme_type_variation = &"DangerButton"
 		else:
-			btn.modulate = Color(0.75, 0.85, 1.0)
+			btn.theme_type_variation = &"SecondaryButton"
 
 		btn.pressed.connect(func():
 			StageManager.select_stage(stage_num)

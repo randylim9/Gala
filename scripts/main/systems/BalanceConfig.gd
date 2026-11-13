@@ -88,7 +88,7 @@ const RAY_BEAM_DURATION: float = 10.0           # 10 seconds duration
 const RAY_BEAM_TICK_INTERVAL: float = 0.1       # Damage tick every 0.1 seconds
 const RAY_BEAM_DAMAGE_MULT: float = 10.0        # Each tick deals 10x Player DPS
 const RAY_BEAM_WIDTH_RATIO: float = 0.25        # 25% of viewport width
-const ULTIMATE_BUTTON_DIAMETER_RATIO: float = 0.12 # Compact circular button (~130px) that does not overlap drag handle
+const ULTIMATE_BUTTON_DIAMETER_RATIO: float = 0.135 # ~146px circle: comfortable thumb target without crowding the currency row
 
 # --- Bullet Special Effects Balance ---
 # Unlocks at 5 completed rebirths. Permanent across all subsequent rebirths.

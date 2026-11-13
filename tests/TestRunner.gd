@@ -1605,22 +1605,37 @@ func test_refund_upgrades() -> void:
 	assert_true(UpgradeManager.get_level("damage") == 2, "Damage upgrade re-purchased")
 	assert_true(RebirthManager.get_perm_level("perm_damage") == 1, "perm_damage re-purchased")
 
+	# Refund buttons now live at the end of the Upgrade / Rebirth lists (two-tap confirm)
+	var upgrade_menu: UpgradeMenu = preload("res://scenes/ui/UpgradeMenu.tscn").instantiate()
+	add_child(upgrade_menu)
+	var std_btn: RefundButton = upgrade_menu.refund_button
+	assert_true(std_btn != null and std_btn.get_parent() == upgrade_menu.cards_container, "Upgrade tab has a refund button at the end of the list")
+	std_btn.pressed.emit()
+	assert_true(UpgradeManager.get_level("damage") == 2, "First tap only arms the refund")
+	assert_true(std_btn.text.contains("CONFIRM"), "Armed button asks to tap again")
+	std_btn.pressed.emit()
+	assert_true(UpgradeManager.get_level("damage") == 0, "Second tap refunds normal upgrades")
+	assert_true(RebirthManager.get_perm_level("perm_damage") == 1, "Upgrade-tab refund leaves RP upgrades alone")
+
+	var rebirth_menu: RebirthMenu = preload("res://scenes/ui/RebirthMenu.tscn").instantiate()
+	add_child(rebirth_menu)
+	var perm_btn: RefundButton = rebirth_menu.cards_container.find_child("RefundButton", true, false)
+	assert_true(perm_btn != null and perm_btn.mode == "permanent", "Rebirth tab has an RP refund button")
+	perm_btn.pressed.emit()
+	perm_btn.pressed.emit()
+	assert_true(RebirthManager.get_perm_level("perm_damage") == 0, "Rebirth-tab refund resets RP upgrades")
+
+	# Settings is now lean: no Save / Exit / Refund / SFX-Music toggle buttons
 	var settings_menu: SettingsMenu = preload("res://scenes/ui/SettingsMenu.tscn").instantiate()
 	add_child(settings_menu)
+	for gone in ["SaveNowBtn", "ExitBtn", "RefundUpgradeBtn", "SfxBtn", "MusicBtn"]:
+		assert_true(settings_menu.find_child(gone, true, false) == null, "%s removed from Settings" % gone)
+	assert_true(settings_menu.volume_sliders.size() == 3, "Settings has Master/Music/SFX sliders")
 
-	assert_true(settings_menu.refund_upgrade_btn != null, "RefundUpgradeBtn exists in SettingsMenu DataBox")
-	assert_true(settings_menu.refund_upgrade_btn.text.to_upper().contains("REFUND UPGRADE"), "Refund button text contains REFUND UPGRADE")
-	assert_true(settings_menu.refund_feedback_label != null, "RefundFeedbackLabel exists")
-
-	# Trigger refund button action
-	settings_menu._on_refund_upgrade_pressed()
-
-	assert_true(UpgradeManager.get_level("damage") == 0, "Normal upgrade refunded via Settings button")
-	assert_true(RebirthManager.get_perm_level("perm_damage") == 0, "Rebirth upgrade refunded via Settings button")
-	assert_true(settings_menu.refund_feedback_label.visible, "Refund feedback label is displayed on press")
-
+	upgrade_menu.queue_free()
+	rebirth_menu.queue_free()
 	settings_menu.queue_free()
-	print("   ✓ Refund all upgrades (normal & rebirth) & settings menu button passed.")
+	print("   ✓ Refund buttons (Upgrade & Rebirth tabs) & lean Settings passed.")
 
 func test_tutorial_system() -> void:
 	print("40. Testing Tutorial System (chapters, triggers, save & overlay)...")
@@ -1642,7 +1657,7 @@ func test_tutorial_system() -> void:
 				assert_true(main.get_node_or_null(Main.TUTORIAL_TARGET_PATHS[target]) != null, "Target path for '%s' must exist" % target)
 			if step.has("tab"):
 				assert_true(TABS.has(String(step["tab"])), "Invalid tab in %s" % id)
-	assert_true(ResourceLoader.exists(TutorialData.PORTRAIT_PATH), "Placeholder portrait must exist")
+	assert_true(ResourceLoader.exists(TutorialData.PORTRAIT_PATH), "Guide portrait (coco.png) must exist")
 
 	# 2. Queue rules: no duplicates, intro first, completed chapters never re-queue
 	TutorialManager.enabled = true

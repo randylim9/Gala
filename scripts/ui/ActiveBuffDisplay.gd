@@ -50,26 +50,19 @@ func _create_buff_card(buff_id: String) -> PanelContainer:
 	var def := BuffData.get_buff_def(buff_id)
 	var card := PanelContainer.new()
 	card.name = "Card_" + buff_id
-	card.custom_minimum_size = Vector2(170, 56)
+	card.custom_minimum_size = Vector2(200, 64)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.10, 0.16, 0.92)
-	style.border_width_left = 2
-	style.border_width_top = 2
-	style.border_width_right = 2
-	style.border_width_bottom = 2
-	style.border_color = def.get("color", Color.WHITE)
-	style.corner_radius_top_left = 8
-	style.corner_radius_top_right = 8
-	style.corner_radius_bottom_right = 8
-	style.corner_radius_bottom_left = 8
+	# Glass chip tinted with the buff's colour.
+	var style := UIStyle.accent_card(def.get("color", Color.WHITE), UIStyle.CHAMFER_SMALL)
+	style.content_margin_left = 10
+	style.content_margin_right = 12
+	style.content_margin_top = 4
+	style.content_margin_bottom = 4
 	card.add_theme_stylebox_override("panel", style)
 
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 8)
-	margin.add_theme_constant_override("margin_top", 4)
-	margin.add_theme_constant_override("margin_right", 8)
-	margin.add_theme_constant_override("margin_bottom", 4)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(margin)
 
 	var hbox := HBoxContainer.new()
@@ -80,7 +73,7 @@ func _create_buff_card(buff_id: String) -> PanelContainer:
 	var icon_lbl := Label.new()
 	icon_lbl.name = "Icon"
 	icon_lbl.text = def.get("icon", "✨")
-	icon_lbl.add_theme_font_size_override("font_size", 24)
+	icon_lbl.add_theme_font_size_override("font_size", 30)
 	hbox.add_child(icon_lbl)
 
 	var vbox := VBoxContainer.new()
@@ -92,14 +85,13 @@ func _create_buff_card(buff_id: String) -> PanelContainer:
 	var title_lbl := Label.new()
 	title_lbl.name = "Title"
 	title_lbl.text = def.get("name", "Buff")
-	title_lbl.add_theme_font_size_override("font_size", 14)
-	title_lbl.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
+	UIStyle.style_label(title_lbl, 18, UIStyle.TEXT, false, 700)
 	vbox.add_child(title_lbl)
 
 	var time_lbl := Label.new()
 	time_lbl.name = "Time"
 	time_lbl.text = "60s"
-	time_lbl.add_theme_font_size_override("font_size", 14)
+	UIStyle.style_label(time_lbl, 20, UIStyle.TEXT, true, 800)
 	time_lbl.add_theme_color_override("font_color", def.get("color", Color.WHITE))
 	vbox.add_child(time_lbl)
 

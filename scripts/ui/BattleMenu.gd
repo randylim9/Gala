@@ -36,19 +36,29 @@ func _ready() -> void:
 	update_stats_display()
 
 func _on_stage_num_pressed() -> void:
-	AudioManager.play_sfx("click")
+	AudioManager.play_sfx("popup")
 	if stage_popup_instance == null:
 		stage_popup_instance = stage_popup_scene.instantiate()
 		get_tree().root.add_child(stage_popup_instance)
 	stage_popup_instance.open()
 
+var _last_gold: BigNumber = null
+var _last_diamonds: BigNumber = null
+
 func _on_gold_changed(new_gold: BigNumber) -> void:
 	if gold_label and new_gold:
 		gold_label.text = new_gold.to_formatted_string()
+		# Little bounce on gains so income feels rewarding (throttled inside UIFx.pop)
+		if _last_gold and new_gold.is_greater_than(_last_gold):
+			UIFx.pop(gold_label, 0.06)
+		_last_gold = new_gold.copy()
 
 func _on_diamonds_changed(new_diamonds: BigNumber) -> void:
 	if diamond_label and new_diamonds:
 		diamond_label.text = new_diamonds.to_formatted_string()
+		if _last_diamonds and new_diamonds.is_greater_than(_last_diamonds):
+			UIFx.pop(diamond_label, 0.12)
+		_last_diamonds = new_diamonds.copy()
 
 func _on_stage_changed(_stage_num: int, _is_boss: bool) -> void:
 	update_stage_nav()
@@ -65,10 +75,10 @@ func update_stage_nav() -> void:
 
 	if is_boss:
 		stage_num_btn.text = "👑 BOSS STG %d 🗺" % cur
-		stage_num_btn.modulate = Color(1.0, 0.4, 0.4)
+		stage_num_btn.theme_type_variation = &"DangerButton"
 	else:
 		stage_num_btn.text = "STAGE %d 🗺" % cur
-		stage_num_btn.modulate = Color(1.0, 1.0, 1.0)
+		stage_num_btn.theme_type_variation = &"PrimaryButton"
 
 	prev_stage_btn.disabled = (cur <= 1)
 	next_stage_btn.disabled = (cur >= max_unlocked)
@@ -102,7 +112,4 @@ func update_stats_display() -> void:
 	if stat_ult_charge_label:
 		var ult_mult := UpgradeManager.get_ultimate_charge_multiplier()
 		stat_ult_charge_label.text = "x%.2f" % ult_mult
-		if ult_mult > 1.0:
-			stat_ult_charge_label.modulate = Color(1.0, 0.85, 0.2)
-		else:
-			stat_ult_charge_label.modulate = Color(0.85, 0.65, 1.0)
+		stat_ult_charge_label.add_theme_color_override("font_color", UIStyle.GOLD if ult_mult > 1.0 else UIStyle.RP)

@@ -1,95 +1,111 @@
 class_name SettingsMenu
 extends Control
 
-## Settings menu managing SFX, Music, Auto Rebirth, Manual Save, Reset, and Safe Exit.
+## Mobile settings: volume sliders, Auto Rebirth, Replay Tutorial and Reset.
+## (Saving is automatic; refunds live in the Upgrade / Rebirth tabs; no Exit button on mobile.)
 
-@onready var sfx_toggle_btn: Button = $Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox/SfxBtn
-@onready var music_toggle_btn: Button = $Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox/MusicBtn
-
+@onready var audio_vbox: VBoxContainer = $Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox
 @onready var auto_rebirth_btn: Button = $Margin/VBox/Scroll/ContentVBox/AutomationBox/Margin/VBox/AutoRebirthBtn
-
-@onready var save_now_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/SaveNowBtn
-@onready var save_feedback_label: Label = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/SaveFeedbackLabel
 @onready var replay_tutorial_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/ReplayTutorialBtn
-@onready var refund_upgrade_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/RefundUpgradeBtn
-@onready var refund_feedback_label: Label = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/RefundFeedbackLabel
 @onready var debug_bubble_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/DebugBubbleBtn
 @onready var reset_data_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/ResetDataBtn
-
-@onready var exit_game_btn: Button = $Margin/VBox/Scroll/ContentVBox/ExitBox/Margin/VBox/ExitBtn
 
 @onready var confirm_overlay: Control = $ConfirmOverlay
 @onready var confirm_yes_btn: Button = $ConfirmOverlay/Dialog/Margin/VBox/HBox/BtnYes
 @onready var confirm_cancel_btn: Button = $ConfirmOverlay/Dialog/Margin/VBox/HBox/BtnCancel
 
 func _ready() -> void:
-	sfx_toggle_btn.pressed.connect(_on_sfx_toggle_pressed)
-	music_toggle_btn.pressed.connect(_on_music_toggle_pressed)
 	auto_rebirth_btn.pressed.connect(_on_auto_rebirth_pressed)
-	save_now_btn.pressed.connect(_on_save_now_pressed)
 	replay_tutorial_btn.pressed.connect(_on_replay_tutorial_pressed)
-	refund_upgrade_btn.pressed.connect(_on_refund_upgrade_pressed)
 	debug_bubble_btn.pressed.connect(_on_debug_bubble_pressed)
+	debug_bubble_btn.visible = OS.is_debug_build()  # dev-only, hidden in release exports
 	reset_data_btn.pressed.connect(_on_reset_data_pressed)
-	exit_game_btn.pressed.connect(_on_exit_game_pressed)
-
 	confirm_yes_btn.pressed.connect(_on_confirm_reset_yes)
 	confirm_cancel_btn.pressed.connect(_on_confirm_reset_cancel)
 
 	confirm_overlay.visible = false
-	save_feedback_label.visible = false
-	refund_feedback_label.visible = false
+	_build_volume_sliders()
+	AudioManager.volumes_changed.connect(sync_volume_sliders)
 	update_all_visuals()
 
 func update_all_visuals() -> void:
-	# Audio
-	sfx_toggle_btn.text = "SOUND EFFECTS: %s" % ("ON" if AudioManager.sfx_enabled else "OFF")
-	sfx_toggle_btn.modulate = Color(0.3, 1.0, 0.6) if AudioManager.sfx_enabled else Color(0.7, 0.7, 0.7)
-
-	music_toggle_btn.text = "BACKGROUND MUSIC: %s" % ("ON" if AudioManager.music_enabled else "OFF")
-	music_toggle_btn.modulate = Color(0.3, 1.0, 0.6) if AudioManager.music_enabled else Color(0.7, 0.7, 0.7)
-
-	# Automation
 	auto_rebirth_btn.text = "AUTO REBIRTH: %s" % ("ON" if GameManager.auto_rebirth_enabled else "OFF")
-	auto_rebirth_btn.modulate = Color(1.0, 0.85, 0.3) if GameManager.auto_rebirth_enabled else Color(0.7, 0.7, 0.7)
-
-func _on_sfx_toggle_pressed() -> void:
-	AudioManager.play_sfx("click")
-	AudioManager.set_sfx_enabled(not AudioManager.sfx_enabled)
-	update_all_visuals()
-
-func _on_music_toggle_pressed() -> void:
-	AudioManager.play_sfx("click")
-	AudioManager.set_music_enabled(not AudioManager.music_enabled)
-	update_all_visuals()
+	auto_rebirth_btn.theme_type_variation = &"ToggleOnButton" if GameManager.auto_rebirth_enabled else &"SecondaryButton"
 
 func _on_auto_rebirth_pressed() -> void:
-	AudioManager.play_sfx("click")
 	GameManager.toggle_auto_rebirth()
+	AudioManager.play_sfx("toggle_on" if GameManager.auto_rebirth_enabled else "toggle_off")
 	update_all_visuals()
 
-func _on_save_now_pressed() -> void:
-	AudioManager.play_sfx("click")
-	SaveManager.save_game()
-	save_feedback_label.visible = true
-	save_feedback_label.text = "✓ Game Saved Successfully!"
-	get_tree().create_timer(2.0).timeout.connect(func():
-		if is_instance_valid(save_feedback_label):
-			save_feedback_label.visible = false
-	)
+# ── Volume sliders (0% = muted) ─────────────────────────────────────
 
-func _on_refund_upgrade_pressed() -> void:
-	AudioManager.play_sfx("upgrade")
-	UpgradeManager.refund_all_upgrades()
-	RebirthManager.refund_all_permanent_upgrades()
-	SaveManager.save_game()
+const VOLUME_BUSES: Array[String] = ["Master", "Music", "SFX"]
+const VOLUME_LABELS: Dictionary = {"Master": "🔊 MASTER", "Music": "🎵 MUSIC", "SFX": "💥 EFFECTS"}
+var volume_sliders: Dictionary = {}   # bus -> HSlider
+var volume_value_labels: Dictionary = {}
 
-	refund_feedback_label.visible = true
-	refund_feedback_label.text = "✓ Upgrades Refunded Successfully!"
-	get_tree().create_timer(2.5).timeout.connect(func():
-		if is_instance_valid(refund_feedback_label):
-			refund_feedback_label.visible = false
-	)
+## Built in code so every row (label, slider, %) stays consistent.
+func _build_volume_sliders() -> void:
+	for bus in VOLUME_BUSES:
+		var row := HBoxContainer.new()
+		row.name = "Volume" + bus
+		row.add_theme_constant_override("separation", 14)
+		row.custom_minimum_size = Vector2(0, 76)
+
+		var lbl := Label.new()
+		lbl.text = VOLUME_LABELS[bus]
+		lbl.custom_minimum_size = Vector2(230, 0)
+		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(lbl)
+
+		var slider := HSlider.new()
+		slider.name = "Slider"
+		slider.min_value = 0.0
+		slider.max_value = 100.0
+		slider.step = 5.0
+		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		slider.custom_minimum_size = Vector2(0, 64)  # tall hit area for thumbs
+		slider.focus_mode = Control.FOCUS_NONE
+		slider.value = AudioManager.get_volume(bus) * 100.0
+		slider.value_changed.connect(_on_volume_changed.bind(bus))
+		# Short preview blip when the finger lifts, so the player hears the new level.
+		slider.drag_ended.connect(func(_changed: bool): AudioManager.play_sfx("tap"))
+		row.add_child(slider)
+
+		var val := Label.new()
+		val.custom_minimum_size = Vector2(110, 0)
+		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		val.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		val.theme_type_variation = &"ValueLabel"
+		row.add_child(val)
+
+		audio_vbox.add_child(row)
+		volume_sliders[bus] = slider
+		volume_value_labels[bus] = val
+	_refresh_volume_labels()
+
+func _on_volume_changed(value: float, bus: String) -> void:
+	AudioManager.set_volume(bus, value / 100.0)
+	_refresh_volume_labels()
+
+func _refresh_volume_labels() -> void:
+	for bus in volume_value_labels.keys():
+		var v := roundi(AudioManager.get_volume(bus) * 100.0)
+		var lbl: Label = volume_value_labels[bus]
+		lbl.text = "MUTE" if v == 0 else "%d%%" % v
+		if v == 0:
+			lbl.add_theme_color_override("font_color", UIStyle.TEXT_DIM)
+		else:
+			lbl.remove_theme_color_override("font_color")
+
+## Keep sliders in sync if volumes change elsewhere (e.g. loading a save).
+func sync_volume_sliders() -> void:
+	for bus in volume_sliders.keys():
+		(volume_sliders[bus] as HSlider).set_value_no_signal(AudioManager.get_volume(bus) * 100.0)
+	_refresh_volume_labels()
+
+# ── Other ───────────────────────────────────────────────────────────
 
 func _on_debug_bubble_pressed() -> void:
 	AudioManager.play_sfx("click")
@@ -106,8 +122,9 @@ func _on_replay_tutorial_pressed() -> void:
 	SaveManager.save_game()
 
 func _on_reset_data_pressed() -> void:
-	AudioManager.play_sfx("click")
+	AudioManager.play_sfx("popup")
 	confirm_overlay.visible = true
+	UIFx.popup_in($ConfirmOverlay/Dialog)
 
 func _on_confirm_reset_yes() -> void:
 	AudioManager.play_sfx("click")
@@ -119,6 +136,7 @@ func _on_confirm_reset_cancel() -> void:
 	AudioManager.play_sfx("click")
 	confirm_overlay.visible = false
 
-func _on_exit_game_pressed() -> void:
-	SaveManager.save_game()
-	get_tree().quit()
+## Android back button closes the reset dialog instead of leaving the app.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and confirm_overlay and confirm_overlay.visible:
+		confirm_overlay.visible = false

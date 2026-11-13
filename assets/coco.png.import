@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cx31p6vndrcre"
-path="res://.godot/imported/Placeholder.png-f90e0791158c6c57eb853f82b97474b9.ctex"
+uid="uid://cocxw2vs88usd"
+path="res://.godot/imported/coco.png-3712b0ca4129e80e0fe9a44d204351dd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/Placeholder.png"
-dest_files=["res://.godot/imported/Placeholder.png-f90e0791158c6c57eb853f82b97474b9.ctex"]
+source_file="res://assets/coco.png"
+dest_files=["res://.godot/imported/coco.png-3712b0ca4129e80e0fe9a44d204351dd.ctex"]
 
 [params]
 

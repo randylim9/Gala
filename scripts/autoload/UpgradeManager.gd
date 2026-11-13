@@ -289,7 +289,7 @@ func buy_upgrade(id: String, count: int = -1) -> bool:
 	upgrade_levels[id] = cur_lvl + count
 	upgrade_purchased.emit(id, upgrade_levels[id])
 	stats_updated.emit()
-	AudioManager.play_sfx("upgrade")
+	AudioManager.play_sfx("buy")
 	return true
 
 # --- Stat Multiplier Getters ---

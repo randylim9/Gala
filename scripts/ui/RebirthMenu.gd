@@ -70,10 +70,8 @@ func update_prestige_ui() -> void:
 	rebirth_btn.disabled = not can_reb
 	if can_reb:
 		rebirth_btn.text = "✨ ASCEND & REBIRTH (+%s RP) ✨" % pts.to_formatted_string()
-		rebirth_btn.modulate = Color(1.0, 0.85, 0.3)
 	else:
 		rebirth_btn.text = "REQUIRES %s GOLD" % req.to_formatted_string()
-		rebirth_btn.modulate = Color(0.7, 0.7, 0.7)
 
 var _bullet_effects_unlocked_cached: bool = false
 
@@ -90,7 +88,8 @@ func populate_perm_upgrade_cards() -> void:
 	# Section 2: Bullet Special Effects Header
 	var section_header := PanelContainer.new()
 	section_header.name = "BulletEffectsHeader"
-	section_header.custom_minimum_size = Vector2(0, 48)
+	section_header.custom_minimum_size = Vector2(0, 56)
+	section_header.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	var h_margin := MarginContainer.new()
 	h_margin.add_theme_constant_override("margin_left", 8)
 	h_margin.add_theme_constant_override("margin_top", 12)
@@ -98,8 +97,8 @@ func populate_perm_upgrade_cards() -> void:
 	section_header.add_child(h_margin)
 	var h_lbl := Label.new()
 	h_lbl.text = "🔫 BULLET SPECIAL EFFECTS"
-	h_lbl.add_theme_font_size_override("font_size", 20)
-	h_lbl.add_theme_color_override("font_color", Color(0.65, 0.85, 1.0))
+	h_lbl.theme_type_variation = &"HeaderLabel"
+	h_lbl.add_theme_color_override("font_color", UIStyle.RP)
 	h_margin.add_child(h_lbl)
 	cards_container.add_child(section_header)
 
@@ -112,10 +111,16 @@ func populate_perm_upgrade_cards() -> void:
 			var card := create_perm_card(id, true)
 			cards_container.add_child(card)
 
+	# Refund at the very end of the list (two-tap confirm)
+	var refund := RefundButton.create("permanent")
+	refund.refunded.connect(func(_m): update_perm_upgrade_cards())
+	cards_container.add_child(refund)
+
 func create_bullet_effects_lock_card() -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.name = "BulletEffectsLockCard"
 	panel.custom_minimum_size = Vector2(0, 130)
+	panel.theme_type_variation = &"GlassCard"
 	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 
 	var margin := MarginContainer.new()
@@ -147,22 +152,22 @@ func create_bullet_effects_lock_card() -> PanelContainer:
 
 	var title_lbl := Label.new()
 	title_lbl.text = "BULLET SPECIAL EFFECTS LOCKED"
-	title_lbl.add_theme_font_size_override("font_size", 24)
-	title_lbl.add_theme_color_override("font_color", Color(0.9, 0.75, 0.5))
+	title_lbl.theme_type_variation = &"ValueLabel"
+	title_lbl.theme_type_variation = &"ValueLabel"
+	title_lbl.add_theme_color_override("font_color", UIStyle.GOLD)
 	vbox.add_child(title_lbl)
 
 	var req_lbl := Label.new()
 	req_lbl.name = "ReqLabel"
 	req_lbl.text = "Unlocks at 5 Rebirths"
-	req_lbl.add_theme_font_size_override("font_size", 19)
-	req_lbl.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35))
+	req_lbl.theme_type_variation = &"ValueLabel"
+	req_lbl.add_theme_color_override("font_color", UIStyle.RED.lightened(0.15))
 	vbox.add_child(req_lbl)
 
 	var sub_lbl := Label.new()
 	sub_lbl.name = "ProgressLabel"
 	sub_lbl.text = "Current Rebirths: %d / %d completed" % [RebirthManager.rebirth_count, BalanceConfig.BULLET_EFFECTS_MIN_REBIRTHS]
-	sub_lbl.add_theme_font_size_override("font_size", 16)
-	sub_lbl.modulate = Color(0.7, 0.75, 0.85)
+	sub_lbl.theme_type_variation = &"CaptionLabel"
 	vbox.add_child(sub_lbl)
 
 	return panel
@@ -176,7 +181,8 @@ func create_perm_card(id: String, is_special: bool = false) -> PanelContainer:
 	var can_afford := CurrencyManager.can_afford_rebirth_points(cost)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(0, 130 if is_special else 116)
+	panel.custom_minimum_size = Vector2(0, 136 if is_special else 124)
+	panel.theme_type_variation = &"HighlightCard" if is_special else &"GlassCard"
 	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	panel.set_meta("perm_id", id)
 	panel.set_meta("is_special", is_special)
@@ -197,10 +203,12 @@ func create_perm_card(id: String, is_special: bool = false) -> PanelContainer:
 	# Icon
 	var icon_box := PanelContainer.new()
 	icon_box.mouse_filter = Control.MOUSE_FILTER_PASS
-	icon_box.custom_minimum_size = Vector2(76, 76)
+	icon_box.custom_minimum_size = Vector2(88, 88)
+	icon_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon_box.theme_type_variation = &"HudChip"
 	var icon_lbl := Label.new()
 	icon_lbl.text = cfg.get("icon", "✨")
-	icon_lbl.add_theme_font_size_override("font_size", 36)
+	icon_lbl.add_theme_font_size_override("font_size", 40)
 	icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	icon_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	icon_box.add_child(icon_lbl)
@@ -218,14 +226,13 @@ func create_perm_card(id: String, is_special: bool = false) -> PanelContainer:
 	title_lbl.name = "TitleLabel"
 	var lvl_str := "MAX LEVEL" if is_maxed else (str(cur_lvl) + ("/" + str(max_lvl) if max_lvl > 0 else ""))
 	title_lbl.text = "%s  (LV. %s)" % [cfg.get("name", "Upgrade"), lvl_str]
-	title_lbl.add_theme_font_size_override("font_size", 24)
+	title_lbl.theme_type_variation = &"ValueLabel"
 	vbox.add_child(title_lbl)
 
 	var desc_lbl := Label.new()
 	desc_lbl.name = "DescLabel"
 	desc_lbl.text = cfg.get("desc", "")
-	desc_lbl.add_theme_font_size_override("font_size", 16 if is_special else 17)
-	desc_lbl.modulate = Color(0.7, 0.75, 0.85)
+	desc_lbl.theme_type_variation = &"CaptionLabel"
 	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(desc_lbl)
 
@@ -234,24 +241,26 @@ func create_perm_card(id: String, is_special: bool = false) -> PanelContainer:
 		var stats_lbl := Label.new()
 		stats_lbl.name = "StatsLabel"
 		stats_lbl.text = get_special_effect_readout(id, cur_lvl, max_lvl)
-		stats_lbl.add_theme_font_size_override("font_size", 15)
-		stats_lbl.modulate = Color(0.4, 0.9, 1.0)
+		stats_lbl.theme_type_variation = &"CaptionLabel"
+		stats_lbl.add_theme_color_override("font_color", UIStyle.CYAN)
 		vbox.add_child(stats_lbl)
 
 	# Buy Button
 	var buy_btn := Button.new()
 	buy_btn.name = "BuyButton"
-	buy_btn.custom_minimum_size = Vector2(230, 80)
-	buy_btn.add_theme_font_size_override("font_size", 20)
+	buy_btn.custom_minimum_size = Vector2(240, 96)
+	buy_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	buy_btn.focus_mode = Control.FOCUS_NONE
+	buy_btn.theme_type_variation = &"RebirthButton"
+	buy_btn.add_theme_color_override("font_disabled_color", UIStyle.RED.lightened(0.2))
+	buy_btn.add_theme_font_size_override("font_size", 24)
 
 	if is_maxed:
 		buy_btn.text = "MAX LEVEL" if is_special else "MAXED"
 		buy_btn.disabled = true
-		buy_btn.modulate = Color(0.6, 0.6, 0.6)
 	else:
 		buy_btn.text = "+1 LVL\n🟣 %s RP" % cost.to_formatted_string()
 		buy_btn.disabled = not can_afford
-		buy_btn.modulate = Color(0.3, 1.0, 0.6) if can_afford else Color(0.85, 0.4, 0.4)
 
 	buy_btn.pressed.connect(func():
 		RebirthManager.buy_permanent_upgrade(id)
@@ -338,19 +347,18 @@ func update_perm_upgrade_cards() -> void:
 			if is_maxed:
 				buy_btn.text = "MAX LEVEL" if is_special else "MAXED"
 				buy_btn.disabled = true
-				buy_btn.modulate = Color(0.6, 0.6, 0.6)
 			else:
 				buy_btn.text = "+1 LVL\n🟣 %s RP" % cost.to_formatted_string()
 				buy_btn.disabled = not can_afford
-				buy_btn.modulate = Color(0.3, 1.0, 0.6) if can_afford else Color(0.85, 0.4, 0.4)
 
 func _on_rebirth_button_pressed() -> void:
-	AudioManager.play_sfx("click")
+	AudioManager.play_sfx("popup")
 	if not RebirthManager.can_rebirth():
 		return
 	var pts := RebirthManager.calculate_pending_points()
 	confirm_text.text = "Ascending will reset your Gold, Diamonds, Stage, and Standard Upgrades in exchange for +%s Rebirth Points.\n\nHighest Stage Cleared (%d) and Permanent Upgrades will be strictly preserved!\n\nAre you sure you want to ascend?" % [pts.to_formatted_string(), StageManager.highest_stage_cleared]
 	confirm_overlay.visible = true
+	UIFx.popup_in(confirm_dialog)
 
 func _on_confirm_yes_pressed() -> void:
 	AudioManager.play_sfx("rebirth")

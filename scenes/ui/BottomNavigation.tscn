@@ -1,11 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://c11bottomnav"]
+[gd_scene format=3 uid="uid://c11bottomnav"]
 
 [ext_resource type="Script" path="res://scripts/ui/BottomNavigation.gd" id="1_bnav"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.08, 0.09, 0.14, 1)
-border_width_top = 2
-border_color = Color(0.18, 0.22, 0.35, 1)
 
 [node name="BottomNavigation" type="Panel"]
 custom_minimum_size = Vector2(1080, 110)
@@ -16,7 +11,7 @@ anchor_bottom = 1.0
 offset_top = -110.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+theme_type_variation = &"NavBarPanel"
 script = ExtResource("1_bnav")
 
 [node name="HBox" type="HBoxContainer" parent="."]
@@ -26,33 +21,45 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 12
-alignment = 1
+theme_override_constants/separation = 0
 
 [node name="BtnBattle" type="Button" parent="HBox"]
-custom_minimum_size = Vector2(245, 84)
+custom_minimum_size = Vector2(0, 108)
 layout_mode = 2
-size_flags_vertical = 4
-theme_override_font_sizes/font_size = 30
-text = "⚔ BATTLE"
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"NavButton"
+toggle_mode = true
+button_pressed = true
+text = "⚔
+BATTLE"
 
 [node name="BtnUpgrade" type="Button" parent="HBox"]
-custom_minimum_size = Vector2(245, 84)
+custom_minimum_size = Vector2(0, 108)
 layout_mode = 2
-size_flags_vertical = 4
-theme_override_font_sizes/font_size = 30
-text = "⚡ UPGRADE"
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"NavButton"
+toggle_mode = true
+text = "⚡
+UPGRADE"
 
 [node name="BtnRebirth" type="Button" parent="HBox"]
-custom_minimum_size = Vector2(245, 84)
+custom_minimum_size = Vector2(0, 108)
 layout_mode = 2
-size_flags_vertical = 4
-theme_override_font_sizes/font_size = 30
-text = "🔄 REBIRTH"
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"NavButton"
+toggle_mode = true
+text = "🔄
+REBIRTH"
 
 [node name="BtnSettings" type="Button" parent="HBox"]
-custom_minimum_size = Vector2(245, 84)
+custom_minimum_size = Vector2(0, 108)
 layout_mode = 2
-size_flags_vertical = 4
-theme_override_font_sizes/font_size = 30
-text = "⚙ SETTINGS"
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"NavButton"
+toggle_mode = true
+text = "⚙
+SETTINGS"

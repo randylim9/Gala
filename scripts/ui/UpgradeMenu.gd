@@ -17,6 +17,7 @@ extends Control
 @onready var btn_cat_special: Button = $Margin/VBox/CategoryHBox/BtnSpecial
 
 @onready var cards_container: VBoxContainer = $Margin/VBox/Scroll/CardsContainer
+var refund_button: RefundButton = null
 
 var upgrade_card_scene: PackedScene = preload("res://scenes/ui/UpgradeCard.tscn")
 var current_category: String = "all"
@@ -57,6 +58,10 @@ func populate_cards() -> void:
 		card.setup(id)
 		instantiated_cards[id] = card
 
+	# Rarely used, so it sits at the end of the list instead of cluttering the header.
+	refund_button = RefundButton.create("standard")
+	cards_container.add_child(refund_button)
+
 	filter_cards_by_category()
 
 func select_buy_mode(mode: String) -> void:
@@ -65,14 +70,12 @@ func select_buy_mode(mode: String) -> void:
 	update_multiplier_buttons()
 
 func update_multiplier_buttons() -> void:
-	var active_color := Color(0.2, 0.9, 1.0)
-	var inactive_color := Color(0.6, 0.65, 0.75)
+	# Chip buttons are toggles; the pressed state is the "selected" look (ChipButton theme).
 	var cur := UpgradeManager.current_buy_mode
-
-	btn_1x.modulate = active_color if cur == "1x" else inactive_color
-	btn_10x.modulate = active_color if cur == "10x" else inactive_color
-	btn_100x.modulate = active_color if cur == "100x" else inactive_color
-	btn_max.modulate = active_color if cur == "MAX" else inactive_color
+	btn_1x.set_pressed_no_signal(cur == "1x")
+	btn_10x.set_pressed_no_signal(cur == "10x")
+	btn_100x.set_pressed_no_signal(cur == "100x")
+	btn_max.set_pressed_no_signal(cur == "MAX")
 
 func select_category(cat: String) -> void:
 	AudioManager.play_sfx("click")
@@ -81,13 +84,10 @@ func select_category(cat: String) -> void:
 	filter_cards_by_category()
 
 func update_category_buttons() -> void:
-	var active_color := Color(1.0, 0.85, 0.25)
-	var inactive_color := Color(0.6, 0.65, 0.75)
-
-	btn_cat_all.modulate = active_color if current_category == "all" else inactive_color
-	btn_cat_combat.modulate = active_color if current_category == "combat" else inactive_color
-	btn_cat_utility.modulate = active_color if current_category == "utility" else inactive_color
-	btn_cat_special.modulate = active_color if current_category == "special" else inactive_color
+	btn_cat_all.set_pressed_no_signal(current_category == "all")
+	btn_cat_combat.set_pressed_no_signal(current_category == "combat")
+	btn_cat_utility.set_pressed_no_signal(current_category == "utility")
+	btn_cat_special.set_pressed_no_signal(current_category == "special")
 
 func filter_cards_by_category() -> void:
 	for id in instantiated_cards.keys():

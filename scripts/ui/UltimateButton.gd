@@ -76,27 +76,19 @@ func update_visuals() -> void:
 
 	action_button.disabled = not is_ready or is_active
 
+	var accent: Color = UIStyle.CYAN if is_active else (UIStyle.GOLD if is_ready else UIStyle.TEXT_MUTED)
 	if title_label:
 		title_label.text = "ULTIMATE"
-		if is_active:
-			title_label.modulate = Color(0.4, 0.9, 1.0)
-		elif is_ready:
-			title_label.modulate = Color(1.0, 0.85, 0.2)
-		else:
-			title_label.modulate = Color(0.75, 0.88, 1.0)
+		title_label.add_theme_color_override("font_color", accent)
 
+	icon_label.text = "⚡"
 	if is_active:
-		icon_label.text = "⚡"
 		state_label.text = "ACTIVE!"
-		state_label.modulate = Color(0.4, 0.9, 1.0)
 	elif is_ready:
-		icon_label.text = "⚡"
 		state_label.text = "READY!"
-		state_label.modulate = Color(1.0, 0.85, 0.2)
 	else:
-		icon_label.text = "⚡"
 		state_label.text = "%d%%" % int(floor(charge))
-		state_label.modulate = Color(0.7, 0.75, 0.85)
+	state_label.add_theme_color_override("font_color", UIStyle.TEXT if not (is_ready or is_active) else accent)
 
 	queue_redraw()
 
@@ -110,32 +102,35 @@ func _draw() -> void:
 	var is_active := is_instance_valid(UltimateManager) and UltimateManager.is_ultimate_active()
 	var charge := UltimateManager.get_charge() if is_instance_valid(UltimateManager) else 0.0
 
-	# Dark sci-fi base circle
-	var bg_color := Color(0.08, 0.1, 0.16, 0.95)
-	if is_ready:
-		var pulse: float = (sin(pulse_phase) + 1.0) * 0.5
-		bg_color = bg_color.lerp(Color(0.25, 0.2, 0.05), pulse)
-	elif is_active:
-		bg_color = Color(0.05, 0.18, 0.3)
+	var accent: Color = UIStyle.CYAN if is_active else (UIStyle.GOLD if is_ready else UIStyle.CYAN)
 
+	# Soft outer glow (two translucent rings are cheaper than a shader on mobile)
+	if is_ready or is_active:
+		var pulse: float = (sin(pulse_phase) + 1.0) * 0.5
+		draw_circle(center, radius + 2.0 + pulse * 4.0, Color(accent.r, accent.g, accent.b, 0.10 + pulse * 0.10))
+
+	# Dark glass base
+	var bg_color := UIStyle.PANEL_SUNKEN
+	bg_color.a = 0.96
+	if is_ready:
+		bg_color = bg_color.lerp(UIStyle.GOLD.darkened(0.7), 0.6)
+	elif is_active:
+		bg_color = bg_color.lerp(UIStyle.CYAN.darkened(0.7), 0.6)
 	draw_circle(center, radius, bg_color)
 
-	# Outer border ring
-	var border_color := Color(0.25, 0.35, 0.55, 0.8)
-	if is_ready:
-		border_color = Color(1.0, 0.85, 0.2, 0.95)
-	elif is_active:
-		border_color = Color(0.3, 0.85, 1.0, 0.95)
-	draw_arc(center, radius, 0.0, TAU, 36, border_color, 3.0)
+	# Track ring + segmented tick marks for a HUD-gauge look
+	draw_arc(center, radius - 4.0, 0.0, TAU, 48, Color(UIStyle.LINE.r, UIStyle.LINE.g, UIStyle.LINE.b, 0.5), 6.0, true)
+	for i in 12:
+		var a := -PI * 0.5 + i * TAU / 12.0
+		var dir := Vector2(cos(a), sin(a))
+		draw_line(center + dir * (radius - 1.0), center + dir * (radius - 7.0), Color(0, 0, 0, 0.55), 2.0)
 
-	# Charge progress arc (starts at 12 o'clock / -PI/2)
-	if not is_active:
-		var fill_color := Color(0.2, 0.8, 1.0, 0.9) if not is_ready else Color(1.0, 0.8, 0.2, 1.0)
+	# Charge progress arc (starts at 12 o'clock)
+	if not is_active and charge > 0.5:
 		var end_angle := -PI * 0.5 + (charge / 100.0) * TAU
-		if charge > 0.5:
-			draw_arc(center, radius - 3.0, -PI * 0.5, end_angle, 40, fill_color, 5.0)
+		draw_arc(center, radius - 4.0, -PI * 0.5, end_angle, 48, accent, 6.0, true)
+	elif is_active:
+		draw_arc(center, radius - 4.0, 0.0, TAU, 48, accent, 6.0, true)
 
-	# Pulse ring when ready
-	if is_ready:
-		var pulse_rad := radius + sin(pulse_phase) * 4.0
-		draw_arc(center, pulse_rad, 0.0, TAU, 36, Color(1.0, 0.85, 0.2, 0.4), 2.0)
+	# Crisp outer edge
+	draw_arc(center, radius, 0.0, TAU, 48, Color(accent.r, accent.g, accent.b, 0.9 if (is_ready or is_active) else 0.45), 2.0, true)

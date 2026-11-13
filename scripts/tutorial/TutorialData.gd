@@ -10,16 +10,18 @@ extends RefCounted
 ##   "expand"  : true = pull the menu sheet up, false = collapse it
 ##   "portrait": optional path to a different character image for this step (e.g. an expression)
 ##
-## To swap the placeholder art, replace the file at PORTRAIT_PATH (or point it at a new file).
+## The guide is Coco (assets/coco.png). PORTRAIT_REGION crops the full-body art to head-and-torso
+## for the dialog; set it to Rect2() to show the whole image.
 
-const GUIDE_NAME: String = "NOVA"
-const PORTRAIT_PATH: String = "res://assets/Placeholder.png"
+const GUIDE_NAME: String = "COCO"
+const PORTRAIT_PATH: String = "res://assets/coco.png"
+const PORTRAIT_REGION := Rect2(0, 0, 746, 900)  # pixels in coco.png (746x1448): hat to hips
 
 ## Chapters are queued in the order their trigger fires; only one is shown at a time.
 const CHAPTERS: Dictionary = {
 	# ── First launch ────────────────────────────────────────────────
 	"intro": [
-		{"text": "Hi, Pilot! I'm Nova, your flight navigator. Let me show you around before the swarm arrives!", "tab": "battle", "expand": false},
+		{"text": "Hi, Pilot! I'm Coco, your flight navigator. Let me show you around before the swarm arrives!", "tab": "battle", "expand": false},
 		{"text": "This is your ship. Hold and drag anywhere in the battle area to move it left and right. It fires automatically.", "target": "player"},
 		{"text": "Enemies fly down from the top. Don't let them cross this red defense line, or the stage restarts!", "target": "defense_line"},
 		{"text": "Defeat enough enemies to fill this bar and you'll advance to the next stage. Every 10th stage is a BOSS!", "target": "stage_progress"},

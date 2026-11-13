@@ -24,6 +24,7 @@ var is_dragging_sheet: bool = false
 var drag_start_mouse_y: float = 0.0
 var drag_start_offset_top: float = MAX_TOP_Y
 var current_tween: Tween = null
+var _last_shown_menu: Control = null
 
 var tutorial_overlay: TutorialOverlay = null
 var _tutorial_prev_tab: String = "battle"
@@ -101,6 +102,10 @@ func switch_tab(tab_name: String) -> void:
 	upgrade_menu.visible = (tab_name == "upgrade")
 	rebirth_menu.visible = (tab_name == "rebirth")
 	settings_menu.visible = (tab_name == "settings")
+	var shown: Control = {"battle": battle_menu, "upgrade": upgrade_menu, "rebirth": rebirth_menu, "settings": settings_menu}.get(tab_name)
+	if shown and shown != _last_shown_menu:
+		UIFx.fade_in(shown)
+	_last_shown_menu = shown
 
 func _on_drag_handle_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -260,9 +265,7 @@ func update_drag_handle_visuals() -> void:
 
 	if is_expanded:
 		drag_label.text = "▼ DRAG DOWN TO COLLAPSE ▼"
-		drag_label.modulate = Color(0.6, 0.8, 1.0)
-		drag_pill.modulate = Color(0.3, 0.7, 1.0, 0.8)
+		drag_pill.modulate = Color(1, 1, 1, 1.0)
 	else:
 		drag_label.text = "▲ DRAG UP TO EXTEND MENU ▲"
-		drag_label.modulate = Color(0.7, 0.85, 1.0)
-		drag_pill.modulate = Color(0.4, 0.8, 1.0, 0.8)
+		drag_pill.modulate = Color(1, 1, 1, 0.75)

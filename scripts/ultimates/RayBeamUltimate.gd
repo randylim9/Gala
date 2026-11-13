@@ -42,7 +42,7 @@ func activate(p_dps_snapshot: BigNumber) -> void:
 	_update_position_to_player()
 	# First tick immediately upon activation
 	_apply_beam_tick()
-	AudioManager.play_sfx("explosion")
+	AudioManager.play_sfx("ult_fire")
 	AudioManager.play_haptic(80)
 
 func update_ability(delta: float) -> void:

@@ -159,7 +159,7 @@ func collect() -> void:
 
 	BuffManager.activate_buff(granted_buff)
 
-	AudioManager.play_sfx("upgrade")
+	AudioManager.play_sfx("buff")
 	AudioManager.play_haptic(45)
 
 	collected.emit(self, granted_buff)

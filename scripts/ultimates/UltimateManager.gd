@@ -41,7 +41,7 @@ func set_charge(val: float) -> void:
 
 	if not old_ready and is_ready():
 		ultimate_ready.emit()
-		AudioManager.play_sfx("upgrade")
+		AudioManager.play_sfx("ult_ready")
 
 func get_charge() -> float:
 	return charge_percent

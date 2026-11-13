@@ -45,15 +45,19 @@ func update_card() -> void:
 
 	if is_maxed:
 		level_label.text = "LV. MAX"
-		level_label.modulate = Color(1.0, 0.85, 0.2)
+		level_label.add_theme_color_override("font_color", UIStyle.GOLD)
 		preview_label.text = "Maximum level reached"
 		buy_button.text = "MAXED\n--"
 		buy_button.disabled = true
-		buy_button.modulate = Color(0.6, 0.6, 0.6)
+		buy_button.remove_theme_color_override("font_disabled_color")
 		return
 
 	level_label.text = "LV. %d" % cur_lvl
-	level_label.modulate = Color(0.3, 0.85, 1.0)
+	level_label.remove_theme_color_override("font_color")
+	# Diamond upgrades get the cyan button so the currency is obvious at a glance.
+	buy_button.theme_type_variation = &"PrimaryButton" if is_diamond else &"BuyButton"
+	# Unaffordable: the disabled style is greyed; tint the price red so the reason is clear.
+	buy_button.add_theme_color_override("font_disabled_color", UIStyle.RED.lightened(0.2))
 
 	# Determine purchase quantity and cost
 	var count: int = UpgradeManager.resolve_purchase_count(upgrade_id)
@@ -68,7 +72,6 @@ func update_card() -> void:
 		can_afford = false
 		buy_button.disabled = true
 		buy_button.text = "+1 LVL\n%s %s" % [curr_icon, total_cost.to_formatted_string()]
-		buy_button.modulate = Color(0.85, 0.4, 0.4)
 	else:
 		total_cost = UpgradeManager.get_total_cost(upgrade_id, cur_lvl, count)
 		can_afford = user_currency.is_greater_equal(total_cost)
@@ -76,7 +79,6 @@ func update_card() -> void:
 
 		var count_str: String = ("+%d LVL" % count) if UpgradeManager.current_buy_mode != "MAX" else ("+%d (MAX)" % count)
 		buy_button.text = "%s\n%s %s" % [count_str, curr_icon, total_cost.to_formatted_string()]
-		buy_button.modulate = Color(0.3, 1.0, 0.6) if can_afford else Color(0.85, 0.4, 0.4)
 
 	# Stat preview
 	preview_label.text = "Upgrade: LV.%d ➔ LV.%d" % [cur_lvl, cur_lvl + count]

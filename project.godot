@@ -28,6 +28,7 @@ SaveManager="*res://scripts/autoload/SaveManager.gd"
 OfflineProgressionManager="*res://scripts/autoload/OfflineProgressionManager.gd"
 UltimateManager="*res://scripts/ultimates/UltimateManager.gd"
 BuffManager="*res://scripts/buffs/BuffManager.gd"
+UIFx="*res://scripts/autoload/UIFx.gd"
 
 [display]
 
@@ -38,6 +39,10 @@ window/size/window_height_override=960
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
+
+[gui]
+
+theme/custom="res://assets/ui/gala_theme.tres"
 
 [input_devices]
 

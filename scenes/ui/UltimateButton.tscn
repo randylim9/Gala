@@ -1,15 +1,13 @@
-[gd_scene load_steps=3 format=3 uid="uid://bultbtnscene"]
+[gd_scene format=3 uid="uid://bultbtnscene"]
 
 [ext_resource type="Script" path="res://scripts/ui/UltimateButton.gd" id="1_ubtn"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_btn"]
-
 [node name="UltimateButton" type="Control"]
-custom_minimum_size = Vector2(130, 130)
-layout_mode = 2
+custom_minimum_size = Vector2(146, 146)
+layout_mode = 3
+anchors_preset = 0
 size_flags_horizontal = 4
 size_flags_vertical = 4
-mouse_filter = 0
 script = ExtResource("1_ubtn")
 
 [node name="ActionButton" type="Button" parent="."]
@@ -19,12 +17,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
-theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_btn")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_btn")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_btn")
+focus_mode = 0
+theme_type_variation = &"BareButton"
 flat = true
 
 [node name="VBox" type="VBoxContainer" parent="."]
@@ -35,16 +29,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme_override_constants/separation = -2
 alignment = 1
-theme_override_constants/separation = 1
 
 [node name="TitleLabel" type="Label" parent="VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.75, 0.88, 1, 0.95)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 3
+theme_type_variation = &"HudLabel"
+theme_override_font_sizes/font_size = 14
 text = "ULTIMATE"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -52,7 +44,7 @@ vertical_alignment = 1
 [node name="IconLabel" type="Label" parent="VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 34
 text = "⚡"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -60,9 +52,8 @@ vertical_alignment = 1
 [node name="StateLabel" type="Label" parent="VBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
+theme_type_variation = &"HudLabel"
+theme_override_font_sizes/font_size = 20
 text = "0%"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://c16main"]
+[gd_scene format=3 uid="uid://c16main"]
 
 [ext_resource type="Script" path="res://scripts/main/Main.gd" id="1_main"]
 [ext_resource type="PackedScene" uid="uid://c10battlearea" path="res://scenes/battle/BattleArea.tscn" id="2_battle"]
@@ -8,20 +8,6 @@
 [ext_resource type="PackedScene" uid="uid://c15settingsmenu" path="res://scenes/ui/SettingsMenu.tscn" id="6_smenu"]
 [ext_resource type="PackedScene" uid="uid://c11bottomnav" path="res://scenes/ui/BottomNavigation.tscn" id="7_bnav"]
 [ext_resource type="PackedScene" uid="uid://c20offlinepopup" path="res://scenes/ui/OfflineEarningsPopup.tscn" id="8_offpopup"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sheet"]
-bg_color = Color(0.06, 0.07, 0.12, 0.98)
-border_width_top = 3
-border_color = Color(0.22, 0.35, 0.6, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill"]
-bg_color = Color(0.4, 0.7, 1, 0.8)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -62,7 +48,7 @@ offset_top = 1344.0
 offset_bottom = -110.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_sheet")
+theme_type_variation = &"SheetPanel"
 
 [node name="DragHandle" type="Control" parent="MenuSheet"]
 custom_minimum_size = Vector2(1080, 80)
@@ -85,7 +71,7 @@ offset_right = 120.0
 offset_bottom = 22.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+theme_type_variation = &"DragPill"
 
 [node name="DragLabel" type="Label" parent="MenuSheet/DragHandle"]
 layout_mode = 1
@@ -97,9 +83,7 @@ offset_top = -36.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
+theme_type_variation = &"CaptionLabel"
 text = "▲ DRAG UP TO EXTEND MENU ▲"
 horizontal_alignment = 1
 vertical_alignment = 1

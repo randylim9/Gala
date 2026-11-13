@@ -1,89 +1,37 @@
-[gd_scene load_steps=6 format=3 uid="uid://cg2tbe7bthak0"]
+[gd_scene format=3 uid="uid://cg2tbe7bthak0"]
 
 [ext_resource type="Script" path="res://scripts/ui/UpgradeCard.gd" id="1_card"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-bg_color = Color(0.1, 0.12, 0.18, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.2, 0.28, 0.45, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
-bg_color = Color(0.14, 0.17, 0.26, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.3, 0.4, 0.65, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
-bg_color = Color(0.14, 0.2, 0.3, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.3, 0.6, 0.85, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_disabled"]
-bg_color = Color(0.12, 0.13, 0.18, 0.8)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.25, 0.28, 0.35, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
 [node name="UpgradeCard" type="PanelContainer"]
-custom_minimum_size = Vector2(1000, 134)
+custom_minimum_size = Vector2(1000, 140)
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 134.0
+offset_bottom = 140.0
 grow_horizontal = 2
 mouse_filter = 1
-theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+theme_type_variation = &"GlassCard"
 script = ExtResource("1_card")
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 2
 mouse_filter = 1
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 12
 
 [node name="HBox" type="HBoxContainer" parent="Margin"]
 layout_mode = 2
 mouse_filter = 1
-theme_override_constants/separation = 16
+theme_override_constants/separation = 18
 
 [node name="IconBadge" type="PanelContainer" parent="Margin/HBox"]
-custom_minimum_size = Vector2(80, 80)
+custom_minimum_size = Vector2(88, 88)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 1
-theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+theme_type_variation = &"HudChip"
 
 [node name="IconLabel" type="Label" parent="Margin/HBox/IconBadge"]
 layout_mode = 2
 mouse_filter = 1
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 40
 text = "⚔"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -92,7 +40,7 @@ vertical_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 1
-theme_override_constants/separation = 4
+theme_override_constants/separation = 2
 alignment = 1
 
 [node name="TitleHBox" type="HBoxContainer" parent="Margin/HBox/InfoBox"]
@@ -103,40 +51,37 @@ theme_override_constants/separation = 12
 [node name="NameLabel" type="Label" parent="Margin/HBox/InfoBox/TitleHBox"]
 layout_mode = 2
 mouse_filter = 1
+theme_type_variation = &"ValueLabel"
 theme_override_font_sizes/font_size = 28
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
 text = "Bullet Damage"
 
 [node name="LevelLabel" type="Label" parent="Margin/HBox/InfoBox/TitleHBox"]
 layout_mode = 2
 mouse_filter = 1
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
+theme_type_variation = &"HeaderLabel"
 text = "LV. 0"
+vertical_alignment = 1
 
 [node name="DescLabel" type="Label" parent="Margin/HBox/InfoBox"]
 layout_mode = 2
 mouse_filter = 1
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
+theme_type_variation = &"CaptionLabel"
 text = "+15% Damage per level"
+autowrap_mode = 3
 
 [node name="PreviewLabel" type="Label" parent="Margin/HBox/InfoBox"]
 layout_mode = 2
 mouse_filter = 1
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.4, 0.9, 0.6, 1)
+theme_type_variation = &"SuccessLabel"
+theme_override_font_sizes/font_size = 20
 text = "Upgrade: LV.0 ➔ LV.1"
 
 [node name="BuyButton" type="Button" parent="Margin/HBox"]
-custom_minimum_size = Vector2(250, 88)
+custom_minimum_size = Vector2(240, 96)
 layout_mode = 2
 size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"BuyButton"
 theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
 text = "+1 LVL
 🟡 10"

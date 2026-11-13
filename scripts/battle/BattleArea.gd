@@ -49,6 +49,8 @@ func _ready() -> void:
 	auto_button.toggled.connect(_on_auto_button_toggled)
 	speed_up_button.toggled.connect(_on_speed_up_button_toggled)
 	debug_bubble_btn.pressed.connect(_on_debug_bubble_pressed)
+	# Dev-only shortcut: hidden in exported release builds.
+	debug_bubble_btn.visible = OS.is_debug_build()
 	GameManager.auto_targeting_toggled.connect(_on_auto_targeting_toggled_by_manager)
 	GameManager.speed_up_toggled.connect(_on_speed_up_toggled_by_manager)
 
@@ -175,10 +177,10 @@ func _on_stage_started(stage_num: int, is_boss: bool) -> void:
 
 	if is_boss:
 		stage_label.text = "BOSS STAGE %d" % stage_num
-		stage_label.modulate = Color(1.0, 0.3, 0.3)
+		stage_label.add_theme_color_override("font_color", UIStyle.RED)
 	else:
 		stage_label.text = "STAGE %d" % stage_num
-		stage_label.modulate = Color(1.0, 1.0, 1.0)
+		stage_label.remove_theme_color_override("font_color")
 
 	_on_stage_progress_changed(0, StageManager.enemies_required_for_stage)
 
@@ -203,7 +205,7 @@ func _on_boss_health_changed(cur_hp: BigNumber, max_hp: BigNumber) -> void:
 func _on_boss_defeated_event(gold: BigNumber, diamonds: int) -> void:
 	boss_hud.visible = false
 	trigger_shake(12.0)
-	AudioManager.play_sfx("upgrade")
+	AudioManager.play_sfx("victory")
 	if boss_victory_banner and boss_reward_label:
 		boss_reward_label.text = "+%sG Gold  •  +%d Diamonds" % [gold.to_formatted_string(), diamonds]
 		boss_victory_banner.visible = true
@@ -221,6 +223,8 @@ func _on_stage_progress_changed(defeated: int, required: int) -> void:
 		progress_label.text = "Enemies: %d / %d" % [defeated, required]
 
 func _on_stage_cleared(_stage_num: int) -> void:
+	if not StageManager.is_boss_stage:
+		AudioManager.play_sfx("stage_clear")  # bosses get the bigger "victory" fanfare
 	clear_all_enemies_and_projectiles()
 	# Speed-up is NOT turned off here. It persists into the next stage if that
 	# stage is still eligible (prev-rebirth cleared, not yet re-cleared this run).
@@ -236,11 +240,12 @@ func _on_stage_failed(_stage_num: int) -> void:
 
 func _on_auto_button_toggled(button_pressed: bool) -> void:
 	GameManager.set_auto_targeting(button_pressed)
+	AudioManager.play_sfx("toggle_on" if button_pressed else "toggle_off")
 	update_auto_button_visuals()
 
 func _on_auto_targeting_toggled_by_manager(enabled: bool) -> void:
 	if auto_button.button_pressed != enabled:
-		auto_button.button_pressed = enabled
+		auto_button.set_pressed_no_signal(enabled)  # no toggle sound when synced from save/manager
 	update_auto_button_visuals()
 
 func _gui_input(event: InputEvent) -> void:
@@ -264,7 +269,7 @@ func _on_buff_bubble_collected(buff_id: String) -> void:
 func update_auto_button_visuals() -> void:
 	var enabled := GameManager.auto_targeting_enabled
 	auto_button.text = "AUTO: ON" if enabled else "AUTO: OFF"
-	auto_button.modulate = Color(0.2, 1.0, 0.5) if enabled else Color(0.7, 0.7, 0.7)
+	auto_button.theme_type_variation = &"ToggleOnButton" if enabled else &"SecondaryButton"
 
 func _on_speed_up_button_toggled(button_pressed: bool) -> void:
 	# Guard: only allow enabling on eligible stages
@@ -272,6 +277,7 @@ func _on_speed_up_button_toggled(button_pressed: bool) -> void:
 		speed_up_button.button_pressed = false
 		# Tell the player why it's locked if they haven't rebirthed twice yet
 		if RebirthManager.rebirth_count < 2:
+			AudioManager.play_sfx("deny")
 			show_toast("Feature unlocked on 2nd rebirth!")
 		return
 	GameManager.set_speed_up(button_pressed)
@@ -302,9 +308,10 @@ func update_speed_up_button_visuals() -> void:
 	var locked_pre_rebirth := RebirthManager.rebirth_count < 2
 	speed_up_button.disabled = (not eligible and not locked_pre_rebirth)
 	speed_up_button.text = "SPEED: 3×" if enabled else "SPEED: 1×"
-	speed_up_button.modulate = Color(0.3, 0.8, 1.0) if enabled else Color(0.7, 0.7, 0.7)
+	speed_up_button.theme_type_variation = &"PrimaryButton" if enabled else &"SecondaryButton"
 
 func _draw() -> void:
 	# Draw defense line at bottom of battle area
+	# (The visible, glowing defense line is drawn by Starfield, which sits above the background.)
 	var line_y: float = 1320.0
 	draw_line(Vector2(0, line_y), Vector2(1080, line_y), Color(0.9, 0.2, 0.3, 0.5), 3.0)

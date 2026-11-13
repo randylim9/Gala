@@ -8,12 +8,12 @@ extends Control
 ## `host` (Main) supplies target rects and prepares tabs, see Main.gd "Tutorial host API".
 
 const DIM_COLOR := Color(0.02, 0.03, 0.08, 0.74)
-const HIGHLIGHT_COLOR := Color(0.35, 0.85, 1.0)
+const HIGHLIGHT_COLOR := UIStyle.CYAN
 const HOLE_PADDING: float = 14.0
 const CHARS_PER_SECOND: float = 55.0
 const PANEL_HEIGHT: float = 330.0
 const PANEL_MARGIN: float = 28.0
-const PORTRAIT_SIZE := Vector2(430, 552)  # matches assets/Placeholder.png aspect (441x566)
+const PORTRAIT_SIZE := Vector2(440, 530)  # matches TutorialData.PORTRAIT_REGION aspect (746x900)
 const PORTRAIT_OVERLAP: float = 60.0  # how far the dialog box covers the bottom of the portrait
 const INPUT_COOLDOWN: float = 0.25
 
@@ -58,17 +58,8 @@ func _build_ui() -> void:
 	panel = PanelContainer.new()
 	panel.name = "DialogPanel"
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.08, 0.16, 0.97)
-	style.border_color = HIGHLIGHT_COLOR
-	style.set_border_width_all(4)
-	style.set_corner_radius_all(24)
-	style.content_margin_left = 34
-	style.content_margin_right = 34
-	style.content_margin_top = 22
-	style.content_margin_bottom = 20
-	style.shadow_color = Color(0, 0, 0, 0.5)
-	style.shadow_size = 12
+	# Same chamfered glass dialog as the rest of the UI, slightly tighter vertical padding.
+	var style := UIStyle.panel(Color(0.05, 0.08, 0.17, 0.97), HIGHLIGHT_COLOR, 3, 20, 0.35, Vector4(34, 22, 34, 18))
 	panel.add_theme_stylebox_override("panel", style)
 	add_child(panel)
 
@@ -79,16 +70,14 @@ func _build_ui() -> void:
 
 	name_label = Label.new()
 	name_label.text = TutorialData.GUIDE_NAME
-	name_label.add_theme_font_size_override("font_size", 32)
-	name_label.add_theme_color_override("font_color", Color(1.0, 0.55, 0.8))
+	UIStyle.style_label(name_label, 28, UIStyle.PINK, true, 800)
 	vbox.add_child(name_label)
 
 	text_label = Label.new()
 	text_label.name = "DialogText"
 	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	text_label.add_theme_font_size_override("font_size", 34)
-	text_label.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
+	UIStyle.style_label(text_label, 32, UIStyle.TEXT, false, 600)
 	vbox.add_child(text_label)
 
 	var footer := HBoxContainer.new()
@@ -96,8 +85,7 @@ func _build_ui() -> void:
 	vbox.add_child(footer)
 
 	counter_label = Label.new()
-	counter_label.add_theme_font_size_override("font_size", 22)
-	counter_label.add_theme_color_override("font_color", Color(0.55, 0.62, 0.75))
+	UIStyle.style_label(counter_label, 22, UIStyle.TEXT_MUTED, true, 700)
 	footer.add_child(counter_label)
 
 	var spacer := Control.new()
@@ -107,8 +95,7 @@ func _build_ui() -> void:
 
 	hint_label = Label.new()
 	hint_label.text = "TAP TO CONTINUE ▶"
-	hint_label.add_theme_font_size_override("font_size", 22)
-	hint_label.add_theme_color_override("font_color", HIGHLIGHT_COLOR)
+	UIStyle.style_label(hint_label, 20, HIGHLIGHT_COLOR, true, 700)
 	footer.add_child(hint_label)
 
 	var gap := Control.new()
@@ -120,8 +107,9 @@ func _build_ui() -> void:
 	skip_button.name = "SkipButton"
 	skip_button.text = "SKIP ⏭"
 	skip_button.focus_mode = Control.FOCUS_NONE
+	skip_button.theme_type_variation = &"SecondaryButton"
 	skip_button.add_theme_font_size_override("font_size", 22)
-	skip_button.custom_minimum_size = Vector2(130, 52)
+	skip_button.custom_minimum_size = Vector2(140, 64)
 	skip_button.pressed.connect(func(): end_chapter(true))
 	footer.add_child(skip_button)
 
@@ -141,7 +129,11 @@ func _process(delta: float) -> void:
 		if _char_progress >= total:
 			text_label.visible_characters = -1
 		else:
-			text_label.visible_characters = int(_char_progress)
+			var shown := int(_char_progress)
+			# Soft "voice" blip every few letters while Coco is talking
+			if shown / 3 != text_label.visible_characters / 3:
+				AudioManager.play_sfx("dialog_blip")
+			text_label.visible_characters = shown
 
 	hint_label.modulate.a = 0.45 + 0.55 * absf(sin(_pulse * 3.0)) if is_typing_done() else 0.0
 
@@ -197,6 +189,7 @@ func advance() -> void:
 	if not is_typing_done():
 		text_label.visible_characters = -1  # first tap reveals the full line
 		return
+	AudioManager.play_sfx("dialog_next")
 	if step_index + 1 < steps.size():
 		show_step(step_index + 1)
 	else:
@@ -283,7 +276,8 @@ func _layout() -> void:
 	portrait.visible = show_portrait
 	portrait.size = PORTRAIT_SIZE
 	portrait.position = Vector2(vp.x - PORTRAIT_SIZE.x - 10.0 if on_right else 10.0, panel_y - PORTRAIT_SIZE.y + PORTRAIT_OVERLAP)
-	portrait.flip_h = on_right
+	# Coco presents with her open hand on the image's left; flip so it always points toward screen centre.
+	portrait.flip_h = not on_right
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if on_right and show_portrait else HORIZONTAL_ALIGNMENT_LEFT
 
 func _draw() -> void:
@@ -307,5 +301,11 @@ func _load_portrait(path: String) -> Texture2D:
 	var tex: Texture2D = null
 	if ResourceLoader.exists(path):
 		tex = load(path) as Texture2D
+		# Crop the default guide art to head-and-torso so her face reads at dialog size.
+		if tex and path == TutorialData.PORTRAIT_PATH and TutorialData.PORTRAIT_REGION.has_area():
+			var atlas := AtlasTexture.new()
+			atlas.atlas = tex
+			atlas.region = TutorialData.PORTRAIT_REGION
+			tex = atlas
 	_portrait_cache[path] = tex
 	return tex

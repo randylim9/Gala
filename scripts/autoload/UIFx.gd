@@ -70,6 +70,11 @@ func popup_in(panel: Control) -> void:
 func fade_in(ctrl: Control, dur: float = 0.18) -> void:
 	if not is_instance_valid(ctrl) or not ctrl.is_inside_tree():
 		return
+	var prev: Tween = ctrl.get_meta("uifx_tween") if ctrl.has_meta("uifx_tween") else null
+	if prev and prev.is_valid():
+		prev.kill()
 	ctrl.modulate.a = 0.0
 	var tw := ctrl.create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tw.tween_property(ctrl, "modulate:a", 1.0, dur)
+	ctrl.set_meta("uifx_tween", tw)

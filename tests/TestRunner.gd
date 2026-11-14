@@ -1748,6 +1748,19 @@ func test_tutorial_system() -> void:
 	assert_true(main.is_expanded and main.bottom_navigation.current_tab == "upgrade", "Sheet & tab restored after breach chapter")
 	main.set_expanded(false, false)
 
+	# 5c. Menu chapters (upgrade_tab, rebirth_tab) delay tutorial to let fade-in finish
+	TutorialManager.reset_progress()
+	TutorialManager.queue.clear()
+	TutorialManager.request("upgrade_tab")
+	overlay._try_start_next(0.0)
+	assert_true(not overlay.visible and overlay._menu_delay_timer > 0.0, "Upgrade tutorial delays for menu fade-in")
+	assert_true(main.bottom_navigation.current_tab == "upgrade", "Menu tab was prepared during delay")
+	# Simulate delay timer passing
+	overlay._try_start_next(TutorialOverlay.MENU_FADE_DELAY)
+	assert_true(overlay.visible and overlay.chapter_id == "upgrade_tab", "Upgrade tutorial starts after fade delay")
+	assert_true(is_equal_approx(main.upgrade_menu.modulate.a, 1.0), "Upgrade menu is fully visible/loaded when tutorial starts")
+	overlay.end_chapter(true)
+
 	# 6. Settings replay button re-queues the intro
 	var settings_menu: SettingsMenu = main.get_node("MenuSheet/ContentArea/SettingsMenu")
 	settings_menu._on_replay_tutorial_pressed()

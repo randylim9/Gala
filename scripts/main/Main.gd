@@ -104,7 +104,10 @@ func switch_tab(tab_name: String) -> void:
 	settings_menu.visible = (tab_name == "settings")
 	var shown: Control = {"battle": battle_menu, "upgrade": upgrade_menu, "rebirth": rebirth_menu, "settings": settings_menu}.get(tab_name)
 	if shown and shown != _last_shown_menu:
-		UIFx.fade_in(shown)
+		if get_tree().paused:
+			shown.modulate.a = 1.0
+		else:
+			UIFx.fade_in(shown)
 	_last_shown_menu = shown
 
 func _on_drag_handle_gui_input(event: InputEvent) -> void:
@@ -196,6 +199,10 @@ func _setup_tutorial() -> void:
 	TutorialManager.chapter_started.connect(_on_tutorial_chapter_started)
 	TutorialManager.chapter_finished.connect(_on_tutorial_chapter_finished)
 	TutorialManager.check_progress_unlocks()
+
+func ensure_active_menu_visible() -> void:
+	if _last_shown_menu and is_instance_valid(_last_shown_menu):
+		_last_shown_menu.modulate.a = 1.0
 
 func can_show_tutorial(chapter_id: String) -> bool:
 	if is_dragging_sheet:

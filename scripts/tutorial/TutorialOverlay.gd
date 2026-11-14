@@ -25,10 +25,14 @@ var step_index: int = -1
 var target_rect: Rect2 = Rect2()
 var was_tree_paused: bool = false
 
+const MENU_FADE_DELAY: float = 0.35  # Delay tutorial so menus with fade-in effect finish animating & loading
+
 var _char_progress: float = 0.0
 var _pulse: float = 0.0
 var _cooldown: float = 0.0
 var _portrait_cache: Dictionary = {}
+var _menu_delay_timer: float = 0.0
+var _pending_delayed_chapter: String = ""
 
 var portrait: TextureRect
 var panel: PanelContainer
@@ -117,7 +121,7 @@ func _build_ui() -> void:
 
 func _process(delta: float) -> void:
 	if not visible:
-		_try_start_next()
+		_try_start_next(delta)
 		return
 
 	_pulse += delta
@@ -142,13 +146,46 @@ func _process(delta: float) -> void:
 	_layout()
 	queue_redraw()
 
-func _try_start_next() -> void:
+func _is_fade_menu_chapter(id: String) -> bool:
+	if id in ["upgrade_tab", "rebirth_tab"]:
+		return true
+	var chapter_steps := TutorialData.get_steps(id)
+	if chapter_steps.is_empty():
+		return false
+	var first_tab := String(chapter_steps[0].get("tab", ""))
+	return first_tab in ["upgrade", "rebirth", "settings"]
+
+func _try_start_next(delta: float = 0.0) -> void:
 	if host == null or not is_instance_valid(host):
 		return
 	if not TutorialManager.enabled or not TutorialManager.has_pending():
+		_menu_delay_timer = 0.0
+		_pending_delayed_chapter = ""
 		return
-	if host.has_method("can_show_tutorial") and not host.can_show_tutorial(TutorialManager.peek_next()):
+
+	var next_id := TutorialManager.peek_next()
+	if host.has_method("can_show_tutorial") and not host.can_show_tutorial(next_id):
+		_menu_delay_timer = 0.0
+		_pending_delayed_chapter = ""
 		return
+
+	# Delay tutorial on menus that have a fade-in effect (e.g. Upgrade, Rebirth) so the menu
+	# finishes its fade-in animation and loads its UI cards before the tutorial starts.
+	if _is_fade_menu_chapter(next_id):
+		if _pending_delayed_chapter != next_id:
+			_pending_delayed_chapter = next_id
+			_menu_delay_timer = MENU_FADE_DELAY
+			# If the chapter requires a tab that isn't active yet, switch to it now so it can fade in during the delay
+			var chapter_steps := TutorialData.get_steps(next_id)
+			if not chapter_steps.is_empty() and host and host.has_method("prepare_tutorial_step"):
+				host.prepare_tutorial_step(chapter_steps[0])
+			return
+		_menu_delay_timer -= delta
+		if _menu_delay_timer > 0.0:
+			return
+
+	_menu_delay_timer = 0.0
+	_pending_delayed_chapter = ""
 	start_chapter(TutorialManager.begin_next())
 
 func start_chapter(id: String) -> void:
@@ -161,6 +198,8 @@ func start_chapter(id: String) -> void:
 	get_tree().paused = true
 	visible = true
 	move_to_front()
+	if host and host.has_method("ensure_active_menu_visible"):
+		host.ensure_active_menu_visible()
 	show_step(0)
 
 func show_step(index: int) -> void:
@@ -205,6 +244,8 @@ func end_chapter(skipped: bool) -> void:
 	chapter_id = ""
 	steps = []
 	step_index = -1
+	_menu_delay_timer = 0.0
+	_pending_delayed_chapter = ""
 	if TutorialManager.active_chapter == id:
 		TutorialManager.finish_active(skipped)
 

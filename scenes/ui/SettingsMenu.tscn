@@ -126,13 +126,6 @@ theme_type_variation = &"SecondaryButton"
 theme_override_colors/font_color = Color(1, 0.478, 0.784, 1)
 text = "📖 REPLAY TUTORIAL"
 
-[node name="DebugBubbleBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
-custom_minimum_size = Vector2(0, 88)
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"SecondaryButton"
-text = "✦ SPAWN BUFF BUBBLE (DEBUG)"
-
 [node name="ResetDataBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
 custom_minimum_size = Vector2(0, 88)
 layout_mode = 2

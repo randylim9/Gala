@@ -92,16 +92,6 @@ text = "Enemies: 3 / 10"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="DebugBubbleBtn" type="Button" parent="TopBar"]
-custom_minimum_size = Vector2(150, 72)
-layout_mode = 2
-size_flags_vertical = 4
-focus_mode = 0
-theme_type_variation = &"SecondaryButton"
-theme_override_font_sizes/font_size = 18
-text = "✦ SPAWN
-BUBBLE"
-
 [node name="ButtonsColumn" type="VBoxContainer" parent="TopBar"]
 layout_mode = 2
 theme_override_constants/separation = 8

@@ -8,7 +8,7 @@ extends Node
 signal volumes_changed()
 
 const SAMPLE_RATE: int = 22050
-const POOL_SIZE: int = 14
+const POOL_SIZE: int = 24
 
 ## Rapid-fire sounds are throttled so dozens of hits per second don't clip into noise.
 const MIN_INTERVAL: Dictionary = {
@@ -42,7 +42,21 @@ func _ready() -> void:
 	_apply_volumes()
 
 	if music_enabled:
-		start_music()
+		call_deferred("_safe_start_music")
+
+func _safe_start_music() -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame
+	start_music()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		if music_player and music_player.playing:
+			music_player.stream_paused = true
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		if music_player and music_enabled:
+			music_player.stream_paused = false
 
 func _setup_audio_buses() -> void:
 	if AudioServer.get_bus_index("SFX") == -1:
@@ -143,12 +157,26 @@ func play_sfx(sound_name: String) -> void:
 		return
 	_last_played[sound_name] = now
 
-	var player := sfx_players[current_player_idx]
-	player.stream = stream
+	# Prioritize an idle player so we don't interrupt active playback on the audio thread
+	var player: AudioStreamPlayer = null
+	for p in sfx_players:
+		if not p.playing:
+			player = p
+			break
+
+	# If all players are busy, safely preempt via round-robin, calling stop() first
+	if not player:
+		player = sfx_players[current_player_idx]
+		current_player_idx = (current_player_idx + 1) % POOL_SIZE
+		player.stop()
+
+	# Avoid reassigning stream if already set to avoid thread synchronization overhead
+	if player.stream != stream:
+		player.stream = stream
+
 	var jitter: float = PITCH_JITTER.get(sound_name, 0.0)
-	player.pitch_scale = 1.0 + randf_range(-jitter, jitter)
+	player.pitch_scale = 1.0 + randf_range(-jitter, jitter) if jitter > 0.0 else 1.0
 	player.play()
-	current_player_idx = (current_player_idx + 1) % POOL_SIZE
 
 # ── Sound design ────────────────────────────────────────────────────
 # Each generator returns float samples in [-1, 1]; _to_stream() converts to 16-bit PCM.
@@ -187,10 +215,18 @@ func _generate_all_sounds() -> void:
 	sound_cache["bgm_ambient"] = _to_stream(_music_loop(), true)
 
 func _to_stream(samples: PackedFloat32Array, loop: bool = false) -> AudioStreamWAV:
+	# Add 16 extra silent padding samples at the end.
+	# Godot's audio resampler (AudioStreamPlaybackResampled) performs cubic/hermite interpolation
+	# and reads forward samples (idx + 1, idx + 2). Having silent padding prevents buffer over-reads
+	# and memory access violations on the audio thread.
+	const PADDING_SAMPLES: int = 16
+	var total_samples: int = samples.size() + PADDING_SAMPLES
 	var bytes := PackedByteArray()
-	bytes.resize(samples.size() * 2)
+	bytes.resize(total_samples * 2)
 	for i in samples.size():
 		bytes.encode_s16(i * 2, int(clampf(samples[i], -1.0, 1.0) * 32000.0))
+	for i in range(samples.size(), total_samples):
+		bytes.encode_s16(i * 2, 0)
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = SAMPLE_RATE

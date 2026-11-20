@@ -7,7 +7,6 @@ extends Control
 @onready var audio_vbox: VBoxContainer = $Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox
 @onready var auto_rebirth_btn: Button = $Margin/VBox/Scroll/ContentVBox/AutomationBox/Margin/VBox/AutoRebirthBtn
 @onready var replay_tutorial_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/ReplayTutorialBtn
-@onready var debug_bubble_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/DebugBubbleBtn
 @onready var reset_data_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/ResetDataBtn
 
 @onready var confirm_overlay: Control = $ConfirmOverlay
@@ -17,8 +16,6 @@ extends Control
 func _ready() -> void:
 	auto_rebirth_btn.pressed.connect(_on_auto_rebirth_pressed)
 	replay_tutorial_btn.pressed.connect(_on_replay_tutorial_pressed)
-	debug_bubble_btn.pressed.connect(_on_debug_bubble_pressed)
-	debug_bubble_btn.visible = OS.is_debug_build()  # dev-only, hidden in release exports
 	reset_data_btn.pressed.connect(_on_reset_data_pressed)
 	confirm_yes_btn.pressed.connect(_on_confirm_reset_yes)
 	confirm_cancel_btn.pressed.connect(_on_confirm_reset_cancel)
@@ -106,12 +103,6 @@ func sync_volume_sliders() -> void:
 	_refresh_volume_labels()
 
 # ── Other ───────────────────────────────────────────────────────────
-
-func _on_debug_bubble_pressed() -> void:
-	AudioManager.play_sfx("click")
-	var battle_area := get_tree().root.find_child("BattleArea", true, false)
-	if battle_area and is_instance_valid(battle_area.buff_bubble_spawner):
-		battle_area.buff_bubble_spawner.force_spawn()
 
 func _on_replay_tutorial_pressed() -> void:
 	AudioManager.play_sfx("click")

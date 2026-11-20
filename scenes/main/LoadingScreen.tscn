@@ -1,0 +1,201 @@
+[gd_scene format=3 uid="uid://c30loadscreen"]
+
+[ext_resource type="Script" path="res://scripts/main/LoadingScreen.gd" id="1_ldscr"]
+[ext_resource type="Script" path="res://scripts/main/LoadingScanlines.gd" id="2_ldscans"]
+[ext_resource type="Script" path="res://scripts/main/LoadingParticles.gd" id="3_ldparts"]
+[ext_resource type="FontFile" path="res://assets/fonts/Orbitron-Variable.ttf" id="4_orbitron"]
+[ext_resource type="FontFile" path="res://assets/fonts/Exo2-Variable.ttf" id="5_exo2"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pbfill"]
+bg_color = Color(0.3756, 0.9058, 1, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pbbg"]
+bg_color = Color(0.3756, 0.9058, 1, 0.15)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="LoadingScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ldscr")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02745, 0.04314, 0.09412, 1)
+
+[node name="GlowRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+modulate = Color(1, 1, 1, 0.5)
+color = Color(0.3756, 0.9058, 1, 0.08)
+mouse_filter = 2
+
+[node name="Scanlines" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_ldscans")
+
+[node name="ParticleContainer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_ldparts")
+
+[node name="MascotLayer" type="Node2D" parent="."]
+
+[node name="SleepingSprite" type="AnimatedSprite2D" parent="MascotLayer"]
+centered = true
+
+[node name="WakingSprite" type="AnimatedSprite2D" parent="MascotLayer"]
+centered = true
+
+[node name="UI" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopArea" type="VBoxContainer" parent="UI"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -400.0
+offset_top = 60.0
+offset_right = 400.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 1
+alignment = 1
+mouse_filter = 2
+
+[node name="TitleLabel" type="Label" parent="UI/TopArea"]
+layout_mode = 2
+size_flags_horizontal = 4
+modulate = Color(0.3756, 0.9058, 1, 1)
+text = "GALA"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("4_orbitron")
+theme_override_font_sizes/font_size = 110
+theme_override_colors/font_color = Color(0.3756, 0.9058, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.3756, 0.9058, 1, 0.45)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/shadow_outline_size = 18
+
+[node name="SubtitleLabel" type="Label" parent="UI/TopArea"]
+layout_mode = 2
+size_flags_horizontal = 4
+modulate = Color(0.75, 0.85, 1, 0.75)
+text = "A SPACE SHOOTER"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("5_exo2")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.75, 0.85, 1, 0.75)
+
+[node name="BottomArea" type="VBoxContainer" parent="UI"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 70.0
+offset_top = -210.0
+offset_right = -70.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 0
+alignment = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="StatusLabel" type="Label" parent="UI/BottomArea"]
+layout_mode = 2
+size_flags_horizontal = 4
+modulate = Color(0.6, 0.8, 1, 0.65)
+text = "LOADING..."
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("5_exo2")
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.6, 0.8, 1, 0.65)
+
+[node name="ProgressBar" type="ProgressBar" parent="UI/BottomArea"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 100.0
+value = 0.0
+show_percentage = false
+theme_override_styles/background = SubResource("StyleBoxFlat_pbbg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_pbfill")
+
+[node name="ProgressLabel" type="Label" parent="UI/BottomArea"]
+layout_mode = 2
+size_flags_horizontal = 4
+modulate = Color(0.3756, 0.9058, 1, 0.9)
+text = "0%"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("4_orbitron")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.3756, 0.9058, 1, 0.9)
+
+[node name="TapLabel" type="Label" parent="UI"]
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -130.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 0
+modulate = Color(0.3756, 0.9058, 1, 0.0)
+text = "TAP TO CONTINUE"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_fonts/font = ExtResource("4_orbitron")
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(0.3756, 0.9058, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.3756, 0.9058, 1, 0.4)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/shadow_outline_size = 10

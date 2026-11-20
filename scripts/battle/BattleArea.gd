@@ -8,7 +8,6 @@ extends Control
 @onready var progress_label: Label = $TopBar/StageInfoContainer/ProgressBar/ProgressLabel
 @onready var auto_button: Button = $TopBar/ButtonsColumn/AutoButton
 @onready var speed_up_button: Button = $TopBar/ButtonsColumn/SpeedUpButton
-@onready var debug_bubble_btn: Button = $TopBar/DebugBubbleBtn
 @onready var toast_notification: PanelContainer = $ToastNotification
 @onready var toast_label: Label = $ToastNotification/ToastLabel
 
@@ -48,9 +47,6 @@ func _ready() -> void:
 	# Connect top toggle buttons
 	auto_button.toggled.connect(_on_auto_button_toggled)
 	speed_up_button.toggled.connect(_on_speed_up_button_toggled)
-	debug_bubble_btn.pressed.connect(_on_debug_bubble_pressed)
-	# Dev-only shortcut: hidden in exported release builds.
-	debug_bubble_btn.visible = OS.is_debug_build()
 	GameManager.auto_targeting_toggled.connect(_on_auto_targeting_toggled_by_manager)
 	GameManager.speed_up_toggled.connect(_on_speed_up_toggled_by_manager)
 
@@ -253,11 +249,6 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if player_instance and is_instance_valid(player_instance):
 		player_instance.handle_input_event(event)
-
-func _on_debug_bubble_pressed() -> void:
-	AudioManager.play_sfx("click")
-	if is_instance_valid(buff_bubble_spawner):
-		buff_bubble_spawner.force_spawn()
 
 func _on_buff_bubble_collected(buff_id: String) -> void:
 	if buff_notification_scene:

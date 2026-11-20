@@ -11,9 +11,15 @@ config_version=5
 [application]
 
 config/name="Gala"
-run/main_scene="res://scenes/main/Main.tscn"
+run/main_scene="res://scenes/main/LoadingScreen.tscn"
 config/features=PackedStringArray("4.5", "Mobile")
-config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
+config/icon="res://resources/app_icon.jpeg"
+
+[audio]
+
+driver/output_latency=25
 
 [autoload]
 

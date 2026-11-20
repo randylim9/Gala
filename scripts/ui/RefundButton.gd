@@ -28,7 +28,7 @@ func _ready() -> void:
 	_reset_look()
 
 func _idle_text() -> String:
-	return "🔄 REFUND ALL UPGRADES" if mode == "standard" else "🔄 REFUND ALL RP UPGRADES"
+	return "REFUND ALL UPGRADES" if mode == "standard" else "REFUND ALL RP UPGRADES"
 
 func _reset_look() -> void:
 	_armed = false
@@ -38,7 +38,7 @@ func _reset_look() -> void:
 func _on_pressed() -> void:
 	if not _armed:
 		_armed = true
-		text = "⚠️ TAP AGAIN TO CONFIRM"
+		text = "TAP AGAIN TO CONFIRM"
 		theme_type_variation = &"DangerButton"
 		AudioManager.play_sfx("popup")
 		_arm_timer = get_tree().create_timer(ARM_SECONDS)
@@ -58,7 +58,7 @@ func do_refund() -> void:
 	SaveManager.save_game()
 	AudioManager.play_sfx("claim")
 	_armed = false
-	text = "✓ REFUNDED!"
+	text = "REFUNDED!"
 	theme_type_variation = &"ToggleOnButton"
 	refunded.emit(mode)
 	get_tree().create_timer(1.6).timeout.connect(func():

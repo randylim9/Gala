@@ -1,6 +1,10 @@
-[gd_scene format=3 uid="uid://c11bottomnav"]
+[gd_scene load_steps=7 format=3 uid="uid://c11bottomnav"]
 
 [ext_resource type="Script" path="res://scripts/ui/BottomNavigation.gd" id="1_bnav"]
+[ext_resource type="Texture2D" path="res://assets/icons/nav_battle.png" id="2_batnav"]
+[ext_resource type="Texture2D" path="res://assets/icons/nav_upgrade.png" id="3_upgnav"]
+[ext_resource type="Texture2D" path="res://assets/icons/nav_rebirth.png" id="4_rebnav"]
+[ext_resource type="Texture2D" path="res://assets/icons/nav_settings.png" id="5_setnav"]
 
 [node name="BottomNavigation" type="Panel"]
 custom_minimum_size = Vector2(1080, 110)
@@ -31,8 +35,34 @@ focus_mode = 0
 theme_type_variation = &"NavButton"
 toggle_mode = true
 button_pressed = true
-text = "⚔
-BATTLE"
+
+[node name="VBox" type="VBoxContainer" parent="HBox/BtnBattle"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="HBox/BtnBattle/VBox"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("2_batnav")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="HBox/BtnBattle/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"NavLabel"
+theme_override_font_sizes/font_size = 18
+text = "BATTLE"
+horizontal_alignment = 1
 
 [node name="BtnUpgrade" type="Button" parent="HBox"]
 custom_minimum_size = Vector2(0, 108)
@@ -41,8 +71,34 @@ size_flags_horizontal = 3
 focus_mode = 0
 theme_type_variation = &"NavButton"
 toggle_mode = true
-text = "⚡
-UPGRADE"
+
+[node name="VBox" type="VBoxContainer" parent="HBox/BtnUpgrade"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="HBox/BtnUpgrade/VBox"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("3_upgnav")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="HBox/BtnUpgrade/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"NavLabel"
+theme_override_font_sizes/font_size = 18
+text = "UPGRADE"
+horizontal_alignment = 1
 
 [node name="BtnRebirth" type="Button" parent="HBox"]
 custom_minimum_size = Vector2(0, 108)
@@ -51,8 +107,34 @@ size_flags_horizontal = 3
 focus_mode = 0
 theme_type_variation = &"NavButton"
 toggle_mode = true
-text = "🔄
-REBIRTH"
+
+[node name="VBox" type="VBoxContainer" parent="HBox/BtnRebirth"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="HBox/BtnRebirth/VBox"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("4_rebnav")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="HBox/BtnRebirth/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"NavLabel"
+theme_override_font_sizes/font_size = 18
+text = "REBIRTH"
+horizontal_alignment = 1
 
 [node name="BtnSettings" type="Button" parent="HBox"]
 custom_minimum_size = Vector2(0, 108)
@@ -61,5 +143,31 @@ size_flags_horizontal = 3
 focus_mode = 0
 theme_type_variation = &"NavButton"
 toggle_mode = true
-text = "⚙
-SETTINGS"
+
+[node name="VBox" type="VBoxContainer" parent="HBox/BtnSettings"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="HBox/BtnSettings/VBox"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("5_setnav")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="HBox/BtnSettings/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"NavLabel"
+theme_override_font_sizes/font_size = 18
+text = "SETTINGS"
+horizontal_alignment = 1

@@ -3,7 +3,8 @@ extends PanelContainer
 
 ## Dynamic upgrade card showing level, effect preview, and reactive multi-level buy button.
 
-@onready var icon_label: Label = $Margin/HBox/IconBadge/IconLabel
+@onready var icon_rect: TextureRect = $Margin/HBox/IconBadge/IconRect
+var icon_label: Label = null
 @onready var name_label: Label = $Margin/HBox/InfoBox/TitleHBox/NameLabel
 @onready var level_label: Label = $Margin/HBox/InfoBox/TitleHBox/LevelLabel
 @onready var desc_label: Label = $Margin/HBox/InfoBox/DescLabel
@@ -37,9 +38,10 @@ func update_card() -> void:
 	var max_lvl: int = cfg.get("max_level", -1)
 	var is_maxed: bool = (max_lvl > 0 and cur_lvl >= max_lvl)
 	var is_diamond: bool = (cfg.get("currency", "gold") == "diamond")
-	var curr_icon: String = "💎" if is_diamond else "🟡"
+	var curr_symbol: String = "DIA" if is_diamond else "G"
 
-	icon_label.text = cfg.get("icon", "⚡")
+	if icon_rect:
+		icon_rect.texture = IconManager.get_icon(cfg.get("icon", upgrade_id))
 	name_label.text = cfg.get("name", "Upgrade")
 	desc_label.text = cfg.get("desc", "")
 
@@ -71,14 +73,14 @@ func update_card() -> void:
 		total_cost = UpgradeManager.get_single_cost(upgrade_id, cur_lvl)
 		can_afford = false
 		buy_button.disabled = true
-		buy_button.text = "+1 LVL\n%s %s" % [curr_icon, total_cost.to_formatted_string()]
+		buy_button.text = "+1 LVL\n%s %s" % [total_cost.to_formatted_string(), curr_symbol]
 	else:
 		total_cost = UpgradeManager.get_total_cost(upgrade_id, cur_lvl, count)
 		can_afford = user_currency.is_greater_equal(total_cost)
 		buy_button.disabled = not can_afford
 
 		var count_str: String = ("+%d LVL" % count) if UpgradeManager.current_buy_mode != "MAX" else ("+%d (MAX)" % count)
-		buy_button.text = "%s\n%s %s" % [count_str, curr_icon, total_cost.to_formatted_string()]
+		buy_button.text = "%s\n%s %s" % [count_str, total_cost.to_formatted_string(), curr_symbol]
 
 	# Stat preview
 	preview_label.text = "Upgrade: LV.%d ➔ LV.%d" % [cur_lvl, cur_lvl + count]

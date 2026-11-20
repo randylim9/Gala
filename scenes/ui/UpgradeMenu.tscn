@@ -1,7 +1,9 @@
-[gd_scene format=3 uid="uid://c13upgrademenu"]
+[gd_scene load_steps=5 format=3 uid="uid://c13upgrademenu"]
 
 [ext_resource type="Script" path="res://scripts/ui/UpgradeMenu.gd" id="1_umenu"]
 [ext_resource type="Script" path="res://scripts/ui/TouchScrollContainer.gd" id="2_tscroll"]
+[ext_resource type="Texture2D" path="res://assets/icons/gold.png" id="3_goldicon"]
+[ext_resource type="Texture2D" path="res://assets/icons/diamond.png" id="4_diaicon"]
 
 [node name="UpgradeMenu" type="Control"]
 layout_mode = 3
@@ -58,11 +60,13 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Icon" type="Label" parent="Margin/VBox/Header/CurrencyHBox/GoldBox/Margin/HBox"]
+[node name="Icon" type="TextureRect" parent="Margin/VBox/Header/CurrencyHBox/GoldBox/Margin/HBox"]
+custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "🟡"
-vertical_alignment = 1
+size_flags_vertical = 4
+texture = ExtResource("3_goldicon")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="GoldLabel" type="Label" parent="Margin/VBox/Header/CurrencyHBox/GoldBox/Margin/HBox"]
 layout_mode = 2
@@ -84,11 +88,13 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Icon" type="Label" parent="Margin/VBox/Header/CurrencyHBox/DiamondBox/Margin/HBox"]
+[node name="Icon" type="TextureRect" parent="Margin/VBox/Header/CurrencyHBox/DiamondBox/Margin/HBox"]
+custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "💎"
-vertical_alignment = 1
+size_flags_vertical = 4
+texture = ExtResource("4_diaicon")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="DiamondLabel" type="Label" parent="Margin/VBox/Header/CurrencyHBox/DiamondBox/Margin/HBox"]
 layout_mode = 2

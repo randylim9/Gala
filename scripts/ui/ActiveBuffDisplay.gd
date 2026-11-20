@@ -70,11 +70,9 @@ func _create_buff_card(buff_id: String) -> PanelContainer:
 	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	margin.add_child(hbox)
 
-	var icon_lbl := Label.new()
-	icon_lbl.name = "Icon"
-	icon_lbl.text = def.get("icon", "✨")
-	icon_lbl.add_theme_font_size_override("font_size", 30)
-	hbox.add_child(icon_lbl)
+	var icon_rect := IconManager.create_icon_rect(def.get("icon", buff_id), Vector2(36, 36))
+	icon_rect.name = "Icon"
+	hbox.add_child(icon_rect)
 
 	var vbox := VBoxContainer.new()
 	vbox.name = "VBox"

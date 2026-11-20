@@ -33,7 +33,7 @@ var permanent_upgrades: Dictionary = {
 var permanent_configs: Dictionary = {
 	"perm_damage": {
 		"name": "Cosmic Power",
-		"icon": "⚔",
+		"icon": "attack",
 		"desc": "+40% Player Damage per level",
 		"base_cost": 1.0,
 		"cost_mult": 1.85,
@@ -41,7 +41,7 @@ var permanent_configs: Dictionary = {
 	},
 	"perm_gold": {
 		"name": "Midas Blessing",
-		"icon": "🟡",
+		"icon": "gold",
 		"desc": "+30% Gold Gain per level",
 		"base_cost": 1.0,
 		"cost_mult": 1.85,
@@ -49,7 +49,7 @@ var permanent_configs: Dictionary = {
 	},
 	"perm_speed": {
 		"name": "Hyper Velocity",
-		"icon": "⚡",
+		"icon": "attack_speed",
 		"desc": "+25% Attack Speed per level",
 		"base_cost": 2.0,
 		"cost_mult": 2.0,
@@ -57,7 +57,7 @@ var permanent_configs: Dictionary = {
 	},
 	"super_crit": {
 		"name": "Super Critical",
-		"icon": "💥",
+		"icon": "crit_damage",
 		"desc": "+1% Super Crit Chance (x2 Crit Dmg)",
 		"base_cost": 2.0,
 		"cost_mult": 1.45,
@@ -65,7 +65,7 @@ var permanent_configs: Dictionary = {
 	},
 	"perm_boss_damage": {
 		"name": "Titan Vanquisher",
-		"icon": "👑",
+		"icon": "boss_damage",
 		"desc": "+40% Damage vs Bosses per level",
 		"base_cost": 2.0,
 		"cost_mult": 2.2,
@@ -73,7 +73,7 @@ var permanent_configs: Dictionary = {
 	},
 	"perm_offline": {
 		"name": "Starlight Harvest",
-		"icon": "⏳",
+		"icon": "offline_income",
 		"desc": "+25% Offline Earnings per level",
 		"base_cost": 1.0,
 		"cost_mult": 1.85,
@@ -84,7 +84,7 @@ var permanent_configs: Dictionary = {
 var bullet_effect_configs: Dictionary = {
 	"frigid": {
 		"name": "Frigid",
-		"icon": "❄️",
+		"icon": "freeze",
 		"desc": "Freeze enemies for 3 seconds and permanently reduce their movement speed. Each level increases the slow effect, up to 67%.",
 		"base_cost": BalanceConfig.FRIGID_BASE_COST,
 		"cost_mult": BalanceConfig.FRIGID_COST_MULT,
@@ -93,7 +93,7 @@ var bullet_effect_configs: Dictionary = {
 	},
 	"fractal": {
 		"name": "Fractal",
-		"icon": "💠",
+		"icon": "fractal",
 		"desc": "Each bullet hit deals additional damage based on the enemy's current HP (bosses take 1/4 damage). Damage scales with level, up to 2% of current HP per hit.",
 		"base_cost": BalanceConfig.FRACTAL_BASE_COST,
 		"cost_mult": BalanceConfig.FRACTAL_COST_MULT,
@@ -102,7 +102,7 @@ var bullet_effect_configs: Dictionary = {
 	},
 	"fracture": {
 		"name": "Fracture",
-		"icon": "💥",
+		"icon": "crit_damage",
 		"desc": "Execute enemies when their remaining HP falls within the execution threshold. The threshold increases with level, up to 20% of maximum HP.",
 		"base_cost": BalanceConfig.FRACTURE_BASE_COST,
 		"cost_mult": BalanceConfig.FRACTURE_COST_MULT,

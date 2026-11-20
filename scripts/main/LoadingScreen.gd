@@ -113,9 +113,9 @@ func _ready() -> void:
 
 	# Glow pulse tween
 	var glow_tween := create_tween().set_loops()
-	glow_tween.tween_property(glow_rect, "modulate:a", 0.3, 1.8) \
+	glow_tween.tween_property(glow_rect, "modulate:a", 0.3, 1.0) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	glow_tween.tween_property(glow_rect, "modulate:a", 0.65, 1.8) \
+	glow_tween.tween_property(glow_rect, "modulate:a", 0.65, 1.0) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 	# Spawn particles and share array with draw node
@@ -237,9 +237,9 @@ func _start_glow_transition() -> void:
 	t.tween_method(_set_sleeping_glow, 0.0, 1.0, 0.75) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
-	# 3. Disappears for 1 second
+	# 3. Disappears for 0.5 second
 	t.tween_property(sleeping_sprite, "modulate:a", 0.0, 0.15)
-	t.tween_interval(1.0)
+	t.tween_interval(0.5)
 	t.tween_callback(_setup_glowing_waking_frame)
 
 	# 4. Transitions to glowing version of first waking up frame (fade in while at full glow)

@@ -34,3 +34,19 @@ func update_tab_highlights() -> void:
 	btn_upgrade.set_pressed_no_signal(current_tab == "upgrade")
 	btn_rebirth.set_pressed_no_signal(current_tab == "rebirth")
 	btn_settings.set_pressed_no_signal(current_tab == "settings")
+	_update_btn_tint(btn_battle, current_tab == "battle")
+	_update_btn_tint(btn_upgrade, current_tab == "upgrade")
+	_update_btn_tint(btn_rebirth, current_tab == "rebirth")
+	_update_btn_tint(btn_settings, current_tab == "settings")
+
+func _update_btn_tint(btn: Button, active: bool) -> void:
+	var vbox := btn.get_node_or_null("VBox")
+	if not vbox:
+		return
+	var icon := vbox.get_node_or_null("Icon") as TextureRect
+	var lbl := vbox.get_node_or_null("Label") as Label
+	var color := UIStyle.CYAN if active else UIStyle.TEXT_MUTED
+	if icon:
+		icon.modulate = color
+	if lbl:
+		lbl.add_theme_color_override("font_color", color)

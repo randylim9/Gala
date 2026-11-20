@@ -74,10 +74,10 @@ func update_stage_nav() -> void:
 	var is_boss: bool = (cur % BalanceConfig.BOSS_STAGE_INTERVAL == 0)
 
 	if is_boss:
-		stage_num_btn.text = "👑 BOSS STG %d 🗺" % cur
+		stage_num_btn.text = "BOSS STAGE %d" % cur
 		stage_num_btn.theme_type_variation = &"DangerButton"
 	else:
-		stage_num_btn.text = "STAGE %d 🗺" % cur
+		stage_num_btn.text = "STAGE %d" % cur
 		stage_num_btn.theme_type_variation = &"PrimaryButton"
 
 	prev_stage_btn.disabled = (cur <= 1)

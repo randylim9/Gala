@@ -10,12 +10,12 @@ extends Control
 func show_buff(buff_id: String) -> void:
 	var def := BuffData.get_buff_def(buff_id)
 	var buff_name: String = def.get("name", "Buff")
-	var icon: String = def.get("icon", "✨")
+	var icon: String = def.get("icon", "")
 	var col: Color = def.get("color", Color.WHITE)
 	var duration: int = int(def.get("duration", BuffData.DEFAULT_BUFF_DURATION))
 
-	header_label.text = "⚡ BUFF ACTIVATED! ⚡"
-	buff_label.text = "%s %s - %ds" % [icon, buff_name.to_upper(), duration]
+	header_label.text = "BUFF ACTIVATED!"
+	buff_label.text = "%s - %ds" % [buff_name.to_upper(), duration]
 	buff_label.add_theme_color_override("font_color", col)
 
 	# Update panel border color

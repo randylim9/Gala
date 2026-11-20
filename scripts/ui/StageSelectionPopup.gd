@@ -53,7 +53,7 @@ func populate_stages() -> void:
 
 		var text := ""
 		if is_boss:
-			text = "👑 BOSS\nSTAGE %d" % stage_num
+			text = "BOSS\nSTAGE %d" % stage_num
 		else:
 			text = "STAGE %d" % stage_num
 

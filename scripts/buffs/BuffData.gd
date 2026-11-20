@@ -18,7 +18,7 @@ const BUFF_DEFINITIONS: Dictionary = {
 	BUFF_DAMAGE_2X: {
 		"id": BUFF_DAMAGE_2X,
 		"name": "2x Damage",
-		"icon": "⚔️",
+		"icon": "attack",
 		"color": Color(1.0, 0.25, 0.25), # Red
 		"duration": DEFAULT_BUFF_DURATION,
 		"description": "Multiplies final damage by 2x for 60 seconds."
@@ -26,7 +26,7 @@ const BUFF_DEFINITIONS: Dictionary = {
 	BUFF_GOLD_2X: {
 		"id": BUFF_GOLD_2X,
 		"name": "2x Gold",
-		"icon": "🟡",
+		"icon": "gold",
 		"color": Color(1.0, 0.84, 0.0), # Gold
 		"duration": DEFAULT_BUFF_DURATION,
 		"description": "Doubles all gold rewards from defeated enemies and bosses for 60 seconds."
@@ -34,7 +34,7 @@ const BUFF_DEFINITIONS: Dictionary = {
 	BUFF_DIAMOND_2X: {
 		"id": BUFF_DIAMOND_2X,
 		"name": "2x Diamond",
-		"icon": "💎",
+		"icon": "diamond",
 		"color": Color(0.2, 0.65, 1.0), # Blue
 		"duration": DEFAULT_BUFF_DURATION,
 		"description": "Doubles the quantity of diamonds received from successful drops for 60 seconds."
@@ -42,7 +42,7 @@ const BUFF_DEFINITIONS: Dictionary = {
 	BUFF_GUARANTEED_CRIT: {
 		"id": BUFF_GUARANTEED_CRIT,
 		"name": "Guaranteed Critical",
-		"icon": "🎯",
+		"icon": "crit_chance",
 		"color": Color(1.0, 1.0, 1.0), # White
 		"duration": DEFAULT_BUFF_DURATION,
 		"description": "Guarantees critical hits on all eligible attacks for 60 seconds."
@@ -50,7 +50,7 @@ const BUFF_DEFINITIONS: Dictionary = {
 	BUFF_GUARANTEED_SUPER_CRIT: {
 		"id": BUFF_GUARANTEED_SUPER_CRIT,
 		"name": "Guaranteed Super Critical",
-		"icon": "💥",
+		"icon": "super_crit_damage",
 		"color": Color(1.0, 1.0, 1.0), # White
 		"duration": DEFAULT_BUFF_DURATION,
 		"description": "Guarantees Super Critical hits on all eligible attacks for 60 seconds."

@@ -1,7 +1,9 @@
-[gd_scene format=3 uid="uid://c12battlemenu"]
+[gd_scene load_steps=5 format=3 uid="uid://c12battlemenu"]
 
 [ext_resource type="Script" path="res://scripts/ui/BattleMenu.gd" id="1_bmenu"]
 [ext_resource type="PackedScene" uid="uid://bultbtnscene" path="res://scenes/ui/UltimateButton.tscn" id="2_ubtn"]
+[ext_resource type="Texture2D" path="res://assets/icons/gold.png" id="3_goldicon"]
+[ext_resource type="Texture2D" path="res://assets/icons/diamond.png" id="4_diaicon"]
 
 [node name="BattleMenu" type="Control"]
 layout_mode = 3
@@ -55,11 +57,13 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Icon" type="Label" parent="Margin/VBox/CurrencyHBox/GoldBox/Margin/HBox"]
+[node name="Icon" type="TextureRect" parent="Margin/VBox/CurrencyHBox/GoldBox/Margin/HBox"]
+custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "🟡"
-vertical_alignment = 1
+size_flags_vertical = 4
+texture = ExtResource("3_goldicon")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="GoldLabel" type="Label" parent="Margin/VBox/CurrencyHBox/GoldBox/Margin/HBox"]
 layout_mode = 2
@@ -85,11 +89,13 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Icon" type="Label" parent="Margin/VBox/CurrencyHBox/DiamondBox/Margin/HBox"]
+[node name="Icon" type="TextureRect" parent="Margin/VBox/CurrencyHBox/DiamondBox/Margin/HBox"]
+custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "💎"
-vertical_alignment = 1
+size_flags_vertical = 4
+texture = ExtResource("4_diaicon")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="DiamondLabel" type="Label" parent="Margin/VBox/CurrencyHBox/DiamondBox/Margin/HBox"]
 layout_mode = 2
@@ -109,7 +115,7 @@ custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SecondaryButton"
-text = "◀ PREV"
+text = "PREV"
 
 [node name="StageNumBtn" type="Button" parent="Margin/VBox/StageSelectHBox"]
 custom_minimum_size = Vector2(0, 88)
@@ -118,14 +124,14 @@ size_flags_horizontal = 3
 size_flags_stretch_ratio = 1.5
 theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 28
-text = "STAGE 1 🗺"
+text = "STAGE 1"
 
 [node name="NextStageBtn" type="Button" parent="Margin/VBox/StageSelectHBox"]
 custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SecondaryButton"
-text = "NEXT ▶"
+text = "NEXT"
 
 [node name="StatsGrid" type="GridContainer" parent="Margin/VBox"]
 layout_mode = 2

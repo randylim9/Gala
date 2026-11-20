@@ -1,6 +1,7 @@
-[gd_scene format=3 uid="uid://cg2tbe7bthak0"]
+[gd_scene load_steps=3 format=3 uid="uid://cg2tbe7bthak0"]
 
 [ext_resource type="Script" path="res://scripts/ui/UpgradeCard.gd" id="1_card"]
+[ext_resource type="Texture2D" path="res://assets/icons/attack.png" id="2_atticon"]
 
 [node name="UpgradeCard" type="PanelContainer"]
 custom_minimum_size = Vector2(1000, 140)
@@ -28,13 +29,15 @@ size_flags_vertical = 4
 mouse_filter = 1
 theme_type_variation = &"HudChip"
 
-[node name="IconLabel" type="Label" parent="Margin/HBox/IconBadge"]
+[node name="IconRect" type="TextureRect" parent="Margin/HBox/IconBadge"]
+custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
 mouse_filter = 1
-theme_override_font_sizes/font_size = 40
-text = "⚔"
-horizontal_alignment = 1
-vertical_alignment = 1
+texture = ExtResource("2_atticon")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="InfoBox" type="VBoxContainer" parent="Margin/HBox"]
 layout_mode = 2
@@ -84,4 +87,4 @@ focus_mode = 0
 theme_type_variation = &"BuyButton"
 theme_override_font_sizes/font_size = 24
 text = "+1 LVL
-🟡 10"
+10 G"

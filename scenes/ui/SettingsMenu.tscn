@@ -73,7 +73,7 @@ theme_override_constants/separation = 8
 [node name="Title" type="Label" parent="Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox"]
 layout_mode = 2
 theme_type_variation = &"HeaderLabel"
-text = "🔊 AUDIO"
+text = "AUDIO"
 
 [node name="AutomationBox" type="PanelContainer" parent="Margin/VBox/Scroll/ContentVBox"]
 layout_mode = 2
@@ -91,7 +91,7 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="Margin/VBox/Scroll/ContentVBox/AutomationBox/Margin/VBox"]
 layout_mode = 2
 theme_type_variation = &"HeaderLabel"
-text = "🤖 AUTOMATION"
+text = "AUTOMATION"
 
 [node name="AutoRebirthBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/AutomationBox/Margin/VBox"]
 custom_minimum_size = Vector2(0, 88)
@@ -116,7 +116,7 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
 layout_mode = 2
 theme_type_variation = &"HeaderLabel"
-text = "⚙️ OTHER"
+text = "OTHER"
 
 [node name="ReplayTutorialBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
 custom_minimum_size = Vector2(0, 88)
@@ -124,14 +124,14 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"SecondaryButton"
 theme_override_colors/font_color = Color(1, 0.478, 0.784, 1)
-text = "📖 REPLAY TUTORIAL"
+text = "REPLAY TUTORIAL"
 
 [node name="ResetDataBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox"]
 custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"DangerButton"
-text = "⚠️ RESET DATA (START OVER)"
+text = "RESET DATA (START OVER)"
 
 [node name="ConfirmOverlay" type="Control" parent="."]
 visible = false
@@ -209,4 +209,4 @@ layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 theme_type_variation = &"DangerButton"
-text = "⚠️ RESET ALL"
+text = "RESET ALL"

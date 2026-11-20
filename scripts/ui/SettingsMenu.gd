@@ -37,7 +37,7 @@ func _on_auto_rebirth_pressed() -> void:
 # ── Volume sliders (0% = muted) ─────────────────────────────────────
 
 const VOLUME_BUSES: Array[String] = ["Master", "Music", "SFX"]
-const VOLUME_LABELS: Dictionary = {"Master": "🔊 MASTER", "Music": "🎵 MUSIC", "SFX": "💥 EFFECTS"}
+const VOLUME_LABELS: Dictionary = {"Master": "MASTER", "Music": "MUSIC", "SFX": "EFFECTS"}
 var volume_sliders: Dictionary = {}   # bus -> HSlider
 var volume_value_labels: Dictionary = {}
 

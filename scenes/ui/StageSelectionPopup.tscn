@@ -81,4 +81,4 @@ custom_minimum_size = Vector2(0, 92)
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"SecondaryButton"
-text = "✖ CLOSE"
+text = "CLOSE"

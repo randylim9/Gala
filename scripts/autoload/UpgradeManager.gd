@@ -33,7 +33,7 @@ var upgrade_configs: Dictionary = {
 	"damage": {
 		"name": "Bullet Damage",
 		"category": "combat",
-		"icon": "⚔",
+		"icon": "attack",
 		"desc": "+22% Damage per level",     # was +15%
 		"base_cost": 10.0,
 		"cost_mult": 1.15,
@@ -43,7 +43,7 @@ var upgrade_configs: Dictionary = {
 	"attack_speed": {
 		"name": "Attack Speed",
 		"category": "combat",
-		"icon": "⚡",
+		"icon": "attack_speed",
 		"desc": "+7% Firing frequency per level (Excess converts to Ult Charge)",
 		"base_cost": 25.0,
 		"cost_mult": 1.15,
@@ -53,7 +53,7 @@ var upgrade_configs: Dictionary = {
 	"projectile_count": {
 		"name": "Extra Bullets",
 		"category": "combat",
-		"icon": "🚀",
+		"icon": "bullet_speed",
 		"desc": "+1 Extra bullet per level",
 		"base_cost": 200.0,   # was 250 – slightly easier to unlock first extra bullet
 		"cost_mult": 2.20,    # was 2.50 – softer scaling so 3-4 bullets aren't exclusive
@@ -63,7 +63,7 @@ var upgrade_configs: Dictionary = {
 	"crit_chance": {
 		"name": "Critical Chance",
 		"category": "combat",
-		"icon": "🎯",
+		"icon": "crit_chance",
 		"desc": "+2% Crit chance per level",  # was +1.5%
 		"base_cost": 100.0,
 		"cost_mult": 1.22,    # was 1.25
@@ -73,7 +73,7 @@ var upgrade_configs: Dictionary = {
 	"crit_damage": {
 		"name": "Critical Multiplier",
 		"category": "combat",
-		"icon": "💥",
+		"icon": "crit_damage",
 		"desc": "+12% Critical damage per level", # was +10%
 		"base_cost": 150.0,
 		"cost_mult": 1.22,    # was 1.25
@@ -85,7 +85,7 @@ var upgrade_configs: Dictionary = {
 	"player_speed": {
 		"name": "Ship Agility",
 		"category": "utility",
-		"icon": "🏃",
+		"icon": "move_speed",
 		"desc": "+5% Movement speed per level",
 		"base_cost": 50.0,
 		"cost_mult": 1.18,    # was 1.20
@@ -95,7 +95,7 @@ var upgrade_configs: Dictionary = {
 	"gold_gain": {
 		"name": "Gold Multiplier",
 		"category": "utility",
-		"icon": "🟡",
+		"icon": "gold",
 		"desc": "+20% Enemy gold drops per level", # was +10% — key change
 		"base_cost": 75.0,
 		"cost_mult": 1.22,    # was 1.20 – slightly steeper to compensate 2× power
@@ -105,7 +105,7 @@ var upgrade_configs: Dictionary = {
 	"diamond_chance": {
 		"name": "Diamond Seeker",
 		"category": "utility",
-		"icon": "💎",
+		"icon": "diamond",
 		"desc": "+0.8% Diamond drop rate per level", # was +0.5%
 		"base_cost": 400.0,   # was 500 – a bit more accessible
 		"cost_mult": 1.15,
@@ -117,7 +117,7 @@ var upgrade_configs: Dictionary = {
 	"boss_slayer": {
 		"name": "Boss Slayer",
 		"category": "special",
-		"icon": "👑",
+		"icon": "boss_damage",
 		"desc": "+30% Extra damage vs Bosses",  # was +25%
 		"base_cost": 8.0,     # was 10
 		"cost_mult": 1.45,    # was 1.50
@@ -127,7 +127,7 @@ var upgrade_configs: Dictionary = {
 	"piercing_shot": {
 		"name": "Plasma Piercing",
 		"category": "special",
-		"icon": "🔮",
+		"icon": "super_crit_chance",
 		"desc": "Bullets pierce +1 additional enemy",
 		"base_cost": 20.0,    # was 25
 		"cost_mult": 1.45,
@@ -137,7 +137,7 @@ var upgrade_configs: Dictionary = {
 	"explosive_rounds": {
 		"name": "Explosive Ammo",
 		"category": "special",
-		"icon": "💣",
+		"icon": "super_crit_damage",
 		"desc": "Bullets detonate on hit for 40% splash damage", # was 35%
 		"base_cost": 40.0,    # was 50
 		"cost_mult": 1.45,
@@ -147,7 +147,7 @@ var upgrade_configs: Dictionary = {
 	"heat_seeking": {
 		"name": "Heat-Seeking Ammo",
 		"category": "special",
-		"icon": "🎯",
+		"icon": "crit_chance",
 		"desc": "Bullets slightly steer toward the nearest enemy",
 		"base_cost": 5.0,
 		"cost_mult": 1.45,

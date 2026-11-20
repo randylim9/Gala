@@ -1,6 +1,7 @@
-[gd_scene format=3 uid="uid://bewmvypa6frst"]
+[gd_scene load_steps=3 format=3 uid="uid://bewmvypa6frst"]
 
 [ext_resource type="Script" path="res://scripts/ui/OfflineEarningsPopup.gd" id="1_offpopup"]
+[ext_resource type="Texture2D" path="res://assets/icons/gold.png" id="2_goldicon"]
 
 [node name="OfflineEarningsPopup" type="Control"]
 z_index = 60
@@ -78,11 +79,13 @@ layout_mode = 2
 theme_override_constants/separation = 14
 alignment = 1
 
-[node name="Icon" type="Label" parent="Panel/Margin/VBox/GoldRewardBox/Margin/HBox"]
+[node name="Icon" type="TextureRect" parent="Panel/Margin/VBox/GoldRewardBox/Margin/HBox"]
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "🟡"
-vertical_alignment = 1
+size_flags_vertical = 4
+texture = ExtResource("2_goldicon")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="GoldLabel" type="Label" parent="Panel/Margin/VBox/GoldRewardBox/Margin/HBox"]
 layout_mode = 2
@@ -105,4 +108,4 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"GoldButton"
 theme_override_font_sizes/font_size = 30
-text = "✨ CLAIM REWARDS ✨"
+text = "CLAIM REWARDS"

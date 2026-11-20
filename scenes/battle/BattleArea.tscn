@@ -131,7 +131,7 @@ layout_mode = 2
 theme_type_variation = &"HudLabel"
 theme_override_colors/font_color = Color(1, 0.302, 0.427, 1)
 theme_override_font_sizes/font_size = 24
-text = "⚠ TITAN WARSHIP (BOSS) ⚠"
+text = "TITAN WARSHIP (BOSS)"
 horizontal_alignment = 1
 
 [node name="BossHealthBar" type="ProgressBar" parent="BossHud"]
@@ -182,7 +182,7 @@ layout_mode = 2
 theme_type_variation = &"HudLabel"
 theme_override_colors/font_color = Color(1, 0.788, 0.251, 1)
 theme_override_font_sizes/font_size = 34
-text = "👑 BOSS VANQUISHED! 👑"
+text = "BOSS VANQUISHED!"
 horizontal_alignment = 1
 
 [node name="RewardLabel" type="Label" parent="BossVictoryBanner/VBox"]

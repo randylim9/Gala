@@ -53,8 +53,8 @@ func update_prestige_ui() -> void:
 	if not rebirths_count_label:
 		return
 
-	rebirths_count_label.text = "🔄 REBIRTHS: %d" % RebirthManager.rebirth_count
-	rp_balance_label.text = "🟣 %s RP" % CurrencyManager.rebirth_points.to_formatted_string()
+	rebirths_count_label.text = "REBIRTHS: %d" % RebirthManager.rebirth_count
+	rp_balance_label.text = "%s RP" % CurrencyManager.rebirth_points.to_formatted_string()
 
 	var req := RebirthManager.get_rebirth_gold_requirement()
 	var cur := CurrencyManager.gold
@@ -69,7 +69,7 @@ func update_prestige_ui() -> void:
 
 	rebirth_btn.disabled = not can_reb
 	if can_reb:
-		rebirth_btn.text = "✨ ASCEND & REBIRTH (+%s RP) ✨" % pts.to_formatted_string()
+		rebirth_btn.text = "ASCEND & REBIRTH (+%s RP)" % pts.to_formatted_string()
 	else:
 		rebirth_btn.text = "REQUIRES %s GOLD" % req.to_formatted_string()
 
@@ -96,7 +96,7 @@ func populate_perm_upgrade_cards() -> void:
 	h_margin.add_theme_constant_override("margin_bottom", 6)
 	section_header.add_child(h_margin)
 	var h_lbl := Label.new()
-	h_lbl.text = "🔫 BULLET SPECIAL EFFECTS"
+	h_lbl.text = "BULLET SPECIAL EFFECTS"
 	h_lbl.theme_type_variation = &"HeaderLabel"
 	h_lbl.add_theme_color_override("font_color", UIStyle.RP)
 	h_margin.add_child(h_lbl)
@@ -136,11 +136,7 @@ func create_bullet_effects_lock_card() -> PanelContainer:
 	hbox.add_theme_constant_override("separation", 16)
 	margin.add_child(hbox)
 
-	var lock_icon := Label.new()
-	lock_icon.text = "🔒"
-	lock_icon.add_theme_font_size_override("font_size", 42)
-	lock_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lock_icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var lock_icon := IconManager.create_icon_rect("lock", Vector2(48, 48))
 	hbox.add_child(lock_icon)
 
 	var vbox := VBoxContainer.new()
@@ -206,12 +202,8 @@ func create_perm_card(id: String, is_special: bool = false) -> PanelContainer:
 	icon_box.custom_minimum_size = Vector2(88, 88)
 	icon_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon_box.theme_type_variation = &"HudChip"
-	var icon_lbl := Label.new()
-	icon_lbl.text = cfg.get("icon", "✨")
-	icon_lbl.add_theme_font_size_override("font_size", 40)
-	icon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	icon_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	icon_box.add_child(icon_lbl)
+	var icon_rect := IconManager.create_icon_rect(cfg.get("icon", id), Vector2(56, 56))
+	icon_box.add_child(icon_rect)
 	hbox.add_child(icon_box)
 
 	# Info
@@ -259,7 +251,7 @@ func create_perm_card(id: String, is_special: bool = false) -> PanelContainer:
 		buy_btn.text = "MAX LEVEL" if is_special else "MAXED"
 		buy_btn.disabled = true
 	else:
-		buy_btn.text = "+1 LVL\n🟣 %s RP" % cost.to_formatted_string()
+		buy_btn.text = "+1 LVL\n%s RP" % cost.to_formatted_string()
 		buy_btn.disabled = not can_afford
 
 	buy_btn.pressed.connect(func():
@@ -348,7 +340,7 @@ func update_perm_upgrade_cards() -> void:
 				buy_btn.text = "MAX LEVEL" if is_special else "MAXED"
 				buy_btn.disabled = true
 			else:
-				buy_btn.text = "+1 LVL\n🟣 %s RP" % cost.to_formatted_string()
+				buy_btn.text = "+1 LVL\n%s RP" % cost.to_formatted_string()
 				buy_btn.disabled = not can_afford
 
 func _on_rebirth_button_pressed() -> void:

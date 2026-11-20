@@ -42,12 +42,12 @@ alignment = 1
 layout_mode = 2
 theme_type_variation = &"HeaderLabel"
 theme_override_colors/font_color = Color(1, 0.788, 0.251, 1)
-text = "⚡ BUFF ACTIVATED! ⚡"
+text = "BUFF ACTIVATED!"
 horizontal_alignment = 1
 
 [node name="BuffLabel" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 theme_override_font_sizes/font_size = 28
-text = "⚔️ 2X DAMAGE - 60s"
+text = "2X DAMAGE - 60s"
 horizontal_alignment = 1

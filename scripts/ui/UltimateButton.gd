@@ -6,7 +6,8 @@ extends Control
 
 @onready var action_button: Button = $ActionButton
 @onready var title_label: Label = $VBox/TitleLabel
-@onready var icon_label: Label = $VBox/IconLabel
+@onready var icon_rect: TextureRect = $VBox/IconRect
+var icon_label: Label = null
 @onready var state_label: Label = $VBox/StateLabel
 
 var pulse_phase: float = 0.0
@@ -81,7 +82,8 @@ func update_visuals() -> void:
 		title_label.text = "ULTIMATE"
 		title_label.add_theme_color_override("font_color", accent)
 
-	icon_label.text = "⚡"
+	if icon_rect:
+		icon_rect.modulate = accent
 	if is_active:
 		state_label.text = "ACTIVE!"
 	elif is_ready:

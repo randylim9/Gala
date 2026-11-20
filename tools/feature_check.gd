@@ -79,7 +79,7 @@ func _run() -> void:
 		["19 Save & load", t_save_load],
 		["20 Refund (Upgrade & Rebirth tabs, 2-tap)", t_refund],
 		["21 Volume sliders (+ saved)", t_volume],
-		["22 Mute via slider & lean Settings", t_audio_toggles],
+		["22 Mute via slider, vibration toggle & lean Settings", t_audio_toggles],
 		["23 Tutorial replay & tap-through", t_tutorial],
 		["24 Reset data (cancel + confirm)", t_reset],
 	]
@@ -421,6 +421,14 @@ func t_audio_toggles() -> void:
 	check(lbl.text == "80%", "Raising the volume un-mutes (label %s)" % lbl.text)
 	for gone in ["SaveNowBtn", "ExitBtn", "RefundUpgradeBtn", "SfxBtn", "MusicBtn"]:
 		check(main.settings_menu.find_child(gone, true, false) == null, "%s removed from Settings" % gone)
+	# Vibration toggle
+	var hbtn: Button = main.settings_menu.haptics_btn
+	var h0: bool = am.haptics_enabled
+	await tap(hbtn)
+	check(am.haptics_enabled != h0 and hbtn.text == "VIBRATION: %s" % ("ON" if am.haptics_enabled else "OFF"), "VIBRATION button toggles (now %s)" % hbtn.text)
+	await shot("settings_vibration")
+	await tap(hbtn)
+	check(am.haptics_enabled == h0, "VIBRATION toggles back")
 
 func t_tutorial() -> void:
 	tm.enabled = true
@@ -503,6 +511,10 @@ func tap(ctrl: Control) -> void:
 			await process_frame
 			break
 		n = n.get_parent()
+	# Let containers finish laying out (e.g. a tab that just opened) before reading the position;
+	# tapping too early occasionally missed the first button on a fresh screen.
+	await process_frame
+	await process_frame
 	await tap_at(ctrl.get_global_rect().get_center())
 	await wait(0.12)
 

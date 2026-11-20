@@ -5,6 +5,7 @@ extends Control
 ## (Saving is automatic; refunds live in the Upgrade / Rebirth tabs; no Exit button on mobile.)
 
 @onready var audio_vbox: VBoxContainer = $Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox
+@onready var haptics_btn: Button = $Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox/HapticsBtn
 @onready var auto_rebirth_btn: Button = $Margin/VBox/Scroll/ContentVBox/AutomationBox/Margin/VBox/AutoRebirthBtn
 @onready var replay_tutorial_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/ReplayTutorialBtn
 @onready var reset_data_btn: Button = $Margin/VBox/Scroll/ContentVBox/DataBox/Margin/VBox/ResetDataBtn
@@ -14,6 +15,7 @@ extends Control
 @onready var confirm_cancel_btn: Button = $ConfirmOverlay/Dialog/Margin/VBox/HBox/BtnCancel
 
 func _ready() -> void:
+	haptics_btn.pressed.connect(_on_haptics_pressed)
 	auto_rebirth_btn.pressed.connect(_on_auto_rebirth_pressed)
 	replay_tutorial_btn.pressed.connect(_on_replay_tutorial_pressed)
 	reset_data_btn.pressed.connect(_on_reset_data_pressed)
@@ -22,12 +24,24 @@ func _ready() -> void:
 
 	confirm_overlay.visible = false
 	_build_volume_sliders()
+	audio_vbox.move_child(haptics_btn, -1)  # vibration toggle sits under the volume sliders
 	AudioManager.volumes_changed.connect(sync_volume_sliders)
 	update_all_visuals()
 
 func update_all_visuals() -> void:
+	haptics_btn.text = "VIBRATION: %s" % ("ON" if AudioManager.haptics_enabled else "OFF")
+	haptics_btn.theme_type_variation = &"ToggleOnButton" if AudioManager.haptics_enabled else &"SecondaryButton"
 	auto_rebirth_btn.text = "AUTO REBIRTH: %s" % ("ON" if GameManager.auto_rebirth_enabled else "OFF")
 	auto_rebirth_btn.theme_type_variation = &"ToggleOnButton" if GameManager.auto_rebirth_enabled else &"SecondaryButton"
+
+## Turns all vibration (hits, explosions, boss, rebirth...) on/off. Saved with the game settings.
+func _on_haptics_pressed() -> void:
+	AudioManager.set_haptics_enabled(not AudioManager.haptics_enabled)
+	AudioManager.play_sfx("toggle_on" if AudioManager.haptics_enabled else "toggle_off")
+	if AudioManager.haptics_enabled:
+		AudioManager.play_haptic(40)  # short buzz so the player feels it's back on
+	SaveManager.save_game()
+	update_all_visuals()
 
 func _on_auto_rebirth_pressed() -> void:
 	GameManager.toggle_auto_rebirth()

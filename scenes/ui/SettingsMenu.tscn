@@ -73,7 +73,14 @@ theme_override_constants/separation = 8
 [node name="Title" type="Label" parent="Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox"]
 layout_mode = 2
 theme_type_variation = &"HeaderLabel"
-text = "AUDIO"
+text = "AUDIO & VIBRATION"
+
+[node name="HapticsBtn" type="Button" parent="Margin/VBox/Scroll/ContentVBox/AudioBox/Margin/VBox"]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"ToggleOnButton"
+text = "VIBRATION: ON"
 
 [node name="AutomationBox" type="PanelContainer" parent="Margin/VBox/Scroll/ContentVBox"]
 layout_mode = 2
